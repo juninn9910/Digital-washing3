@@ -3,7 +3,7 @@
 카메라가 손 움직임을 보면서, 학생이 혼자서 하는 일상생활 기술 연습을 도와주는 웹앱입니다.
 특수교육 현장에서 쓰려고 만들었습니다.
 
-**바로 쓰기 → https://juninn9910.github.io/daily-living/**
+**바로 쓰기 → https://daily-living.netlify.app/**
 
 ## 활동
 
