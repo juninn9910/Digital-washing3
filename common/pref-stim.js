@@ -112,7 +112,7 @@
         st.textContent = `
 .pstim-box{position:absolute;left:50%;transform:translateX(-50%);display:none;pointer-events:none;
   background:#fff;padding:0.375rem;border-radius:1.375rem;border:0.3125rem solid #ffd54f;box-shadow:0 0.375rem 1.25rem rgba(0,0,0,.28);}
-.pstim-box img{display:block;max-width:min(var(--ps-size,10rem),36vw);max-height:min(var(--ps-size,10rem),28vh);
+.pstim-box img{display:block;max-width:min(var(--ps-size,10rem),36vw,var(--ps-maxw,36vw));max-height:min(var(--ps-size,10rem),28vh);
   min-width:3.75rem;min-height:3.75rem;object-fit:contain;border-radius:0.875rem;}
 .pstim-set{width:100%;background:var(--ps-soft);border:0.125rem solid var(--ps-line);border-radius:1rem;padding:0.5rem 0.75rem;font-family:var(--ps-font);}
 .pstim-row{display:flex;align-items:center;gap:0.75rem;}

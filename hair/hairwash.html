@@ -225,6 +225,9 @@ input[type=text]:focus{outline:none;border-color:var(--aqua);}
 #camSide .instr{margin:0;font-size:1.3125rem;padding:0.625rem 0.75rem;}
 #camVideo,#camCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);}
 #camCanvas{z-index:5;}
+/* 좋아하는 그림 기본 자리: 얼굴 가이드 옆 빈 곳(왼쪽 위, 자리가 모자라면 오른쪽 시범 영상 아래). 선생님이 옮기면 그 자리 */
+#camStage .pstim-box.pstim-side:not(.msz-moved){left:0.75rem;transform:none;}
+#camStage .pstim-box.pstim-side.pstim-autoR:not(.msz-moved){left:auto;right:0.75rem;top:var(--ps-top,0.75rem)!important;}
 /* ── 모델링 시범 GIF (우측 상단) ── */
 #modelBox{position:absolute;top:0.625rem;right:0.625rem;z-index:9;display:none;flex-direction:column;align-items:center;gap:0.25rem;
   background:rgba(255,255,255,.92);border:0.1875rem solid var(--sun);border-radius:1rem;padding:0.375rem 0.375rem 0.375rem;box-shadow:var(--shadow);}
@@ -978,13 +981,14 @@ function winThen(msg,emoji,next){
 let prefBox=null;
 if(window.PrefStim){
   PrefStim.settings($('#prefSlot'),{main:'#2AA7C9',deep:'#0B6C8C',line:'#BFDEE7',soft:'#F7FCFD',font:"'Jua',sans-serif"});
-  prefBox=PrefStim.overlay($('#camStage'),{top:'3.625rem',z:8});
+  prefBox=PrefStim.overlay($('#camStage'),{top:'0.75rem',z:8});
+  if(prefBox) prefBox.classList.add('pstim-side');
 }
 if(window.MoveSize){
   // 따라하기 화면·좋아하는 그림: 평소엔 잠금, ⚙️ 누르면 자리 편집 → ✅ 확정 시 이 기기에 저장
   //  (좋아하는 그림은 자리만 옮김 — 크기는 시작 화면의 작게·보통·크게)
   const sync=on=>{
-    if(!on) ctls().forEach(c=>c.done());          // 한 상자에서 ✅ 확정 → 모두 확정
+    if(!on){ ctls().forEach(c=>c.done()); placePrefAuto(); }   // 한 상자에서 ✅ 확정 → 모두 확정
     const any=ctls().some(c=>c.editing), g=$('#btnModelEdit');
     g.classList.toggle('on',any); g.textContent=any?'✅ 확정':'⚙️';
   };
@@ -1002,6 +1006,36 @@ if(window.MoveSize){
     if(modelOn) modelCtl.edit();
     if(prefOn) prefCtl.edit();
   });
+}
+
+/* ── 좋아하는 그림 자동 배치: 얼굴 가이드 동그라미를 가리지 않는 쪽, 그 빈 폭에 맞는 크기 ── */
+function faceRectOnStage(){
+  const st=$('#camStage'), W=st.clientWidth, H=st.clientHeight, v=$('#camVideo'), g=getGuide();
+  // 카메라를 켜기 전엔 요청 해상도(640×480) 기준
+  const Cw=v.videoWidth||640, Ch=v.videoHeight||480, s=Math.max(W/Cw,H/Ch), ox=(W-Cw*s)/2, oy=(H-Ch*s)/2;
+  // 화면은 거울 반전(scaleX(-1)) + object-fit:cover
+  return {W,H, L:W-(ox+(g.cx+g.rx)*Cw*s), R:W-(ox+(g.cx-g.rx)*Cw*s), T:oy+(g.cy-g.ry)*Ch*s, B:oy+(g.cy+g.ry)*Ch*s};
+}
+function placePrefAuto(){
+  if(!prefBox) return;
+  if(prefBox.classList.contains('msz-moved')){            // 선생님이 옮긴 자리는 그대로
+    prefBox.style.removeProperty('--ps-maxw'); prefBox.classList.remove('pstim-autoR'); return; }
+  const f=faceRectOnStage(); if(!f.W||!f.H) return;
+  const rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
+  const gap=rem*0.75, frame=rem*1.4;                       // 화면 가장자리·얼굴과의 틈, 그림 테두리
+  const leftFree=f.L-gap*2-frame, rightFree=(f.W-f.R)-gap*2-frame;
+  const right=rightFree>leftFree;
+  prefBox.classList.toggle('pstim-autoR',right);
+  prefBox.style.setProperty('--ps-maxw',Math.max(3*rem,right?rightFree:leftFree)+'px');
+  if(right){                                               // 오른쪽이면 시범 영상 아래로
+    const mb=$('#modelBox'), on=mb.classList.contains('on')&&!mb.classList.contains('msz-moved');
+    const top=on? mb.offsetTop+mb.getBoundingClientRect().height+gap : gap;
+    prefBox.style.setProperty('--ps-top',top+'px');
+  }
+}
+if(prefBox && window.ResizeObserver){
+  const ro=new ResizeObserver(()=>placePrefAuto());
+  ro.observe($('#camStage')); ro.observe($('#modelBox')); ro.observe(prefBox);
 }
 
 /* ═══ 얼굴 가이드 설정(교사) ═══ */
@@ -1039,7 +1073,7 @@ $('#zsMinus').addEventListener('click',()=>bumpZs(-5));
 $('#zsPlus').addEventListener('click',()=>bumpZs(5));
 $('#gSave').addEventListener('click',()=>{
   const g=Cam.guideEditEnd();
-  if(g){ saveGuide(g); AudioEng.ok(); Say.speak('가이드를 저장했어요. 다음 회차부터 자동으로 적용돼요.',{force:true}); }
+  if(g){ saveGuide(g); placePrefAuto(); AudioEng.ok(); Say.speak('가이드를 저장했어요. 다음 회차부터 자동으로 적용돼요.',{force:true}); }
   closeGuideEditor();
 });
 $('#gCancel').addEventListener('click',()=>{ Cam.guideEditEnd(); closeGuideEditor(); });
@@ -1470,6 +1504,7 @@ const Cam=(()=>{
       const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
       video.srcObject=stream; await video.play();
       canvas.width=video.videoWidth||640; canvas.height=video.videoHeight||480;
+      if(typeof placePrefAuto==='function') placePrefAuto();   // 영상 비율이 정해진 뒤 좋아하는 그림 자리 다시 맞춤
       ready=true;
       let busy=false;
       (function frameLoop(){
