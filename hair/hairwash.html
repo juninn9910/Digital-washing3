@@ -150,7 +150,7 @@ input[type=text]:focus{outline:none;border-color:var(--aqua);}
 .startBtns{display:flex;flex-direction:column;gap:0.75rem;width:100%;max-width:32.5rem;z-index:1;padding-bottom:1.5rem;}
 
 /* ── 카메라 권한 화면 ───────────────────────── */
-#scr-perm{align-items:center;justify-content:center;text-align:center;gap:1.125rem;}
+#scr-perm{align-items:center;justify-content:safe center;text-align:center;gap:1.125rem;}  /* safe: 화면이 낮으면 위가 잘리지 않고 스크롤 */
 #scr-perm .em{font-size:5rem;}
 
 /* ── 1단계: 도구 선택 ───────────────────────── */
@@ -249,7 +249,7 @@ input[type=text]:focus{outline:none;border-color:var(--aqua);}
   font-family:'Jua';font-size:1.25rem;padding:0.5rem 1rem;text-align:center;transition:opacity .3s;opacity:0;
 }
 #camMsg.on{opacity:1;}
-#handWarn{position:absolute;top:0.75rem;left:50%;transform:translateX(-50%);z-index:9;background:rgba(239,100,97,.94);color:#fff;
+#handWarn{position:absolute;bottom:4.5rem;left:50%;transform:translateX(-50%);z-index:9;max-width:calc(100% - 1.5rem);text-align:center;background:rgba(239,100,97,.94);color:#fff;
   border-radius:1rem;font-family:'Jua';font-size:1.1875rem;padding:0.5rem 1rem;display:none;}
 #handWarn.on{display:block;}
 #camSub{margin-top:0.625rem;}

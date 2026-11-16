@@ -19,8 +19,6 @@
 /* 화면 배율: 1280×800 화면에서 16px 기준. 작은 노트북·태블릿은 줄이고, 큰 모니터·전자칠판은 비율대로 키움
    (따라하기 화면·좋아하는 그림 크기는 이 배율을 따른 뒤, 선생님이 ⚙️ 에서 따로 조절) */
 html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
-/* 휴대폰 가로처럼 세로가 아주 낮으면 준비 화면을 아래로 스크롤 */
-@media (max-height:520px) { #prep-screen { overflow-y:auto !important; justify-content:flex-start !important; padding:0.75rem 0 1.5rem; } }
 
         * { box-sizing:border-box; user-select:none; -webkit-user-select:none; font-family:"Pretendard",sans-serif; margin:0; padding:0; }
         body,html { width:100%; height:100%; background:#f4f6f8; overflow:hidden; }
@@ -256,6 +254,21 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
         .sens-thumb { position:absolute; top:0.375rem; height:calc(100% - 0.75rem); width:calc(33.3% - 0.3125rem); background:#26a69a; border-radius:1.5rem; transition:left 0.25s cubic-bezier(0.4,0,0.2,1); z-index:0; left:calc(33.3% + 0.1875rem); }
         .guide-edit-btn { width:100%; padding:0.625rem 0.5rem; border-radius:1.5rem; border:0.1875rem solid #ffb300; background:#fff8e1; color:#8d6e00; font-size:0.95rem; font-weight:bold; cursor:pointer; }
         .guide-edit-btn.on { background:#43a047; border-color:#43a047; color:#fff; }
+
+        /* ── 요소끼리 겹치지 않게 ── */
+        /* 준비 화면: 바닥글을 흐름 안에 두어 버튼·카드를 가리지 않게. 화면이 낮으면 아래로 스크롤 */
+        #prep-screen { justify-content:flex-start; overflow-y:auto; overflow-x:hidden; }
+        #prep-screen > .prep-title { margin-top:auto; }
+        #prep-screen > .prep-footer { position:static; transform:none; margin:auto auto 0; padding:1rem 4.75rem 0.75rem; flex-shrink:0; }   /* 좌우 여백 = 왼쪽 아래 ⚙️ 자리 */
+        #prep-screen > .prep-layout { flex-shrink:0; }
+
+        /* 좁은 화면(휴대폰 세로 등): 위쪽 상자들을 겹치지 않게 다시 배치 */
+        @media (max-width:800px) {
+            #main-screen .germ-container { left:0.75rem; right:9rem; top:0.75rem; width:auto; transform:none; }
+            #main-screen .timer-container { top:0.75rem; right:0.75rem; width:7.5rem; min-width:0; padding:0.75rem 0.5rem; }
+            #main-screen .guide-container { top:8.5rem; left:0.75rem; }
+            #main-screen .pstim-box { left:auto !important; right:0.75rem; top:8.5rem !important; transform:none !important; }
+        }
     </style>
     <!-- 손 인식 라이브러리 (MediaPipe, Google, Apache License 2.0)
          로컬(오프라인) 파일 우선 로드, 없으면 인터넷 CDN으로 자동 대체 -->
