@@ -25,6 +25,10 @@
 - 카메라 영상은 기기 안에서만 처리되며 저장·전송되지 않습니다.
 - 수행 기록과 넣은 그림은 그 기기의 브라우저에만 저장됩니다.
 
+## 만든 사람
+
+© 2026 니니져니 (@니니져니). All rights reserved.
+
 ## 사용한 자료
 
 - 손 인식 [MediaPipe Hands](https://github.com/google/mediapipe) — Apache License 2.0 (© Google LLC), `*/mediapipe/LICENSE.txt`·`NOTICE.txt` 참고

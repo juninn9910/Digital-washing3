@@ -75,6 +75,7 @@
 
         /* 왼쪽 가이드 */
         .guide-container { position:absolute; top:20px; left:20px; background:rgba(255,255,255,0.95); border-radius:20px; padding:15px; box-shadow:0 4px 15px rgba(0,0,0,0.3); border:4px solid #26a69a; z-index:10; display:flex; flex-direction:column; align-items:center; width:240px; }
+        .guide-container.msz-moved { z-index:11; }
         .task-image { width:100%; height:160px; object-fit:contain; border-radius:10px; background:#fff; margin-bottom:8px; }
         .task-placeholder { width:100%; height:160px; border-radius:10px; background:#fce4ec; margin-bottom:8px; display:none; align-items:center; justify-content:center; font-size:4rem; }
         .current-task { font-size:1.6rem; font-weight:bold; color:#f4511e; text-align:center; word-break:keep-all; margin-bottom:8px; }
@@ -117,6 +118,22 @@
         #pause-btn { position:absolute; bottom:36px; right:20px; width:64px; height:64px; border-radius:50%; background:rgba(255,255,255,0.92); border:3px solid #26a69a; font-size:1.8rem; cursor:pointer; z-index:21; display:flex; align-items:center; justify-content:center; }
         #pause-overlay { position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,60,120,0.72); z-index:27; display:none; flex-direction:column; align-items:center; justify-content:center; }
         .pause-msg { font-size:2.6rem; font-weight:bold; color:white; margin-bottom:24px; }
+        /* 일시정지: 컵에 퉤 뱉어요 (images/spit.gif 가 있으면 그 그림, 없으면 아래 움직이는 그림) */
+        .spit-card { background:rgba(255,255,255,0.96); border-radius:28px; padding:14px 22px 10px; box-shadow:0 8px 26px rgba(0,0,0,0.3); border:5px solid #4fc3f7; display:flex; flex-direction:column; align-items:center; margin-bottom:18px; }
+        .spit-card img { display:block; width:min(300px,60vw); max-height:34vh; object-fit:contain; border-radius:16px; }
+        .spit-card img[hidden] { display:none; }
+        .spit-card svg { display:block; width:min(260px,52vw); height:auto; max-height:30vh; }
+        .spit-title { font-size:2.4rem; font-weight:bold; color:#0277bd; margin-top:4px; }
+        .spit-sub { font-size:1.25rem; font-weight:bold; color:#e3f2fd; margin-bottom:20px; text-align:center; word-break:keep-all; }
+        .spit-drop { animation:spit-fly 1.8s ease-in infinite; opacity:0; }
+        .spit-drop.d2 { animation-delay:.3s; }
+        .spit-drop.d3 { animation-delay:.6s; }
+        @keyframes spit-fly { 0%{transform:translate(0,0);opacity:0;} 8%{opacity:1;} 45%{transform:translate(44px,6px);} 85%{transform:translate(74px,58px);opacity:1;} 100%{transform:translate(76px,66px);opacity:0;} }
+        .spit-word { transform-origin:178px 34px; animation:spit-pop 1.8s ease-out infinite; }
+        @keyframes spit-pop { 0%,100%{transform:scale(0.85);} 12%{transform:scale(1.15);} 30%{transform:scale(1);} }
+        .spit-ripple { transform-origin:186px 132px; animation:spit-ripple 1.8s ease-out infinite; animation-delay:.75s; opacity:0; }
+        @keyframes spit-ripple { 0%{transform:scale(0.3);opacity:0.9;} 60%{transform:scale(1.25);opacity:0;} 100%{opacity:0;} }
+        @media (prefers-reduced-motion:reduce) { .spit-drop,.spit-word,.spit-ripple { animation:none; } .spit-drop { opacity:1; } }
         .resume-btn { padding:16px 48px; font-size:1.6rem; font-weight:bold; color:white; background:#4CAF50; border:none; border-radius:40px; cursor:pointer; }
 
         /* 보상 */
@@ -311,7 +328,34 @@
     <!-- 일시정지 -->
     <button id="pause-btn" onclick="togglePause()">⏸️</button>
     <div id="pause-overlay">
-        <div class="pause-msg">⏸️ 잠깐 쉬는 중</div>
+        <div class="spit-card">
+            <img id="spit-gif" alt="컵에 뱉는 모습" hidden>
+            <svg id="spit-anim" viewBox="0 0 240 220" aria-label="컵에 퉤 뱉는 모습">
+                <!-- 얼굴 -->
+                <circle cx="72" cy="78" r="50" fill="#ffe0c2" stroke="#e0a77a" stroke-width="4"/>
+                <path d="M30 60 Q48 22 86 28 Q112 34 118 58 Q96 44 70 50 Q46 54 30 60 Z" fill="#5d4037"/>
+                <path d="M58 72 q7 -7 14 0" fill="none" stroke="#3e2723" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="58" cy="94" r="8" fill="#ffab91" opacity=".7"/>
+                <ellipse cx="112" cy="92" rx="9" ry="11" fill="#c2185b"/>
+                <!-- 뱉는 거품 -->
+                <g fill="#ffffff" stroke="#4fc3f7" stroke-width="3">
+                    <circle class="spit-drop"    cx="116" cy="92" r="8"/>
+                    <circle class="spit-drop d2" cx="116" cy="92" r="6"/>
+                    <circle class="spit-drop d3" cx="116" cy="92" r="7"/>
+                </g>
+                <text class="spit-word" x="178" y="44" text-anchor="middle" font-size="34" font-weight="bold" fill="#f4511e">퉤!</text>
+                <!-- 컵 -->
+                <defs><clipPath id="spit-cup-clip"><path d="M150 124 L158 200 Q159 206 166 206 L206 206 Q213 206 214 200 L222 124 Z"/></clipPath></defs>
+                <g clip-path="url(#spit-cup-clip)">
+                    <path d="M150 150 Q168 142 186 150 Q204 158 222 150 L222 210 L150 210 Z" fill="#4fc3f7"/>
+                </g>
+                <ellipse class="spit-ripple" cx="186" cy="132" rx="24" ry="6" fill="none" stroke="#4fc3f7" stroke-width="3"/>
+                <path d="M147 122 L156 201 Q157 209 166 209 L206 209 Q215 209 216 201 L225 122" fill="none" stroke="#ff8f00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="142" y1="121" x2="230" y2="121" stroke="#ff8f00" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+            <div class="spit-title">🥤 컵에 퉤 뱉어요</div>
+        </div>
+        <div class="spit-sub">⏸️ 잠깐 멈췄어요 · 다 뱉으면 다시 시작!</div>
         <button class="resume-btn" onclick="togglePause()">다시 시작!</button>
     </div>
 
@@ -410,6 +454,7 @@
 
 <!-- 좋아하는 그림(한곳 응시 자극) — 양치·머리 감기 공통 -->
 <script src="../common/pref-stim.js"></script>
+<script src="../common/move-size.js"></script>
 
 <!-- 민감도 설정 -->
 <button id="settings-btn" onclick="toggleSettings()">⚙️</button>
@@ -1181,6 +1226,20 @@ function setLockTime(idx) {
 // ════════════════════════════════════════
 //  일시정지
 // ════════════════════════════════════════
+// images/spit.gif(또는 .GIF) 를 넣어 두면 움직이는 그림 대신 그 GIF를 보여 줍니다. 없으면 그대로 그림.
+let spitTried = false;
+function loadSpitGif() {
+    if (spitTried) return;
+    spitTried = true;
+    const img = document.getElementById('spit-gif');
+    img.onload = () => { img.hidden = false; document.getElementById('spit-anim').style.display = 'none'; };
+    img.onerror = () => {
+        if (img.src.endsWith('.gif')) img.src = 'images/spit.GIF';
+        else img.onerror = null;
+    };
+    img.src = 'images/spit.gif';
+}
+
 function togglePause() {
     if (!isRunning) return;
     isPaused = !isPaused;
@@ -1192,7 +1251,8 @@ function togglePause() {
         document.getElementById('warning-overlay').style.display = 'none';
         ov.style.display = 'flex';
         btn.textContent  = '▶️';
-        speak('잠깐 쉬어요! 준비되면 다시 시작을 눌러 주세요!');
+        loadSpitGif();
+        speak('잠깐 멈춰요! 입 안의 거품을 컵에 퉤 뱉어요. 다 뱉으면 다시 시작을 눌러 주세요!');
     } else {
         ov.style.display = 'none';
         btn.textContent  = '⏸️';
@@ -1794,6 +1854,9 @@ window.addEventListener('DOMContentLoaded', () => {
     if (window.PrefStim) {
         PrefStim.settings(document.getElementById('pref-slot'), { compact: true, soft: 'rgba(255,255,255,0.9)' });
         PrefStim.overlay(document.getElementById('main-screen'), { top: '136px', z: 12 });
+    }
+    if (window.MoveSize) {
+        MoveSize.attach(document.querySelector('.guide-container'), 'msz_tooth_guide');
     }
 });
 </script>

@@ -54,6 +54,12 @@
         .f-cam  { margin-top:6px; font-size:0.8rem; line-height:1.55; word-break:keep-all; }
         .f-cred { margin-top:6px; font-size:0.72rem; line-height:1.5; color:#5b8079; word-break:keep-all; }
 
+        /* 만든 사람 · 저작권 */
+        .maker { margin-top:14px; display:inline-flex; align-items:center; gap:12px; padding:8px 18px 8px 10px; background:rgba(255,255,255,0.85); border-radius:22px; box-shadow:0 3px 10px rgba(15,61,62,0.08); text-align:left; }
+        .maker img { height:64px; width:auto; display:block; border-radius:12px; }
+        .maker-id { font-size:1.05rem; font-weight:800; color:#00695f; }
+        .maker-copy { margin-top:2px; font-size:0.78rem; font-weight:bold; color:#5b8079; }
+
         /* 노트북처럼 세로가 낮은 화면: 한 화면에 다 들어오도록 줄임 */
         @media (max-height:780px) {
             #launcher { padding-top:18px; padding-bottom:14px; }
@@ -65,6 +71,8 @@
             .act-go { margin-top:12px; padding:10px 36px; }
             .footer { margin-top:18px; }
             .f-env { margin-top:10px; }
+            .maker { margin-top:10px; padding:5px 14px 5px 8px; }
+            .maker img { height:46px; }
         }
     </style>
 </head>
@@ -96,6 +104,13 @@
         <div class="f-env">웹캠이 있는 PC·노트북·태블릿에서 Chrome 또는 Edge로 실행해 주세요.</div>
         <div class="f-cam">📷 손동작 인식을 위해 카메라를 사용합니다. 영상은 기기 안에서만 처리되며 저장·전송되지 않습니다. 기록과 넣은 그림도 이 기기에만 저장됩니다.</div>
         <div class="f-cred">손 인식 <b>MediaPipe Hands</b> — Apache License 2.0 (© Google LLC) · 글꼴 <b>Jua·Noto Sans KR·Pretendard</b> — SIL Open Font License 1.1 · 안내 음성 기기 내장 음성 합성</div>
+        <div class="maker">
+            <img src="common/ninijeoni.png" alt="니니져니 캐릭터">
+            <div>
+                <div class="maker-id">@니니져니</div>
+                <div class="maker-copy">© 2026 니니져니. All rights reserved.</div>
+            </div>
+        </div>
     </div>
 </div>
 </body>
