@@ -30,14 +30,14 @@
         st.id = 'msz-css';
         st.textContent = `
 .msz-h{display:none;}
-.msz-edit{touch-action:none;cursor:grab;outline:4px dashed #ffb300;outline-offset:4px;}
-.msz-edit.msz-drag{cursor:grabbing;box-shadow:0 10px 30px rgba(0,0,0,.45)!important;}
+.msz-edit{touch-action:none;cursor:grab;outline:0.25rem dashed #ffb300;outline-offset:0.25rem;}
+.msz-edit.msz-drag{cursor:grabbing;box-shadow:0 0.625rem 1.875rem rgba(0,0,0,.45)!important;}
 .msz-edit .msz-h{position:absolute;display:flex;align-items:center;justify-content:center;z-index:5;
-  background:#ffd54f;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);color:#5d4300;
-  font:bold 20px/1 system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;}
-.msz-resize{right:4px;bottom:4px;width:40px;height:40px;border-radius:50%;cursor:nwse-resize;transform-origin:100% 100%;}
-.msz-reset{right:6px;top:6px;width:34px;height:34px;border-radius:50%;font-size:17px!important;background:#fff!important;border-color:#ffd54f!important;cursor:pointer;transform-origin:100% 0;}
-.msz-ok{left:6px;top:6px;padding:7px 14px;border-radius:999px;font-size:17px!important;background:#43a047!important;color:#fff!important;cursor:pointer;transform-origin:0 0;white-space:nowrap;}
+  background:#ffd54f;border:0.1875rem solid #fff;box-shadow:0 0.125rem 0.5rem rgba(0,0,0,.35);color:#5d4300;
+  font:bold 1.25rem/1 system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;}
+.msz-resize{right:0.25rem;bottom:0.25rem;width:2.5rem;height:2.5rem;border-radius:50%;cursor:nwse-resize;transform-origin:100% 100%;}
+.msz-reset{right:0.375rem;top:0.375rem;width:2.125rem;height:2.125rem;border-radius:50%;font-size:1.0625rem!important;background:#fff!important;border-color:#ffd54f!important;cursor:pointer;transform-origin:100% 0;}
+.msz-ok{left:0.375rem;top:0.375rem;padding:0.4375rem 0.875rem;border-radius:62.4375rem;font-size:1.0625rem!important;background:#43a047!important;color:#fff!important;cursor:pointer;transform-origin:0 0;white-space:nowrap;}
 `;
         document.head.appendChild(st);
     }

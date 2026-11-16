@@ -9,7 +9,7 @@
  *
  *  사용법
  *    PrefStim.settings(설정칸 요소, {main, deep, line, soft, font, compact}) — 시작 화면의 설정 칸
- *    PrefStim.overlay(카메라 화면 요소, {top:'136px', z:12})          — 카메라 위에 그림 자리
+ *    PrefStim.overlay(카메라 화면 요소, {top:'8.5rem', z:12})          — 카메라 위에 그림 자리
  * ════════════════════════════════════════════════════════════ */
 (function () {
     'use strict';
@@ -70,7 +70,7 @@
         const px = sizePx();
         overlays.forEach(o => {
             o.box.style.display = url ? 'block' : 'none';
-            o.box.style.setProperty('--ps-size', px + 'px');
+            o.box.style.setProperty('--ps-size', (px / 16) + 'rem');   // 화면 배율에 맞춰 커지고 작아짐
             if (url) { if (o.img.getAttribute('src') !== url) o.img.src = url; }
             else o.img.removeAttribute('src');
         });
@@ -110,30 +110,30 @@
         st.id = 'pstim-css';
         st.textContent = `
 .pstim-box{position:absolute;left:50%;transform:translateX(-50%);display:none;pointer-events:none;
-  background:#fff;padding:6px;border-radius:22px;border:5px solid #ffd54f;box-shadow:0 6px 20px rgba(0,0,0,.28);}
-.pstim-box img{display:block;max-width:min(var(--ps-size,160px),36vw);max-height:min(var(--ps-size,160px),28vh);
-  min-width:60px;min-height:60px;object-fit:contain;border-radius:14px;}
-.pstim-set{width:100%;background:var(--ps-soft);border:2px solid var(--ps-line);border-radius:16px;padding:8px 12px;font-family:var(--ps-font);}
-.pstim-row{display:flex;align-items:center;gap:12px;}
-.pstim-thumb{flex:0 0 auto;width:58px;height:58px;border-radius:14px;border:3px dashed var(--ps-line);background:#fff;
+  background:#fff;padding:0.375rem;border-radius:1.375rem;border:0.3125rem solid #ffd54f;box-shadow:0 0.375rem 1.25rem rgba(0,0,0,.28);}
+.pstim-box img{display:block;max-width:min(var(--ps-size,10rem),36vw);max-height:min(var(--ps-size,10rem),28vh);
+  min-width:3.75rem;min-height:3.75rem;object-fit:contain;border-radius:0.875rem;}
+.pstim-set{width:100%;background:var(--ps-soft);border:0.125rem solid var(--ps-line);border-radius:1rem;padding:0.5rem 0.75rem;font-family:var(--ps-font);}
+.pstim-row{display:flex;align-items:center;gap:0.75rem;}
+.pstim-thumb{flex:0 0 auto;width:3.625rem;height:3.625rem;border-radius:0.875rem;border:0.1875rem dashed var(--ps-line);background:#fff;
   display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:var(--ps-main);cursor:pointer;overflow:hidden;}
-.pstim-thumb.has{border:3px solid #ffd54f;}
+.pstim-thumb.has{border:0.1875rem solid #ffd54f;}
 .pstim-thumb img{width:100%;height:100%;object-fit:cover;}
-.pstim-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
-.pstim-head{font-weight:bold;color:var(--ps-deep);font-size:1rem;display:flex;align-items:baseline;gap:6px;word-break:keep-all;}
+.pstim-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:0.375rem;}
+.pstim-head{font-weight:bold;color:var(--ps-deep);font-size:1rem;display:flex;align-items:baseline;gap:0.375rem;word-break:keep-all;}
 .pstim-head small{font-weight:normal;font-size:.8rem;color:#6b8a90;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.pstim-ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
-.pstim-btn{padding:5px 12px;border-radius:12px;border:2.5px solid var(--ps-main);background:#fff;color:var(--ps-deep);
+.pstim-ctl{display:flex;gap:0.375rem;flex-wrap:wrap;align-items:center;}
+.pstim-btn{padding:0.3125rem 0.75rem;border-radius:0.75rem;border:0.1562rem solid var(--ps-main);background:#fff;color:var(--ps-deep);
   font-weight:bold;font-size:.9rem;cursor:pointer;font-family:inherit;}
 .pstim-btn.del{border-color:#e0a3a1;color:#c0504d;}
-.pstim-sizes{display:flex;gap:4px;margin-left:auto;}
-.pstim-chip{padding:5px 9px;border-radius:10px;border:2px solid var(--ps-line);background:#fff;color:#5b7a80;
+.pstim-sizes{display:flex;gap:0.25rem;margin-left:auto;}
+.pstim-chip{padding:0.3125rem 0.5625rem;border-radius:0.625rem;border:0.125rem solid var(--ps-line);background:#fff;color:#5b7a80;
   font-weight:bold;font-size:.82rem;cursor:pointer;font-family:inherit;}
 .pstim-chip.on{background:var(--ps-main);border-color:var(--ps-main);color:#fff;}
-.pstim-hint{font-size:.78rem;color:#5b8079;margin-top:6px;line-height:1.45;word-break:keep-all;font-family:system-ui,sans-serif;}
-.pstim-set.compact{padding:7px 10px;border-radius:20px;}
+.pstim-hint{font-size:.78rem;color:#5b8079;margin-top:0.375rem;line-height:1.45;word-break:keep-all;font-family:system-ui,sans-serif;}
+.pstim-set.compact{padding:0.4375rem 0.625rem;border-radius:1.25rem;}
 .pstim-set.compact .pstim-hint{display:none;}
-.pstim-set.compact .pstim-thumb{width:50px;height:50px;font-size:1.4rem;}
+.pstim-set.compact .pstim-thumb{width:3.125rem;height:3.125rem;font-size:1.4rem;}
 .pstim-set.compact .pstim-sizes{margin-left:0;}
 `;
         document.head.appendChild(st);
@@ -146,7 +146,7 @@
         opts = opts || {};
         const box = document.createElement('div');
         box.className = 'pstim-box';
-        box.style.top = opts.top || '16px';
+        box.style.top = opts.top || '1rem';
         box.style.zIndex = opts.z != null ? opts.z : 12;
         const img = document.createElement('img');
         img.alt = '좋아하는 그림';
