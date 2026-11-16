@@ -237,6 +237,8 @@
         .sens-option { flex:1; text-align:center; padding:8px 4px; border-radius:24px; font-size:0.9rem; font-weight:bold; color:#999; cursor:pointer; transition:0.2s; position:relative; z-index:1; }
         .sens-option.active { color:white; }
         .sens-thumb { position:absolute; top:6px; height:calc(100% - 12px); width:calc(33.3% - 5px); background:#26a69a; border-radius:24px; transition:left 0.25s cubic-bezier(0.4,0,0.2,1); z-index:0; left:calc(33.3% + 3px); }
+        .guide-edit-btn { width:100%; padding:10px 8px; border-radius:24px; border:3px solid #ffb300; background:#fff8e1; color:#8d6e00; font-size:0.95rem; font-weight:bold; cursor:pointer; }
+        .guide-edit-btn.on { background:#43a047; border-color:#43a047; color:#fff; }
     </style>
     <!-- 손 인식 라이브러리 (MediaPipe, Google, Apache License 2.0)
          로컬(오프라인) 파일 우선 로드, 없으면 인터넷 CDN으로 자동 대체 -->
@@ -475,6 +477,9 @@
         <div class="sens-option active" onclick="setLockTime(1)">3초</div>
         <div class="sens-option" onclick="setLockTime(2)">5초</div>
     </div>
+    <div class="settings-title" style="margin-top:16px;">🖼️ 따라하기 화면</div>
+    <div class="sens-label" id="guide-edit-note">카메라 화면에서 자리·크기를 바꿀 수 있어요</div>
+    <button type="button" id="guide-edit-btn" class="guide-edit-btn" onclick="toggleGuideEdit()">✋ 자리·크기 바꾸기</button>
 </div>
 
 <script>
@@ -1203,6 +1208,27 @@ function onHandResults(results) {
 // ════════════════════════════════════════
 //  민감도 설정
 // ════════════════════════════════════════
+// 따라하기 화면 자리·크기: 평소엔 잠금, ⚙️ 에서 [바꾸기] → ✅ 확정 으로 이 기기에 저장
+let guideCtl = null;
+function toggleGuideEdit() {
+    if (!guideCtl) return;
+    const onCam = document.getElementById('main-screen').style.display === 'block';
+    if (!guideCtl.editing && !onCam) {
+        const n = document.getElementById('guide-edit-note');
+        n.textContent = '⚠️ 카메라 화면에서 눌러 주세요';
+        n.style.color = '#e65100';
+        return;
+    }
+    guideCtl.toggle();
+    if (guideCtl.editing) document.getElementById('settings-panel').style.display = 'none';
+}
+function syncGuideEditBtn(on) {
+    const b = document.getElementById('guide-edit-btn'), n = document.getElementById('guide-edit-note');
+    b.classList.toggle('on', on);
+    b.textContent = on ? '✅ 확정하기' : '✋ 자리·크기 바꾸기';
+    n.textContent = on ? '상자를 끌어 옮기고 ⤡ 로 크기를 바꿔요' : '카메라 화면에서 자리·크기를 바꿀 수 있어요';
+    n.style.color = '';
+}
 function toggleSettings() {
     const p = document.getElementById('settings-panel');
     p.style.display = p.style.display==='block' ? 'none' : 'block';
@@ -1856,7 +1882,7 @@ window.addEventListener('DOMContentLoaded', () => {
         PrefStim.overlay(document.getElementById('main-screen'), { top: '136px', z: 12 });
     }
     if (window.MoveSize) {
-        MoveSize.attach(document.querySelector('.guide-container'), 'msz_tooth_guide');
+        guideCtl = MoveSize.attach(document.querySelector('.guide-container'), 'msz_tooth_guide', { onChange: syncGuideEditBtn });
     }
 });
 </script>

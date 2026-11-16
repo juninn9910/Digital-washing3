@@ -252,6 +252,8 @@ input[type=text]:focus{outline:none;border-color:var(--aqua);}
 #camSensRow .sensLbl{font-family:'Jua';font-size:17px;color:var(--deep);flex:0 0 auto;}
 .miniSeg{flex:1;min-height:52px;border-radius:12px;border:2.5px solid var(--line);background:#F7FCFD;
   font-family:'Jua';font-size:17px;color:var(--sub);cursor:pointer;}
+.modelGear{flex:0 0 auto;min-width:52px;min-height:52px;border-radius:12px;border:2.5px solid var(--line);background:#F7FCFD;font-size:22px;cursor:pointer;}
+.modelGear.on{flex:0 1 auto;border-color:#43a047;background:#43a047;color:#fff;font-family:'Jua';font-size:17px;padding:0 10px;white-space:nowrap;}
 .miniSeg.sel{border-color:var(--aqua);background:#E4F6FB;color:var(--deep);box-shadow:inset 0 0 0 2px var(--aqua);}
 #btnTeacherPass{border-color:var(--sun);box-shadow:0 4px 0 #E9C367;animation:tpPulse 1.2s ease-in-out 3;}
 @keyframes tpPulse{50%{transform:scale(1.03);}}
@@ -478,6 +480,7 @@ canvas.chart{width:100%;height:170px;}
           <span class="sensLbl">📷 민감도</span>
           <button class="miniSeg" data-v="high">🪶 민감</button>
           <button class="miniSeg" data-v="low">🎯 둔감</button>
+          <button class="modelGear" id="btnModelEdit" type="button" title="따라하기 화면 자리·크기 바꾸기 (선생님)">⚙️</button>
         </div>
         <div id="zoneList">
           <div class="zoneHud" id="hud-crown">
@@ -947,7 +950,18 @@ if(window.PrefStim){
   PrefStim.overlay($('#camStage'),{top:'58px',z:8});
 }
 if(window.MoveSize){
-  MoveSize.attach($('#modelBox'),'msz_hair_model',{max:3.5});
+  // 따라하기 화면: 평소엔 잠금, ⚙️ 누르면 자리·크기 편집 → ✅ 확정 시 이 기기에 저장
+  const modelCtl=MoveSize.attach($('#modelBox'),'msz_hair_model',{max:3.5,onChange:on=>{
+    const g=$('#btnModelEdit'); g.classList.toggle('on',on); g.textContent=on?'✅ 확정':'⚙️';
+  }});
+  $('#btnModelEdit').addEventListener('click',()=>{
+    if(!modelCtl) return;
+    if(!modelCtl.editing && !$('#modelBox').classList.contains('on')){
+      const g=$('#btnModelEdit'); g.textContent='시범 영상 나올 때!';   // 시범 영상이 없는 단계
+      clearTimeout(g._t); g._t=setTimeout(()=>{ if(!modelCtl.editing) g.textContent='⚙️'; },1800); return;
+    }
+    modelCtl.toggle();
+  });
 }
 
 /* ═══ 얼굴 가이드 설정(교사) ═══ */
