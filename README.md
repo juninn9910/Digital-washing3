@@ -33,4 +33,4 @@
 
 - 손 인식 [MediaPipe Hands](https://github.com/google/mediapipe) — Apache License 2.0 (© Google LLC), `*/mediapipe/LICENSE.txt`·`NOTICE.txt` 참고
 - 글꼴 Jua·Noto Sans KR·Pretendard — SIL Open Font License 1.1
-- 드라이기 소리 — 에듀넷·티-클리어 (교육 목적 사용)
+- 소리 — 칫솔질·샴푸 거품·물: Freesound CC0 (bbrocer, adviseme333, SpooksJH) · 드라이기: 에듀넷·티-클리어 (교육 목적 사용)

@@ -261,7 +261,8 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
         /* 준비 화면: 바닥글을 흐름 안에 두어 버튼·카드를 가리지 않게. 화면이 낮으면 아래로 스크롤 */
         #prep-screen { justify-content:flex-start; overflow-y:auto; overflow-x:hidden; }
         #prep-screen > .prep-title { margin-top:auto; }
-        #prep-screen > .prep-footer { position:static; transform:none; margin:auto auto 0; padding:1rem 4.75rem 0.75rem; flex-shrink:0; }   /* 좌우 여백 = 왼쪽 아래 ⚙️ 자리 */
+        #prep-screen > .prep-layout { margin-bottom:auto; }
+        #prep-screen { padding-bottom:4.75rem; }   /* 왼쪽 아래 ⚙️ 자리 */
         #prep-screen > .prep-layout { flex-shrink:0; }
 
         /* 좁은 화면(휴대폰 세로 등): 위쪽 상자들을 겹치지 않게 다시 배치 */
@@ -315,7 +316,6 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
         <div id="pref-slot"></div>
     </div>
     </div>
-    <div class="prep-footer">손 인식 <b>MediaPipe Hands</b> — Apache License 2.0 (© Google LLC) · 글꼴 <b>Jua·Noto Sans KR·Pretendard</b> — SIL Open Font License 1.1 · 안내 음성 기기 내장 음성 합성 · 그림·효과음·시범 영상 자체 제작</div>
 </div>
 
 <!-- 메인 화면 -->
@@ -950,8 +950,8 @@ function makeBrushBuffer(ctx) {
     return buf;
 }
 
-// 칫솔질 소리: 실제 녹음 파일(common/sounds/brush.mp3). 파일을 못 읽으면 아래 합성 소리로 대신
-const brushFile = window.SoundFile ? SoundFile.loop('../common/sounds/brush.mp3', 0.7) : null;
+// 칫솔질 소리: 실제 녹음 파일(common/sounds/brush.wav, Freesound CC0). 파일을 못 읽으면 아래 합성 소리로 대신
+const brushFile = window.SoundFile ? SoundFile.loop('../common/sounds/brush.wav', 0.7) : null;
 function playBrush() {
     if (brushFile && brushFile.play()) {
         if (brushNode) { try { brushNode.stop(); } catch(e) {} brushNode = null; }

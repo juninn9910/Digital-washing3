@@ -405,9 +405,6 @@ canvas.chart{width:100%;height:10.625rem;}
       <button class="btn ghost" id="btnPrac" style="min-height:3.5rem;font-size:1.125rem">🔁 구간 반복 연습</button>
       <a class="btn ghost" id="btnLauncher" href="../index.html" style="min-height:3.25rem;font-size:1.0625rem;text-decoration:none;color:#4C7484;border-color:#BFDEE7">🏠 처음 화면으로</a>
     </div>
-    <div id="credits">
-      손 인식 <b>MediaPipe Hands</b> — Apache License 2.0 (© Google LLC) · 글꼴 <b>Jua·Noto Sans KR·Pretendard</b> — SIL Open Font License 1.1 · 안내 음성 기기 내장 음성 합성 · 그림 <b>Canva(캔바) 콘텐츠</b> — Canva 콘텐츠 라이선스에 따라 교육 목적 사용 · 드라이기 소리 <b>에듀넷·티-클리어</b> · 그 밖의 효과음·시범 영상 자체 제작
-    </div>
   </section>
 
   <!-- 카메라 권한 안내 -->
@@ -707,7 +704,7 @@ const AudioEng=(()=>{
   /* 실제 녹음 소리(물·거품·드라이기) — 파일을 못 읽으면 아래 합성 소리로 대신 */
   const FILES = window.SoundFile ? {
     water: SoundFile.loop('../common/sounds/water.mp3'),
-    bub:   SoundFile.loop('../common/sounds/foam.mp3'),
+    bub:   SoundFile.loop('../common/sounds/foam.wav'),
     dryer: SoundFile.loop('../common/sounds/dryer.mp3'),
   } : {};
   // 켜기: 파일이 재생을 맡으면 true / 끄기: 파일을 멈추고 false(합성 소리도 함께 끄도록)
@@ -783,7 +780,7 @@ const AudioEng=(()=>{
       lfo.connect(lg);lg.connect(g.gain);
       src.connect(bp);bp.connect(g);g.connect(master);src.start();lfo.start();
       return{stop(){src.stop();lfo.stop();}}});},
-    dryer(on){ if(fileLoop('dryer',on,.6)){ AudioEng._loop('dryer',false); return; }
+    dryer(on){ if(fileLoop('dryer',on,.3)){ AudioEng._loop('dryer',false); return; }
       AudioEng._loop('dryer',on,()=>{const c=ensure();
       const src=c.createBufferSource();src.buffer=noiseBuf(2);src.loop=true;
       const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=850;
