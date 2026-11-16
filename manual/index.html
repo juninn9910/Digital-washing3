@@ -7,6 +7,9 @@
 <link rel="icon" type="image/png" href="../common/favicon.png">
 <link rel="apple-touch-icon" href="../common/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.json">
+<!-- 글꼴: 포천 오성과 한음체 (파일 경로로 열면 내장본 사용) -->
+<link rel="stylesheet" href="../common/font.css">
+<script>if(location.protocol==='file:')document.write('<script src="../common/font-data.js"><\/script>');</script>
 <link rel="icon" type="image/png" sizes="192x192" href="../common/icon-192.png">
 <meta name="theme-color" content="#26a69a">
 <meta name="description" content="카메라가 손 움직임을 보면서 양치·머리 감기를 혼자서 연습하도록 도와주는 특수교육 웹앱">
@@ -21,7 +24,7 @@
 :root{--deep:#0f3d3e;--teal:#00897b;--teal2:#26a69a;--sub:#4b7570;--line:#d6ebe7;--ink:#28403e;--orange:#f4511e;--aqua:#2aa7c9;--shadow:0 0.375rem 1.125rem rgba(15,61,62,.10);}
 *{box-sizing:border-box;margin:0;padding:0;}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;font-size:clamp(15px, calc(0.6vw + 8px), 32px);}  /* 큰 화면·전자칠판에서 글자가 너무 작지 않게 */
-body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);line-height:1.65;background:linear-gradient(170deg,#effbf8 0%,#e2f5f1 40%,#dceff4 100%) no-repeat;min-height:100%;padding-bottom:4.375rem;}
+body{font-family:'OSeong',"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);line-height:1.65;background:linear-gradient(170deg,#effbf8 0%,#e2f5f1 40%,#dceff4 100%) no-repeat;min-height:100%;padding-bottom:4.375rem;}
 .wrap{width:min(67.5rem,100%);margin:0 auto;padding:0 0.875rem;}
 header{padding:1.625rem 0 0.875rem;display:flex;flex-wrap:wrap;align-items:flex-start;gap:0.75rem;}
 .tagline{display:inline-block;font-size:.78rem;font-weight:700;color:#fff;background:var(--teal);padding:0.3125rem 0.875rem;border-radius:62.4375rem;}
@@ -287,7 +290,7 @@ footer{font-size:.8rem;color:var(--sub);text-align:center;margin-top:0.625rem;wo
   <h2>8️⃣ 저작권 · 개인정보</h2>
   <ul>
     <li>손 인식 <b>MediaPipe Hands</b> — Apache License 2.0 (© Google LLC). 각 모듈 폴더의 LICENSE.txt·NOTICE.txt를 함께 배포합니다.</li>
-    <li>글꼴 <b>Jua · Noto Sans KR · Pretendard</b> — SIL Open Font License 1.1</li>
+    <li>글꼴 <b>포천 오성과 한음체</b>(Regular·Bold) — © 포천시 · (주)윤디자인연구소, 공공누리 제1유형(출처표시)</li>
     <li>안내 음성 — 기기 내장 음성 합성(Web Speech API). 음성 파일을 담거나 전송하지 않습니다.</li>
     <li>양치하기 그림·시범 영상 — 자체 제작 · 머리 감기 그림 — Canva 콘텐츠(Canva 콘텐츠 라이선스에 따라 교육 목적 사용) · 머리 감기 시범 영상 — 자체 제작</li>
     <li>소리 — 칫솔질 「Brushing Teeth Toothbrush」(bbrocer), 샴푸 거품 「shampoo lather」(adviseme333), 물 「Shower Running (no reverb)」(SpooksJH): <b>Freesound</b>, CC0(퍼블릭 도메인) · 드라이기 소리: <b>에듀넷·티-클리어</b> · 그 밖의 짧은 효과음 — 자체 제작(코드 합성)</li>

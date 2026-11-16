@@ -1,0 +1,9 @@
+/* ════════════════════════════════════════════════════════════
+ *  글꼴: 포천 오성과 한음체 (© 포천시 · (주)윤디자인연구소, 공공누리 제1유형)
+ *   · 'OSeong'  : 보통 굵기(R) — 굵게(600 이상)로 쓰면 B
+ *   · 'OSeongB' : 제목·버튼 등 늘 진하게(B)
+ *  파일 경로(file://, USB)로 열면 크롬이 글꼴 파일을 막으므로 font-data.js(내장본)가 대신합니다.
+ * ════════════════════════════════════════════════════════════ */
+@font-face { font-family:'OSeong';  src:url('fonts/OSeongandHanEum-Regular.ttf') format('truetype'); font-weight:100 599; font-display:swap; }
+@font-face { font-family:'OSeong';  src:url('fonts/OSeongandHanEum-Bold.ttf')    format('truetype'); font-weight:600 900; font-display:swap; }
+@font-face { font-family:'OSeongB'; src:url('fonts/OSeongandHanEum-Bold.ttf')    format('truetype'); font-weight:100 900; font-display:swap; }
