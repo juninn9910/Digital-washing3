@@ -27,7 +27,7 @@
 
 ## 만든 사람
 
-© 2026 니니져니 (@니니져니). All rights reserved.
+© 2026 니니져니. All rights reserved.
 
 ## 사용한 자료
 
