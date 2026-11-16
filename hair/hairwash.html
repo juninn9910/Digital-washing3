@@ -20,11 +20,14 @@
 <meta property="og:image" content="https://daily-living-two.vercel.app/common/og-image.png">
 <meta property="og:url" content="https://daily-living-two.vercel.app/hair/hairwash.html">
 <meta name="twitter:card" content="summary_large_image">
-<!-- 손 인식 라이브러리 (MediaPipe Hands, Google, Apache License 2.0)
-     로컬(오프라인) 파일 우선 로드, 없으면 인터넷 CDN으로 자동 대체 -->
-<script src="mediapipe/hands/hands.js"></script>
-<script>window.__mpLocal = (typeof Hands !== 'undefined');
-if (!window.__mpLocal) document.write('<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"><\/script>');</script>
+<!-- 손 인식 엔진 MediaPipe Hands 0.4.1675469240 (Google, Apache License 2.0)
+     · 웹 주소로 열면: 무료 공개 서버(jsDelivr)에서 받음 → 우리 사이트(Vercel) 데이터 사용량 절약
+     · USB·폴더(file://)로 열거나 jsDelivr에 연결되지 않으면: 폴더 안 mediapipe 파일 사용 -->
+<script>window.__MP_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/';
+window.__mpLocal = (location.protocol === 'file:');
+document.write(window.__mpLocal ? '<script src="mediapipe/hands/hands.js"><\/script>'
+                                : '<script src="' + window.__MP_CDN + 'hands.js" crossorigin="anonymous"><\/script>');</script>
+<script>if (typeof Hands === 'undefined') { window.__mpLocal = true; document.write('<script src="mediapipe/hands/hands.js"><\/script>'); }</script>
 <script>if (location.protocol === 'file:') document.write('<script src="mediapipe/mp_assets.js"><\/script>');</script>
 <style>
 /* 화면 배율: 1280×800 화면에서 16px 기준. 작은 노트북·태블릿은 줄이고, 큰 모니터·전자칠판은 비율대로 키움
@@ -1494,7 +1497,7 @@ const Cam=(()=>{
     if(!hands){
       hands=new Hands({locateFile:f=>{
         if (location.protocol === 'file:' && window.__MP_ASSETS && window.__MP_ASSETS[f]) return window.__MP_ASSETS[f];
-        return (window.__mpLocal ? 'mediapipe/hands/' : 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/') + f;
+        return (window.__mpLocal ? 'mediapipe/hands/' : window.__MP_CDN) + f;
       }});
       hands.setOptions({maxNumHands:2,modelComplexity:0,minDetectionConfidence:.45,minTrackingConfidence:.4});
       hands.onResults(onResults);

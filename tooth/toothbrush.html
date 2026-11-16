@@ -276,11 +276,14 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
             #main-screen .pstim-box:not(.msz-moved) { left:auto !important; right:0.75rem; top:8.5rem !important; transform:none !important; }
         }
     </style>
-    <!-- 손 인식 라이브러리 (MediaPipe, Google, Apache License 2.0)
-         로컬(오프라인) 파일 우선 로드, 없으면 인터넷 CDN으로 자동 대체 -->
-    <script src="mediapipe/hands/hands.js"></script>
-    <script>window.__mpLocal = (typeof Hands !== 'undefined');
-    if (!window.__mpLocal) document.write('<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"><\/script>');</script>
+    <!-- 손 인식 엔진 MediaPipe Hands 0.4.1675469240 (Google, Apache License 2.0)
+         · 웹 주소로 열면: 무료 공개 서버(jsDelivr)에서 받음 → 우리 사이트(Vercel) 데이터 사용량 절약
+         · USB·폴더(file://)로 열거나 jsDelivr에 연결되지 않으면: 폴더 안 mediapipe 파일 사용 -->
+    <script>window.__MP_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/';
+    window.__mpLocal = (location.protocol === 'file:');
+    document.write(window.__mpLocal ? '<script src="mediapipe/hands/hands.js"><\/script>'
+                                    : '<script src="' + window.__MP_CDN + 'hands.js" crossorigin="anonymous"><\/script>');</script>
+    <script>if (typeof Hands === 'undefined') { window.__mpLocal = true; document.write('<script src="mediapipe/hands/hands.js"><\/script>'); }</script>
     <script>if (location.protocol === 'file:') document.write('<script src="mediapipe/mp_assets.js"><\/script>');</script>
 </head>
 <body>
@@ -813,7 +816,7 @@ async function openCamera() {
     if (!hands) {
         hands = new Hands({locateFile:f=>{
             if (location.protocol === 'file:' && window.__MP_ASSETS && window.__MP_ASSETS[f]) return window.__MP_ASSETS[f];
-            return (window.__mpLocal ? 'mediapipe/hands/' : 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/') + f;
+            return (window.__mpLocal ? 'mediapipe/hands/' : window.__MP_CDN) + f;
         }});
         hands.setOptions({maxNumHands:2, modelComplexity: IS_MOBILE ? 0 : 1,
                           minDetectionConfidence:0.5, minTrackingConfidence:0.5});
