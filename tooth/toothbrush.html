@@ -487,6 +487,7 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
 <!-- 좋아하는 그림(한곳 응시 자극) — 양치·머리 감기 공통 -->
 <script src="../common/pref-stim.js"></script>
 <script src="../common/move-size.js"></script>
+<script src="../common/sound-file.js"></script>
 
 <!-- 민감도 설정 -->
 <button id="settings-btn" onclick="toggleSettings()">⚙️</button>
@@ -947,7 +948,13 @@ function makeBrushBuffer(ctx) {
     return buf;
 }
 
+// 칫솔질 소리: 실제 녹음 파일(common/sounds/brush.mp3). 파일을 못 읽으면 아래 합성 소리로 대신
+const brushFile = window.SoundFile ? SoundFile.loop('../common/sounds/brush.mp3', 0.7) : null;
 function playBrush() {
+    if (brushFile && brushFile.play()) {
+        if (brushNode) { try { brushNode.stop(); } catch(e) {} brushNode = null; }
+        return;
+    }
     try {
         const ctx = ensureAudio();
         if (brushNode) return;
@@ -964,6 +971,7 @@ function playBrush() {
 }
 
 function stopBrush() {
+    if (brushFile) brushFile.stop();
     if (!brushNode) return;
     try { brushNode.stop(); } catch(e) {}
     brushNode = null;
