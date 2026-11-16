@@ -9,7 +9,8 @@
  *
  *  사용법
  *    PrefStim.settings(설정칸 요소, {main, deep, line, soft, font, compact}) — 시작 화면의 설정 칸
- *    PrefStim.overlay(카메라 화면 요소, {top:'8.5rem', z:12})          — 카메라 위에 그림 자리
+ *    PrefStim.overlay(카메라 화면 요소, {top:'8.5rem', z:12})          — 카메라 위에 그림 자리 (상자 요소를 돌려줌)
+ *    PrefStim.hasImage()                                                — 그림을 넣었는지
  * ════════════════════════════════════════════════════════════ */
 (function () {
     'use strict';
@@ -155,6 +156,7 @@
         parent.appendChild(box);
         overlays.push({ box, img });
         refresh();
+        return box;
     }
 
     /* ── 시작 화면의 설정 칸 ── */
@@ -220,5 +222,5 @@
     /* ── 시작할 때 저장된 그림 불러오기 ── */
     dbGet().then(rec => { if (rec && rec.buf) setImage(rec.buf, rec.type, rec.name); }).catch(() => {});
 
-    window.PrefStim = { settings, overlay };
+    window.PrefStim = { settings, overlay, hasImage: () => !!url };
 })();

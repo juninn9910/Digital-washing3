@@ -267,7 +267,7 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
             #main-screen .germ-container { left:0.75rem; right:9rem; top:0.75rem; width:auto; transform:none; }
             #main-screen .timer-container { top:0.75rem; right:0.75rem; width:7.5rem; min-width:0; padding:0.75rem 0.5rem; }
             #main-screen .guide-container { top:8.5rem; left:0.75rem; }
-            #main-screen .pstim-box { left:auto !important; right:0.75rem; top:8.5rem !important; transform:none !important; }
+            #main-screen .pstim-box:not(.msz-moved) { left:auto !important; right:0.75rem; top:8.5rem !important; transform:none !important; }
         }
     </style>
     <!-- 손 인식 라이브러리 (MediaPipe, Google, Apache License 2.0)
@@ -507,8 +507,8 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
         <div class="sens-option active" onclick="setLockTime(1)">3초</div>
         <div class="sens-option" onclick="setLockTime(2)">5초</div>
     </div>
-    <div class="settings-title" style="margin-top:1rem;">🖼️ 따라하기 화면</div>
-    <div class="sens-label" id="guide-edit-note">카메라 화면에서 자리·크기를 바꿀 수 있어요</div>
+    <div class="settings-title" style="margin-top:1rem;">🖼️ 화면 자리 바꾸기</div>
+    <div class="sens-label" id="guide-edit-note">따라하기 화면·좋아하는 그림의 자리를 바꿔요</div>
     <button type="button" id="guide-edit-btn" class="guide-edit-btn" onclick="toggleGuideEdit()">✋ 자리·크기 바꾸기</button>
 </div>
 
@@ -1239,24 +1239,31 @@ function onHandResults(results) {
 //  민감도 설정
 // ════════════════════════════════════════
 // 따라하기 화면 자리·크기: 평소엔 잠금, ⚙️ 에서 [바꾸기] → ✅ 확정 으로 이 기기에 저장
-let guideCtl = null;
+// 좋아하는 그림도 같은 방법으로 자리만 옮김(크기는 준비 화면의 작게·보통·크게)
+let guideCtl = null, prefCtl = null;
+const editCtls = () => [guideCtl, prefCtl].filter(Boolean);
+const anyEditing = () => editCtls().some(c => c.editing);
 function toggleGuideEdit() {
     if (!guideCtl) return;
     const onCam = document.getElementById('main-screen').style.display === 'block';
-    if (!guideCtl.editing && !onCam) {
+    if (!anyEditing() && !onCam) {
         const n = document.getElementById('guide-edit-note');
         n.textContent = '⚠️ 카메라 화면에서 눌러 주세요';
         n.style.color = '#e65100';
         return;
     }
-    guideCtl.toggle();
-    if (guideCtl.editing) document.getElementById('settings-panel').style.display = 'none';
+    if (anyEditing()) { editCtls().forEach(c => c.done()); return; }
+    guideCtl.edit();
+    if (prefCtl && window.PrefStim && PrefStim.hasImage()) prefCtl.edit();
+    document.getElementById('settings-panel').style.display = 'none';
 }
 function syncGuideEditBtn(on) {
+    if (!on) editCtls().forEach(c => c.done());   // 한 상자에서 ✅ 확정 → 모두 확정
+    const any = anyEditing();
     const b = document.getElementById('guide-edit-btn'), n = document.getElementById('guide-edit-note');
-    b.classList.toggle('on', on);
-    b.textContent = on ? '✅ 확정하기' : '✋ 자리·크기 바꾸기';
-    n.textContent = on ? '상자를 끌어 옮기고 ⤡ 로 크기를 바꿔요' : '카메라 화면에서 자리·크기를 바꿀 수 있어요';
+    b.classList.toggle('on', any);
+    b.textContent = any ? '✅ 확정하기' : '✋ 자리·크기 바꾸기';
+    n.textContent = any ? '상자를 끌어 옮기고 ⤡ 로 크기를 바꿔요' : '따라하기 화면·좋아하는 그림의 자리를 바꿔요';
     n.style.color = '';
 }
 function toggleSettings() {
@@ -1909,10 +1916,11 @@ window.addEventListener('DOMContentLoaded', () => {
     // 좋아하는 그림(한곳 응시 자극): 준비 화면에서 넣고, 카메라 화면 위쪽 가운데(세균 게이지 아래)에 표시
     if (window.PrefStim) {
         PrefStim.settings(document.getElementById('pref-slot'), { compact: true, soft: 'rgba(255,255,255,0.9)' });
-        PrefStim.overlay(document.getElementById('main-screen'), { top: '8.5rem', z: 12 });
+        var prefBox = PrefStim.overlay(document.getElementById('main-screen'), { top: '8.5rem', z: 12 });
     }
     if (window.MoveSize) {
         guideCtl = MoveSize.attach(document.querySelector('.guide-container'), 'msz_tooth_guide', { onChange: syncGuideEditBtn });
+        if (prefBox) prefCtl = MoveSize.attach(prefBox, 'msz_tooth_pref', { resize: false, onChange: syncGuideEditBtn });
     }
 });
 </script>

@@ -495,7 +495,7 @@ canvas.chart{width:100%;height:10.625rem;}
           <span class="sensLbl">📷 민감도</span>
           <button class="miniSeg" data-v="high">🪶 민감</button>
           <button class="miniSeg" data-v="low">🎯 둔감</button>
-          <button class="modelGear" id="btnModelEdit" type="button" title="따라하기 화면 자리·크기 바꾸기 (선생님)">⚙️</button>
+          <button class="modelGear" id="btnModelEdit" type="button" title="따라하기 화면·좋아하는 그림 자리 바꾸기 (선생님)">⚙️</button>
         </div>
         <div id="zoneList">
           <div class="zoneHud" id="hud-crown">
@@ -960,22 +960,32 @@ function winThen(msg,emoji,next){
 
 /* ═══ 좋아하는 그림(한곳 응시 자극) — 양치하기와 같은 그림을 함께 씀 ═══
    시작 화면에서 넣고, 카메라 화면 위쪽 가운데(손 안내 띠 아래)에 표시 */
+let prefBox=null;
 if(window.PrefStim){
   PrefStim.settings($('#prefSlot'),{main:'#2AA7C9',deep:'#0B6C8C',line:'#BFDEE7',soft:'#F7FCFD',font:"'Jua',sans-serif"});
-  PrefStim.overlay($('#camStage'),{top:'3.625rem',z:8});
+  prefBox=PrefStim.overlay($('#camStage'),{top:'3.625rem',z:8});
 }
 if(window.MoveSize){
-  // 따라하기 화면: 평소엔 잠금, ⚙️ 누르면 자리·크기 편집 → ✅ 확정 시 이 기기에 저장
-  const modelCtl=MoveSize.attach($('#modelBox'),'msz_hair_model',{max:3.5,onChange:on=>{
-    const g=$('#btnModelEdit'); g.classList.toggle('on',on); g.textContent=on?'✅ 확정':'⚙️';
-  }});
+  // 따라하기 화면·좋아하는 그림: 평소엔 잠금, ⚙️ 누르면 자리 편집 → ✅ 확정 시 이 기기에 저장
+  //  (좋아하는 그림은 자리만 옮김 — 크기는 시작 화면의 작게·보통·크게)
+  const sync=on=>{
+    if(!on) ctls().forEach(c=>c.done());          // 한 상자에서 ✅ 확정 → 모두 확정
+    const any=ctls().some(c=>c.editing), g=$('#btnModelEdit');
+    g.classList.toggle('on',any); g.textContent=any?'✅ 확정':'⚙️';
+  };
+  const modelCtl=MoveSize.attach($('#modelBox'),'msz_hair_model',{max:3.5,onChange:sync});
+  const prefCtl=prefBox?MoveSize.attach(prefBox,'msz_hair_pref',{resize:false,onChange:sync}):null;
+  const ctls=()=>[modelCtl,prefCtl].filter(Boolean);
   $('#btnModelEdit').addEventListener('click',()=>{
-    if(!modelCtl) return;
-    if(!modelCtl.editing && !$('#modelBox').classList.contains('on')){
-      const g=$('#btnModelEdit'); g.textContent='시범 영상 나올 때!';   // 시범 영상이 없는 단계
-      clearTimeout(g._t); g._t=setTimeout(()=>{ if(!modelCtl.editing) g.textContent='⚙️'; },1800); return;
+    if(ctls().some(c=>c.editing)){ ctls().forEach(c=>c.done()); return; }
+    const modelOn=$('#modelBox').classList.contains('on');
+    const prefOn=!!(prefCtl && window.PrefStim && PrefStim.hasImage());
+    if(!modelOn && !prefOn){
+      const g=$('#btnModelEdit'); g.textContent='시범 영상 나올 때!';   // 옮길 상자가 화면에 없음
+      clearTimeout(g._t); g._t=setTimeout(()=>{ if(!ctls().some(c=>c.editing)) g.textContent='⚙️'; },1800); return;
     }
-    modelCtl.toggle();
+    if(modelOn) modelCtl.edit();
+    if(prefOn) prefCtl.edit();
   });
 }
 

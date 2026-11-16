@@ -35,6 +35,8 @@
 .msz-edit .msz-h{position:absolute;display:flex;align-items:center;justify-content:center;z-index:5;
   background:#ffd54f;border:0.1875rem solid #fff;box-shadow:0 0.125rem 0.5rem rgba(0,0,0,.35);color:#5d4300;
   font:bold 1.25rem/1 system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;}
+.msz-edit.msz-noresize .msz-resize{display:none;}
+.msz-edit.msz-noclick{pointer-events:auto!important;}
 .msz-resize{right:0.25rem;bottom:0.25rem;width:2.5rem;height:2.5rem;border-radius:50%;cursor:nwse-resize;transform-origin:100% 100%;}
 .msz-reset{right:0.375rem;top:0.375rem;width:2.125rem;height:2.125rem;border-radius:50%;font-size:1.0625rem!important;background:#fff!important;border-color:#ffd54f!important;cursor:pointer;transform-origin:100% 0;}
 .msz-ok{left:0.375rem;top:0.375rem;padding:0.4375rem 0.875rem;border-radius:62.4375rem;font-size:1.0625rem!important;background:#43a047!important;color:#fff!important;cursor:pointer;transform-origin:0 0;white-space:nowrap;}
@@ -48,6 +50,7 @@
         injectCSS();
         opts = opts || {};
         const MIN = opts.min || 0.6, MAX = opts.max || 4;
+        const RESIZE = opts.resize !== false;   // false: 옮기기만 (크기는 다른 방법으로 정할 때)
         const parent = box.offsetParent || box.parentElement;
         const defaults = { top: box.style.top, left: box.style.left, right: box.style.right };
 
@@ -58,6 +61,9 @@
         let editing = false;
 
         box.style.transformOrigin = '0 0';
+        if (!RESIZE) box.classList.add('msz-noresize');
+        // 평소 눌리지 않는 상자(pointer-events:none)도 편집 중에는 끌 수 있게
+        if (getComputedStyle(box).pointerEvents === 'none') box.classList.add('msz-noclick');
 
         const mk = (cls, txt, title) => {
             const d = document.createElement('div');
@@ -122,7 +128,7 @@
             if (editing) return;
             editing = true;
             box.classList.add('msz-edit');
-            box.title = '끌어서 옮기기 · ⤡ 끌어서 크기 조절 · ✅ 확정';
+            box.title = RESIZE ? '끌어서 옮기기 · ⤡ 끌어서 크기 조절 · ✅ 확정' : '끌어서 옮기기 · ✅ 확정';
             if (opts.onChange) opts.onChange(true);
         }
         function done() {
