@@ -1,0 +1,10 @@
+본 소프트웨어의 손 인식 기능은 아래 오픈소스 라이브러리를 사용합니다.
+
+- MediaPipe Hands / Camera Utils
+- 저작권: Copyright 2020-2023 Google LLC
+- 라이선스: Apache License 2.0 (동봉된 LICENSE.txt 전문 참조)
+- 출처: https://github.com/google-ai-edge/mediapipe
+- 라이선스 원문: http://www.apache.org/licenses/LICENSE-2.0
+
+Apache License 2.0은 출처 표기를 조건으로 자유로운 사용·재배포를 허용하는
+공개 라이선스이며, 본 폴더에 라이브러리 원본 파일을 수정 없이 동봉하였습니다.
