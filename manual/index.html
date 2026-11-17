@@ -7,8 +7,9 @@
 <link rel="icon" type="image/png" href="../common/favicon.png">
 <link rel="apple-touch-icon" href="../common/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.json">
-<!-- 글꼴: 포천 오성과 한음체 (파일 경로로 열면 내장본 사용) -->
+<!-- 글꼴: 배달의민족 주아체 (파일 경로로 열면 내장본 사용) -->
 <link rel="stylesheet" href="../common/font.css">
+<script src="../common/fit-line.js" defer></script>   <!-- 한두 글자 줄바꿈 → 자간 좁혀 한 줄로 -->
 <script>if(location.protocol==='file:')document.write('<script src="../common/font-data.js"><\/script>');</script>
 <link rel="icon" type="image/png" sizes="192x192" href="../common/icon-192.png">
 <meta name="theme-color" content="#26a69a">
@@ -28,7 +29,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;font-size:clamp(15px, calc(0.6vw + 8px), 32px);}  /* 큰 화면·전자칠판에서 글자가 너무 작지 않게 */
-body{font-family:'OSeong',"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);line-height:1.6;
+body{font-family:'Jua',"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);line-height:1.6;
   background:linear-gradient(170deg,#effbf8 0%,#e2f5f1 40%,#dceff4 100%) fixed;min-height:100%;padding-bottom:3rem;word-break:keep-all;}
 .wrap{width:min(60rem,100%);margin:0 auto;padding:0 1rem;}
 b,strong{font-weight:700;}
@@ -38,7 +39,7 @@ header{display:flex;align-items:center;gap:1rem;padding:1.5rem 0 0.75rem;flex-wr
 header .chars{display:flex;align-items:flex-end;gap:0.25rem;}
 header .chars img{height:3.75rem;width:auto;display:block;}
 header .ttl{flex:1;min-width:14rem;}
-header h1{font-family:'OSeongB','OSeong',sans-serif;font-size:1.9rem;color:var(--deep);line-height:1.2;}
+header h1{font-family:'Jua',sans-serif;font-size:1.9rem;color:var(--deep);line-height:1.2;}
 header h1 .ac{color:var(--teal2);}
 header .lead{margin-top:0.25rem;font-size:1.05rem;color:var(--sub);}
 .home{display:inline-flex;align-items:center;gap:0.375rem;padding:0.625rem 1.125rem;border-radius:999rem;background:#fff;border:0.1875rem solid var(--teal2);
@@ -54,9 +55,9 @@ nav.chips a:hover{border-color:var(--teal2);}
 
 /* ── 구역 ── */
 section{margin:1.25rem 0 1.75rem;scroll-margin-top:4.75rem;}
-h2{font-family:'OSeongB','OSeong',sans-serif;font-size:1.45rem;color:var(--deep);display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem;}
+h2{font-family:'Jua',sans-serif;font-size:1.45rem;color:var(--deep);display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem;}
 h2 .em{font-size:1.6rem;}
-h3{font-family:'OSeongB','OSeong',sans-serif;font-size:1.1rem;color:var(--teal);margin:1.1rem 0 0.5rem;}
+h3{font-family:'Jua',sans-serif;font-size:1.1rem;color:var(--teal);margin:1.1rem 0 0.5rem;}
 .card{background:#fff;border-radius:1.25rem;box-shadow:var(--shadow);padding:1.1rem 1.25rem;}
 
 /* 큰 번호 3단계 */
@@ -65,7 +66,7 @@ h3{font-family:'OSeongB','OSeong',sans-serif;font-size:1.1rem;color:var(--teal);
 .big-step .no{position:absolute;top:-0.75rem;left:50%;transform:translateX(-50%);width:2.25rem;height:2.25rem;border-radius:50%;
   background:var(--teal2);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 0.25rem 0.625rem rgba(38,166,154,.35);}
 .big-step .ic{font-size:2.6rem;line-height:1;margin:0.75rem 0 0.5rem;}
-.big-step .t{font-family:'OSeongB','OSeong',sans-serif;font-size:1.2rem;color:var(--deep);}
+.big-step .t{font-family:'Jua',sans-serif;font-size:1.2rem;color:var(--deep);}
 .big-step .d{font-size:0.92rem;color:var(--sub);margin-top:0.25rem;}
 
 /* 흐름(→) */
@@ -83,7 +84,7 @@ h3{font-family:'OSeongB','OSeong',sans-serif;font-size:1.1rem;color:var(--teal);
 .steps7{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr));gap:0.625rem;}
 .s7{background:#fff;border-radius:1.1rem;box-shadow:var(--shadow);padding:0.875rem 0.95rem;display:flex;gap:0.75rem;align-items:flex-start;}
 .s7 .ic{flex:0 0 auto;width:2.75rem;height:2.75rem;border-radius:50%;background:var(--sky);display:flex;align-items:center;justify-content:center;font-size:1.5rem;}
-.s7 .nm{font-family:'OSeongB','OSeong',sans-serif;color:var(--deep);font-size:1.02rem;}
+.s7 .nm{font-family:'Jua',sans-serif;color:var(--deep);font-size:1.02rem;}
 .s7 .d{font-size:0.88rem;color:var(--sub);margin-top:0.125rem;}
 .tag{display:inline-block;font-size:0.72rem;font-weight:700;border-radius:999rem;padding:0.0625rem 0.5rem;margin-left:0.25rem;vertical-align:middle;}
 .tag.touch{background:var(--sunbg);color:#8a6200;}
@@ -101,7 +102,7 @@ h3{font-family:'OSeongB','OSeong',sans-serif;font-size:1.1rem;color:var(--teal);
 .tool{background:#fff;border-radius:1.25rem;box-shadow:var(--shadow);padding:1rem 1.1rem;}
 .tool .hd{display:flex;align-items:center;gap:0.625rem;margin-bottom:0.375rem;}
 .tool .ic{width:2.6rem;height:2.6rem;border-radius:0.875rem;background:var(--sunbg);display:flex;align-items:center;justify-content:center;font-size:1.45rem;flex:0 0 auto;}
-.tool .nm{font-family:'OSeongB','OSeong',sans-serif;font-size:1.08rem;color:var(--deep);}
+.tool .nm{font-family:'Jua',sans-serif;font-size:1.08rem;color:var(--deep);}
 .tool p{font-size:0.92rem;color:var(--ink);}
 .tool .where{margin-top:0.5rem;font-size:0.82rem;color:var(--sub);background:#f4fbfa;border-radius:0.625rem;padding:0.375rem 0.625rem;}
 kbd{display:inline-block;padding:0 0.45rem;border-radius:0.5rem;background:#e6f5f2;border:0.09rem solid var(--line);color:var(--deep);font-weight:700;font-size:0.9em;font-family:inherit;white-space:nowrap;}
@@ -111,7 +112,7 @@ kbd{display:inline-block;padding:0 0.45rem;border-radius:0.5rem;background:#e6f5
 .act-hd{display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;}
 .act-hd img{width:3.25rem;height:3.25rem;object-fit:contain;background:var(--mint);border-radius:50%;padding:0.375rem;}
 .act-hd.hair img{background:var(--sky);}
-.act-hd .nm{font-family:'OSeongB','OSeong',sans-serif;font-size:1.3rem;color:var(--deep);}
+.act-hd .nm{font-family:'Jua',sans-serif;font-size:1.3rem;color:var(--deep);}
 .act-hd .d{font-size:0.9rem;color:var(--sub);}
 
 /* 접었다 펴는 칸 */
@@ -132,7 +133,7 @@ td:first-child{font-weight:700;color:var(--deep);white-space:nowrap;}
 /* 태블릿 QR */
 .qrbox{display:flex;align-items:center;gap:1.25rem;background:#fff;border-radius:1.25rem;box-shadow:var(--shadow);padding:1rem 1.25rem;margin-top:0.875rem;}
 .qrbox img{width:8.5rem;height:8.5rem;display:block;border-radius:0.75rem;border:0.1875rem solid var(--teal2);flex:0 0 auto;image-rendering:pixelated;}
-.qrbox .t{font-family:'OSeongB','OSeong',sans-serif;font-size:1.15rem;color:var(--deep);}
+.qrbox .t{font-family:'Jua',sans-serif;font-size:1.15rem;color:var(--deep);}
 .qrbox .d{font-size:0.92rem;color:var(--sub);margin-top:0.25rem;}
 .qrbox .dl{display:inline-flex;align-items:center;gap:0.375rem;margin-top:0.625rem;padding:0.45rem 0.95rem;border-radius:999rem;background:var(--teal2);color:#fff;font-weight:700;text-decoration:none;font-size:0.92rem;}
 @media (max-width:520px){ .qrbox{flex-direction:column;text-align:center;} }
@@ -405,7 +406,7 @@ footer a{color:var(--teal);font-weight:700;}
     <summary>사용한 자료와 출처 보기</summary>
     <div class="body"><ul>
       <li>손 인식 <b>MediaPipe Hands</b> — Apache License 2.0 (© Google LLC). 각 모듈 폴더의 LICENSE.txt·NOTICE.txt를 함께 배포합니다.</li>
-      <li>글꼴 <b>포천 오성과 한음체</b>(Regular·Bold) — © 포천시 · (주)윤디자인연구소, 공공누리 제1유형(출처표시)</li>
+      <li>글꼴 <b>배달의민족 주아체</b> — © 2018 The Jua Project Authors(우아한형제들), SIL Open Font License 1.1 (common/fonts/Jua-OFL.txt)</li>
       <li>첫 화면 말풍선 글씨 <b>KCC도담도담체</b> — © 한국저작권위원회 (디자인 (주)타입포디자인그룹), SIL Open Font License 1.1 (글꼴 파일은 담지 않고 글씨를 그림으로 만들어 사용)</li>
       <li>안내 음성 — 기기 내장 음성 합성(Web Speech API). 음성 파일을 담거나 전송하지 않습니다.</li>
       <li>양치하기 그림·시범 영상 — 자체 제작 · 머리 감기 그림 — Canva 콘텐츠(Canva 콘텐츠 라이선스에 따라 교육 목적 사용) · 머리 감기 시범 영상 — 자체 제작</li>

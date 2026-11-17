@@ -34,7 +34,7 @@
 .msz-edit.msz-drag{cursor:grabbing;box-shadow:0 0.625rem 1.875rem rgba(0,0,0,.45)!important;}
 .msz-edit .msz-h{position:absolute;display:flex;align-items:center;justify-content:center;z-index:5;
   background:#ffd54f;border:0.1875rem solid #fff;box-shadow:0 0.125rem 0.5rem rgba(0,0,0,.35);color:#5d4300;
-  font:bold 1.25rem/1 'OSeong',system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;}
+  font:bold 1.25rem/1 'Jua',system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;}
 .msz-edit.msz-noresize .msz-resize{display:none;}
 .msz-edit.msz-noclick{pointer-events:auto!important;}
 .msz-resize{right:0.25rem;bottom:0.25rem;width:2.5rem;height:2.5rem;border-radius:50%;cursor:nwse-resize;transform-origin:100% 100%;}

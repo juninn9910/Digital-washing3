@@ -7,8 +7,9 @@
     <link rel="icon" type="image/png" href="common/favicon.png">
     <link rel="apple-touch-icon" href="common/apple-touch-icon.png">
     <link rel="manifest" href="manifest.json">
-    <!-- 글꼴: 포천 오성과 한음체 (파일 경로로 열면 내장본 사용) -->
+    <!-- 글꼴: 배달의민족 주아체 (파일 경로로 열면 내장본 사용) -->
     <link rel="stylesheet" href="common/font.css">
+    <script src="common/fit-line.js" defer></script>   <!-- 한두 글자 줄바꿈 → 자간 좁혀 한 줄로 -->
     <script>if(location.protocol==='file:')document.write('<script src="common/font-data.js"><\/script>');</script>
     <link rel="icon" type="image/png" sizes="192x192" href="common/icon-192.png">
     <meta name="theme-color" content="#26a69a">
@@ -21,7 +22,7 @@
     <meta property="og:url" content="https://daily-living-two.vercel.app/">
     <meta name="twitter:card" content="summary_large_image">
     <style>
-        * { box-sizing:border-box; margin:0; padding:0; font-family:'OSeong',"Malgun Gothic",sans-serif; user-select:none; -webkit-user-select:none; }
+        * { box-sizing:border-box; margin:0; padding:0; font-family:'Jua',"Malgun Gothic",sans-serif; user-select:none; -webkit-user-select:none; }
         html, body { width:100%; min-height:100%; }
         body { background:linear-gradient(160deg,#e8fbf9 0%,#d4f4f0 55%,#c5edf5 100%); color:#0f3d3e; }
 
@@ -49,8 +50,9 @@
         .hero-bubble { display:flex; align-items:center; gap:0.4em; }
         .hero-bubble .hand { height:1.6em; width:auto; display:block; }
         .hero-bubble::before, .hero-bubble::after { content:""; position:absolute; bottom:0.375rem; border:0.5rem solid transparent; }
-        .hero-bubble::before { left:-0.75rem; border-right:0.75rem solid #26a69a; border-left:0; }
-        .hero-bubble::after  { right:-0.75rem; border-left:0.75rem solid #26a69a; border-right:0; }
+        /* 꼬리를 말풍선 테두리(0.1875rem) 안쪽으로 살짝 겹쳐 틈이 보이지 않게 */
+        .hero-bubble::before { left:-0.6rem; border-right:0.75rem solid #26a69a; border-left:0; }
+        .hero-bubble::after  { right:-0.6rem; border-left:0.75rem solid #26a69a; border-right:0; }
 
         /* 머리글 */
         .app-title { margin-top:0.875rem; font-size:clamp(2.2rem, 5.5vw, 3.3rem); font-weight:800; letter-spacing:-0.0625rem; text-align:center; line-height:1.15; }

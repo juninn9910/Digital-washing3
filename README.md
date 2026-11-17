@@ -32,6 +32,6 @@
 ## 사용한 자료
 
 - 손 인식 [MediaPipe Hands](https://github.com/google/mediapipe) — Apache License 2.0 (© Google LLC), `*/mediapipe/LICENSE.txt`·`NOTICE.txt` 참고
-- 글꼴 포천 오성과 한음체(Regular·Bold) — © 포천시 · (주)윤디자인연구소, 공공누리 제1유형(출처표시)
+- 글꼴 배달의민족 주아체 — © 2018 The Jua Project Authors(우아한형제들), SIL Open Font License 1.1 (common/fonts/Jua-OFL.txt)
 - 첫 화면 말풍선 글씨 KCC도담도담체 — © 한국저작권위원회, SIL OFL 1.1 (글씨를 그림으로 만들어 사용)
 - 소리 — 칫솔질·샴푸 거품·물: Freesound CC0 (bbrocer, adviseme333, SpooksJH) · 드라이기: 에듀넷·티-클리어 (교육 목적 사용)

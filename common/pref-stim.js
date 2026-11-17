@@ -143,7 +143,7 @@
 .pstim-chip{padding:0.3125rem 0.5625rem;border-radius:0.625rem;border:0.125rem solid var(--ps-line);background:#fff;color:#5b7a80;
   font-weight:bold;font-size:.82rem;cursor:pointer;font-family:inherit;}
 .pstim-chip.on{background:var(--ps-main);border-color:var(--ps-main);color:#fff;}
-.pstim-hint{font-size:.78rem;color:#5b8079;margin-top:0.375rem;line-height:1.45;word-break:keep-all;font-family:'OSeong',system-ui,sans-serif;}
+.pstim-hint{font-size:.78rem;color:#5b8079;margin-top:0.375rem;line-height:1.45;word-break:keep-all;font-family:'Jua',system-ui,sans-serif;}
 .pstim-set.compact{padding:0.4375rem 0.625rem;border-radius:1.25rem;}
 .pstim-set.compact .pstim-hint{display:none;}
 .pstim-set.compact .pstim-thumb{width:3.125rem;height:3.125rem;font-size:1.4rem;}
