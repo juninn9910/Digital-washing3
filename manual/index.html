@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>체험형 위생 교육 — 사용 설명서</title>
+<title>사용 설명서 · 디지털 위생교육</title>
 <link rel="icon" type="image/png" href="../common/favicon.png">
 <link rel="apple-touch-icon" href="../common/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.json">
@@ -21,52 +21,127 @@
 <meta property="og:url" content="https://daily-living-two.vercel.app/manual/index.html">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-:root{--deep:#0f3d3e;--teal:#00897b;--teal2:#26a69a;--sub:#4b7570;--line:#d6ebe7;--ink:#28403e;--orange:#f4511e;--aqua:#2aa7c9;--shadow:0 0.375rem 1.125rem rgba(15,61,62,.10);}
+:root{
+  --deep:#0f3d3e; --teal:#00897b; --teal2:#26a69a; --mint:#e0f5f1; --aqua:#2aa7c9; --sky:#e1f3f9;
+  --sun:#ffc53d; --sunbg:#fff6dc; --sub:#4b7570; --line:#d6ebe7; --ink:#28403e; --rose:#c0504d; --rosebg:#fdf0ec;
+  --shadow:0 0.375rem 1.125rem rgba(15,61,62,.10);
+}
 *{box-sizing:border-box;margin:0;padding:0;}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;font-size:clamp(15px, calc(0.6vw + 8px), 32px);}  /* 큰 화면·전자칠판에서 글자가 너무 작지 않게 */
-body{font-family:'OSeong',"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);line-height:1.65;background:linear-gradient(170deg,#effbf8 0%,#e2f5f1 40%,#dceff4 100%) no-repeat;min-height:100%;padding-bottom:4.375rem;}
-.wrap{width:min(67.5rem,100%);margin:0 auto;padding:0 0.875rem;}
-header{padding:1.625rem 0 0.875rem;display:flex;flex-wrap:wrap;align-items:flex-start;gap:0.75rem;}
-.tagline{display:inline-block;font-size:.78rem;font-weight:700;color:#fff;background:var(--teal);padding:0.3125rem 0.875rem;border-radius:62.4375rem;}
-h1{font-size:1.55rem;color:var(--deep);margin:0.625rem 0 0.25rem;letter-spacing:-.02em;word-break:keep-all;}
-.subtitle{font-size:.95rem;color:var(--sub);word-break:keep-all;}
-.home{margin-left:auto;align-self:center;display:inline-flex;align-items:center;gap:0.375rem;padding:0.625rem 1rem;border-radius:1.875rem;background:rgba(255,255,255,.9);border:0.1562rem solid var(--teal2);color:var(--teal);font-weight:700;text-decoration:none;white-space:nowrap;box-shadow:var(--shadow);}
-.layout{display:grid;grid-template-columns:14.375rem minmax(0,1fr);gap:1.125rem;align-items:start;}
-nav.toc{position:sticky;top:0.875rem;background:rgba(255,255,255,.9);border-radius:1.125rem;padding:0.875rem 0.75rem;box-shadow:var(--shadow);}
-nav.toc b{display:block;font-size:.8rem;color:var(--sub);margin:0 0.375rem 0.375rem;}
-nav.toc a{display:block;padding:0.5rem 0.625rem;border-radius:0.75rem;color:var(--deep);text-decoration:none;font-weight:700;font-size:.9rem;}
-nav.toc a:hover{background:#e6f5f2;}
-nav.toc a.sub{font-weight:600;font-size:.84rem;color:var(--sub);padding-left:1.375rem;}
-section{background:#fff;border-radius:1.125rem;box-shadow:var(--shadow);padding:1.125rem 1.125rem 1.25rem;margin-bottom:1rem;scroll-margin-top:0.875rem;}
-h2{font-size:1.18rem;color:var(--deep);margin-bottom:0.5rem;display:flex;align-items:center;gap:0.5rem;word-break:keep-all;}
-h3{font-size:1rem;color:var(--teal);margin:1rem 0 0.375rem;word-break:keep-all;}
-p,li{font-size:.94rem;word-break:keep-all;}
-ul,ol{margin:0.375rem 0 0.25rem 1.25rem;}
-li{margin-bottom:0.1875rem;}
-.note{font-size:.86rem;color:var(--sub);background:#f0faf8;border:0.0938rem solid var(--line);border-radius:0.75rem;padding:0.5625rem 0.75rem;margin:0.5rem 0;}
-.warn{font-size:.88rem;color:#8a3b2c;background:#fdf0ec;border:0.0938rem solid #f7d3c8;border-radius:0.75rem;padding:0.5625rem 0.75rem;margin:0.5rem 0;}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(12.5rem,1fr));gap:0.625rem;margin:0.5rem 0;}
-.step{background:#f4fbfa;border:0.0938rem solid var(--line);border-radius:0.875rem;padding:0.6875rem 0.75rem;}
-.step .n{display:inline-block;width:1.625rem;height:1.625rem;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;text-align:center;line-height:1.625rem;font-size:.85rem;margin-right:0.375rem;}
-.step b{color:var(--deep);}
-.step p{font-size:.86rem;color:var(--sub);margin-top:0.25rem;}
-.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:0.5rem;}
-table{width:100%;border-collapse:collapse;font-size:.87rem;min-width:32.5rem;}
-th{background:#e6f5f2;color:var(--deep);font-weight:700;padding:0.5rem;text-align:left;white-space:nowrap;}
-td{padding:0.4375rem 0.5rem;border-top:0.0625rem solid #eaf3f1;vertical-align:top;}
+body{font-family:'OSeong',"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);line-height:1.6;
+  background:linear-gradient(170deg,#effbf8 0%,#e2f5f1 40%,#dceff4 100%) fixed;min-height:100%;padding-bottom:3rem;word-break:keep-all;}
+.wrap{width:min(60rem,100%);margin:0 auto;padding:0 1rem;}
+b,strong{font-weight:700;}
+
+/* ── 머리글 ── */
+header{display:flex;align-items:center;gap:1rem;padding:1.5rem 0 0.75rem;flex-wrap:wrap;}
+header .chars{display:flex;align-items:flex-end;gap:0.25rem;}
+header .chars img{height:3.75rem;width:auto;display:block;}
+header .ttl{flex:1;min-width:14rem;}
+header h1{font-family:'OSeongB','OSeong',sans-serif;font-size:1.9rem;color:var(--deep);line-height:1.2;}
+header h1 .ac{color:var(--teal2);}
+header .lead{margin-top:0.25rem;font-size:1.05rem;color:var(--sub);}
+.home{display:inline-flex;align-items:center;gap:0.375rem;padding:0.625rem 1.125rem;border-radius:999rem;background:#fff;border:0.1875rem solid var(--teal2);
+  color:var(--teal);font-weight:700;text-decoration:none;white-space:nowrap;box-shadow:var(--shadow);}
+
+/* ── 바로가기 칩 (위에 붙어 다님) ── */
+nav.chips{position:sticky;top:0;z-index:5;display:flex;gap:0.5rem;overflow-x:auto;padding:0.625rem 0;margin-bottom:0.5rem;
+  background:linear-gradient(180deg,rgba(234,248,245,.97) 70%,rgba(234,248,245,0));scrollbar-width:none;}
+nav.chips::-webkit-scrollbar{display:none;}
+nav.chips a{flex:0 0 auto;padding:0.5rem 0.95rem;border-radius:999rem;background:#fff;border:0.125rem solid var(--line);color:var(--deep);
+  font-weight:700;font-size:0.95rem;text-decoration:none;box-shadow:0 0.125rem 0.375rem rgba(15,61,62,.06);}
+nav.chips a:hover{border-color:var(--teal2);}
+
+/* ── 구역 ── */
+section{margin:1.25rem 0 1.75rem;scroll-margin-top:4.75rem;}
+h2{font-family:'OSeongB','OSeong',sans-serif;font-size:1.45rem;color:var(--deep);display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem;}
+h2 .em{font-size:1.6rem;}
+h3{font-family:'OSeongB','OSeong',sans-serif;font-size:1.1rem;color:var(--teal);margin:1.1rem 0 0.5rem;}
+.card{background:#fff;border-radius:1.25rem;box-shadow:var(--shadow);padding:1.1rem 1.25rem;}
+
+/* 큰 번호 3단계 */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:0.875rem;}
+.big-step{background:#fff;border-radius:1.25rem;box-shadow:var(--shadow);padding:1.1rem 1rem 1rem;text-align:center;position:relative;}
+.big-step .no{position:absolute;top:-0.75rem;left:50%;transform:translateX(-50%);width:2.25rem;height:2.25rem;border-radius:50%;
+  background:var(--teal2);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 0.25rem 0.625rem rgba(38,166,154,.35);}
+.big-step .ic{font-size:2.6rem;line-height:1;margin:0.75rem 0 0.5rem;}
+.big-step .t{font-family:'OSeongB','OSeong',sans-serif;font-size:1.2rem;color:var(--deep);}
+.big-step .d{font-size:0.92rem;color:var(--sub);margin-top:0.25rem;}
+
+/* 흐름(→) */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:0.375rem 0.25rem;}
+.flow .f{display:inline-flex;align-items:center;gap:0.375rem;background:var(--mint);color:var(--deep);border-radius:0.875rem;padding:0.5rem 0.75rem;font-weight:700;font-size:0.95rem;}
+.flow.hair .f{background:var(--sky);}
+.flow .ar{color:var(--teal2);font-weight:800;}
+
+/* 8구간 번호 알약 */
+.pills{display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem;}
+.pill{display:flex;align-items:center;gap:0.5rem;background:#f4fbfa;border:0.125rem solid var(--line);border-radius:0.875rem;padding:0.5rem 0.625rem;font-weight:700;font-size:0.92rem;}
+.pill .n{flex:0 0 auto;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--teal2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.85rem;}
+
+/* 머리 감기 7단계 카드 */
+.steps7{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr));gap:0.625rem;}
+.s7{background:#fff;border-radius:1.1rem;box-shadow:var(--shadow);padding:0.875rem 0.95rem;display:flex;gap:0.75rem;align-items:flex-start;}
+.s7 .ic{flex:0 0 auto;width:2.75rem;height:2.75rem;border-radius:50%;background:var(--sky);display:flex;align-items:center;justify-content:center;font-size:1.5rem;}
+.s7 .nm{font-family:'OSeongB','OSeong',sans-serif;color:var(--deep);font-size:1.02rem;}
+.s7 .d{font-size:0.88rem;color:var(--sub);margin-top:0.125rem;}
+.tag{display:inline-block;font-size:0.72rem;font-weight:700;border-radius:999rem;padding:0.0625rem 0.5rem;margin-left:0.25rem;vertical-align:middle;}
+.tag.touch{background:var(--sunbg);color:#8a6200;}
+.tag.cam{background:#e3f2fd;color:#0b6c8c;}
+
+/* 꿀팁 상자 */
+.tips{display:grid;gap:0.5rem;margin-top:0.875rem;}
+.tip{display:flex;gap:0.625rem;align-items:flex-start;background:#fff;border-left:0.375rem solid var(--teal2);border-radius:0.875rem;padding:0.625rem 0.875rem;box-shadow:0 0.125rem 0.5rem rgba(15,61,62,.06);font-size:0.95rem;}
+.tip .ic{font-size:1.25rem;line-height:1.3;}
+.tip.warn{border-left-color:var(--sun);}
+.tip.lock{border-left-color:var(--rose);}
+
+/* 선생님 도구 카드 */
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:0.75rem;}
+.tool{background:#fff;border-radius:1.25rem;box-shadow:var(--shadow);padding:1rem 1.1rem;}
+.tool .hd{display:flex;align-items:center;gap:0.625rem;margin-bottom:0.375rem;}
+.tool .ic{width:2.6rem;height:2.6rem;border-radius:0.875rem;background:var(--sunbg);display:flex;align-items:center;justify-content:center;font-size:1.45rem;flex:0 0 auto;}
+.tool .nm{font-family:'OSeongB','OSeong',sans-serif;font-size:1.08rem;color:var(--deep);}
+.tool p{font-size:0.92rem;color:var(--ink);}
+.tool .where{margin-top:0.5rem;font-size:0.82rem;color:var(--sub);background:#f4fbfa;border-radius:0.625rem;padding:0.375rem 0.625rem;}
+kbd{display:inline-block;padding:0 0.45rem;border-radius:0.5rem;background:#e6f5f2;border:0.09rem solid var(--line);color:var(--deep);font-weight:700;font-size:0.9em;font-family:inherit;white-space:nowrap;}
+
+/* 두 칸 */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;}
+.act-hd{display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;}
+.act-hd img{width:3.25rem;height:3.25rem;object-fit:contain;background:var(--mint);border-radius:50%;padding:0.375rem;}
+.act-hd.hair img{background:var(--sky);}
+.act-hd .nm{font-family:'OSeongB','OSeong',sans-serif;font-size:1.3rem;color:var(--deep);}
+.act-hd .d{font-size:0.9rem;color:var(--sub);}
+
+/* 접었다 펴는 칸 */
+details{background:#fff;border-radius:1rem;box-shadow:0 0.125rem 0.625rem rgba(15,61,62,.07);margin-bottom:0.5rem;overflow:hidden;}
+summary{cursor:pointer;list-style:none;padding:0.85rem 1.1rem;font-weight:700;color:var(--deep);display:flex;align-items:center;gap:0.5rem;}
+summary::-webkit-details-marker{display:none;}
+summary::after{content:"＋";margin-left:auto;color:var(--teal2);font-weight:800;}
+details[open] summary::after{content:"－";}
+details .body{padding:0 1.1rem 1rem;font-size:0.93rem;}
+details .body ul{margin:0.25rem 0 0 1.1rem;}
+details .body li{margin-bottom:0.25rem;}
+.tbl{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:0.88rem;min-width:28rem;}
+th{background:#e6f5f2;color:var(--deep);text-align:left;padding:0.45rem 0.6rem;white-space:nowrap;}
+td{padding:0.45rem 0.6rem;border-top:0.0625rem solid #eaf3f1;vertical-align:top;}
 td:first-child{font-weight:700;color:var(--deep);white-space:nowrap;}
-kbd{display:inline-block;padding:0.0625rem 0.5rem;border-radius:0.5rem;background:#e6f5f2;border:0.0938rem solid var(--line);color:var(--deep);font-weight:700;font-size:.85em;font-family:inherit;}
-.badge{display:inline-block;font-size:.78rem;font-weight:700;padding:0.1875rem 0.625rem;border-radius:62.4375rem;margin-right:0.25rem;}
-.badge.t{background:#ffe9e3;color:#c2410c;} .badge.h{background:#e1f4fa;color:#0b6c8c;}
-footer{font-size:.8rem;color:var(--sub);text-align:center;margin-top:0.625rem;word-break:keep-all;}
-@media (max-width:820px){
-  .layout{grid-template-columns:minmax(0,1fr);}
-  nav.toc{position:static;display:flex;flex-wrap:wrap;gap:0.25rem;padding:0.625rem;}
-  nav.toc b{width:100%;}
-  nav.toc a{padding:0.375rem 0.625rem;font-size:.84rem;background:#f0faf8;}
-  nav.toc a.sub{display:none;}
-  h1{font-size:1.3rem;}
-  section{padding:0.875rem 0.75rem 1rem;}
+
+.privacy{display:flex;gap:0.75rem;align-items:center;background:var(--mint);border-radius:1rem;padding:0.875rem 1.1rem;margin-top:0.875rem;font-size:0.95rem;}
+.privacy .ic{font-size:1.6rem;}
+footer{text-align:center;font-size:0.85rem;color:var(--sub);margin-top:2rem;}
+footer a{color:var(--teal);font-weight:700;}
+
+@media (max-width:760px){
+  .three,.two{grid-template-columns:1fr;}
+  .pills{grid-template-columns:repeat(2,1fr);}
+  header h1{font-size:1.55rem;}
+  header .chars img{height:3rem;}
+  .big-step{text-align:left;display:flex;align-items:center;gap:0.875rem;padding:1rem;}
+  .big-step .no{position:static;transform:none;flex:0 0 auto;}
+  .big-step .ic{margin:0;font-size:2rem;}
 }
 </style>
 </head>
@@ -74,236 +149,259 @@ footer{font-size:.8rem;color:var(--sub);text-align:center;margin-top:0.625rem;wo
 <div class="wrap">
 
 <header>
-  <div>
-    <span class="tagline">사용 설명서</span>
-    <h1>체험형 위생 교육 소프트웨어 사용 설명서</h1>
-    <div class="subtitle">디지털 에듀테크 기반 체험형 위생 교육 — 스스로 양치하기 · 스스로 머리 감기</div>
+  <div class="chars" aria-hidden="true">
+    <img src="../common/ninijeoni-left.png" alt="">
+    <img src="../common/ninijeoni-right.png" alt="">
   </div>
-  <a class="home" href="../index.html">🏠 프로그램 첫 화면으로</a>
+  <div class="ttl">
+    <h1><span class="ac">디지털 위생교육</span> 사용 설명서</h1>
+    <div class="lead">처음 쓰는 선생님도 3분이면 시작할 수 있어요.</div>
+  </div>
+  <a class="home" href="../index.html">🏠 첫 화면으로</a>
 </header>
 
-<div class="layout">
-<nav class="toc">
-  <b>차례</b>
-  <a href="#overview">1. 한눈에 보기</a>
-  <a href="#start">2. 실행 환경과 시작</a>
-  <a href="#tooth">3. 스스로 양치하기</a>
-  <a class="sub" href="#tooth-prep">준비 화면</a>
-  <a class="sub" href="#tooth-run">양치 진행</a>
-  <a class="sub" href="#tooth-record">기록·교사용 데이터</a>
-  <a class="sub" href="#tooth-practice">구간 반복 연습</a>
-  <a href="#hair">4. 스스로 머리 감기</a>
-  <a class="sub" href="#hair-start">시작 화면</a>
-  <a class="sub" href="#hair-steps">7단계 진행</a>
-  <a class="sub" href="#hair-teacher">교사 확인</a>
-  <a class="sub" href="#hair-record">기록·교사용 데이터</a>
-  <a href="#excel">5. 엑셀 내보내기 열 설명</a>
-  <a href="#metrics">6. 지표 정의</a>
-  <a href="#trouble">7. 문제 해결</a>
-  <a href="#license">8. 저작권·개인정보</a>
+<nav class="chips" aria-label="바로가기">
+  <a href="#start">🚀 시작하기</a>
+  <a href="#tooth">🪥 양치하기</a>
+  <a href="#hair">🧴 머리 감기</a>
+  <a href="#tools">🧑‍🏫 선생님 도구</a>
+  <a href="#records">📊 기록 보기</a>
+  <a href="#help">🛟 이럴 땐</a>
+  <a href="#license">📜 저작권</a>
 </nav>
 
-<main>
-
-<section id="overview">
-  <h2>1️⃣ 한눈에 보기</h2>
-  <p>손동작 인식(카메라)으로 학생이 <b>스스로 양치하기</b>와 <b>스스로 머리 감기</b>를 끝까지 수행하도록 안내하고, 회기별 수행 기록을 자동 저장하는 교육 프로그램입니다. 중학교 특수학교·특수학급 학생을 대상으로 만들었습니다.</p>
-  <div class="steps">
-    <div class="step"><span class="n">1</span><b>첫 화면 (index.html)</b><p>두 모듈 중 하나를 고릅니다. 각 모듈 시작 화면의 <kbd>🏠 모듈 선택으로</kbd> 버튼으로 언제든 돌아옵니다.</p></div>
-    <div class="step"><span class="n">2</span><b>🪥 스스로 양치하기</b><p>이름·도구 준비 → 손 잠금 → 8구간 양치 → 왕관 도장</p></div>
-    <div class="step"><span class="n">3</span><b>🧴 스스로 머리 감기</b><p>이름·머리 길이 → 도구·온도·샴푸 → 거품·헹구기·닦기·말리기 → 샴푸왕</p></div>
-    <div class="step"><span class="n">4</span><b>📊 교사용 데이터</b><p>누적 통계·그래프·집중 지도 지점, 엑셀(.xlsx) 내보내기</p></div>
-  </div>
-  <div class="note">모든 처리는 기기 안에서 이루어집니다. 카메라 영상은 저장·전송되지 않고, 기록은 그 기기의 브라우저 저장 공간에만 남습니다.</div>
-</section>
-
+<!-- ───────── 1. 시작하기 ───────── -->
 <section id="start">
-  <h2>2️⃣ 실행 환경과 시작</h2>
-  <h3>권장 환경</h3>
-  <ul>
-    <li>Windows 10 이상 PC(웹캠 내장·연결), Chrome 또는 Edge 최신 버전. macOS·Linux도 동일하게 동작합니다.</li>
-    <li>태블릿·휴대폰은 <b>https 주소로 접속했을 때만</b> 카메라가 열립니다. 파일을 직접 열면(USB) 브라우저 정책상 카메라가 동작하지 않습니다.</li>
-    <li>손 인식 엔진(MediaPipe Hands)이 프로그램 폴더에 내장되어 인터넷 없이도 실행됩니다.</li>
-  </ul>
-  <h3>시작하기</h3>
-  <ol>
-    <li><b>index.html</b>을 더블클릭하거나 배포 주소에 접속합니다.</li>
-    <li>모듈 카드를 누릅니다.</li>
-    <li>카메라 권한을 물으면 <kbd>허용</kbd>을 누릅니다. 거절했다면 주소창 왼쪽 🔒(또는 ⓘ) 아이콘 → 카메라 → 허용 후 새로고침합니다.</li>
-  </ol>
-  <div class="note">첫 실행 시 손 인식 엔진을 불러오는 데 몇 초가 걸릴 수 있습니다. 양치하기의 손 잠금 화면에 "엔진을 불러오는 중" 문구가 표시됩니다.</div>
-</section>
-
-<section id="tooth">
-  <h2>3️⃣ 스스로 양치하기 <span class="badge t">tooth/toothbrush.html</span></h2>
-
-  <h3 id="tooth-prep">준비 화면</h3>
-  <p>화면 하나에서 이름 → 도구 → 시작까지 마칩니다.</p>
-  <ul>
-    <li><b>😊 이름</b> — 학생 이름을 씁니다. 기기에 기억되고, 기록·엑셀·보상 화면 호칭에 쓰입니다. 비워 두어도 시작할 수 있습니다.</li>
-    <li><b>🧺 양치 도구 챙기기</b> — 물컵 → 칫솔 → 치약 순서로 누릅니다. 치약은 칫솔을 먼저 챙겨야 짤 수 있고, 세 개를 다 챙겨야 <kbd>🪥 시작하기</kbd>가 켜집니다.</li>
-    <li><b>⏱ 구간별 시간</b> — 한 구간을 닦는 시간입니다. 기본 15초, 5초 단위로 5~60초. 혀 닦기는 절반쯤(15초일 때 7초)으로 자동 조정됩니다. 기기에 저장되고 기록에 함께 남습니다.</li>
-    <li>오른쪽 버튼: <kbd>🪥 시작하기</kbd> <kbd>📅 나의 기록 보기</kbd> <kbd>📊 교사용 데이터</kbd> <kbd>🔁 구간 반복 연습</kbd> <kbd>🏠 모듈 선택으로</kbd></li>
-    <li>왼쪽 아래 <kbd>⚙️</kbd> — 모션 민감도(낮음·중간·높음)와 시작 대기 시간(1·3·5초)을 바꿉니다.</li>
-  </ul>
-
-  <h3 id="tooth-run">양치 진행</h3>
-  <div class="steps">
-    <div class="step"><span class="n">1</span><b>손 잠금</b><p>칫솔 잡은 손을 화면에 보이면 게이지가 차고(기본 3초) 시작됩니다. 짧은 끊김은 봐줍니다.</p></div>
-    <div class="step"><span class="n">2</span><b>8구간 순서</b><p>앞니 → 아랫니 → 왼쪽 옆니 → 오른쪽 옆니 → 아래 어금니 → 오른쪽 위 어금니 → 왼쪽 위 어금니 → 혀</p></div>
-    <div class="step"><span class="n">3</span><b>움직여야 진행</b><p>손이 움직이는 동안만 시간이 흐르고 세균이 사라집니다. 멈추면 "다시 슥삭슥삭" 안내가 나옵니다.</p></div>
-    <div class="step"><span class="n">4</span><b>완주</b><p>👑 도장과 연속 성공 일수가 뜨고 달력으로 이어집니다.</p></div>
+  <h2><span class="em">🚀</span>3단계로 시작해요</h2>
+  <div class="three">
+    <div class="big-step"><span class="no">1</span><div class="ic">🌐</div>
+      <div><div class="t">주소 열기</div><div class="d">크롬·엣지에서<br><b>daily-living-two.vercel.app</b><br>(USB는 <b>index.html</b> 더블클릭)</div></div></div>
+    <div class="big-step"><span class="no">2</span><div class="ic">👆</div>
+      <div><div class="t">활동 고르기</div><div class="d"><b>🪥 양치하기</b> 또는<br><b>🧴 머리 감기</b>를 눌러요</div></div></div>
+    <div class="big-step"><span class="no">3</span><div class="ic">📷</div>
+      <div><div class="t">카메라 허용</div><div class="d">"카메라를 사용하시겠어요?"<br>창에서 <b>허용</b>을 눌러요</div></div></div>
   </div>
-  <ul>
-    <li>왼쪽 카드에 시범 GIF와 방향 화살표, 가운데 세균 게이지, 오른쪽에 남은 시간과 구간 번호가 보입니다.</li>
-    <li><b>아래 어금니</b> 구간은 앞 절반은 오른쪽, 뒤 절반은 왼쪽을 따로 안내합니다(문구·음성·그림 방향이 바뀜). 구간 수와 기록은 그대로입니다.</li>
-    <li><kbd>⏸️</kbd>로 잠깐 쉬고 <kbd>다시 시작!</kbd>으로 이어갑니다. 창을 닫으면 그때까지의 기록이 "부분"으로 저장됩니다.</li>
-  </ul>
-
-  <h3 id="tooth-record">기록 · 교사용 데이터</h3>
-  <ul>
-    <li><b>📅 나의 기록 보기</b> — 한 달씩 넘기는 달력. 완주한 날은 👑, 하루 2회 이상은 👑에 숫자, 중간까지만 한 날은 회색 👑. 날짜를 누르면 구간별 수행·멈춤·안내 횟수 표가 열립니다.</li>
-    <li><b>📊 교사용 데이터</b> — 총 회기·완주·완주 평균 시간, 구간별 평균 소요 시간 그래프, 집중 지도 지점(멈춤 안내가 많은 구간 상위 3개), 회기별 멈춤 안내 추이. <kbd>⬇️ 엑셀 내보내기</kbd>로 전체 원자료를 .xlsx로 저장합니다.</li>
-    <li>구간 반복 연습 기록은 달력 도장과 통계에서 분리되고 엑셀에는 "구간연습" 모드로 함께 나옵니다.</li>
-  </ul>
-
-  <h3 id="tooth-practice">🔁 구간 반복 연습</h3>
-  <p>한 구간만 골라 정한 시간 동안 여러 번 연습합니다. 특수교육의 분절 반복 연습을 위한 기능입니다.</p>
-  <ol>
-    <li>구간(8개 중 1개) → 시간(10~120초, 5초 단위) → 반복 횟수(1~5회)를 고릅니다.</li>
-    <li><kbd>📷 연습 시작!</kbd> → 손 잠금 → 그 구간만 반복. 한 회가 끝나면 3초 쉬고 다음 회로 넘어갑니다.</li>
-    <li>화면 왼쪽 아래 <kbd>⏹ 연습 그만하기</kbd>로 언제든 나옵니다.</li>
-  </ol>
+  <div class="tips">
+    <div class="tip"><span class="ic">💻</span><div>웹캠이 있는 <b>PC·노트북·태블릿</b>에서 쓸 수 있어요. 큰 모니터·전자칠판에서는 화면이 알아서 커져요.</div></div>
+    <div class="tip warn"><span class="ic">📱</span><div>태블릿·휴대폰은 <b>웹 주소로 열었을 때만</b> 카메라가 켜져요. USB 파일로 열면 카메라가 막혀요.</div></div>
+  </div>
+  <div class="privacy"><span class="ic">🔒</span><div>카메라 영상은 <b>기기 안에서만</b> 쓰고 저장·전송하지 않아요. 기록과 넣은 그림도 그 기기에만 남아요.</div></div>
 </section>
 
+<!-- ───────── 2. 양치하기 ───────── -->
+<section id="tooth">
+  <h2><span class="em">🪥</span>양치하기</h2>
+  <div class="card">
+    <div class="act-hd"><img src="../common/act-tooth.png" alt=""><div><div class="nm">이렇게 진행돼요</div><div class="d">준비 화면 하나에서 시작까지 끝나요</div></div></div>
+    <div class="flow">
+      <span class="f">😊 이름 쓰기</span><span class="ar">→</span>
+      <span class="f">🥤 물컵 → 🪥 칫솔 → 🧴 치약 누르기</span><span class="ar">→</span>
+      <span class="f">▶ 시작하기</span><span class="ar">→</span>
+      <span class="f">✋ 칫솔 든 손 보여 주기</span><span class="ar">→</span>
+      <span class="f">🦷 8구간 닦기</span><span class="ar">→</span>
+      <span class="f">👑 도장</span>
+    </div>
+    <h3>닦는 순서 8구간</h3>
+    <div class="pills">
+      <div class="pill"><span class="n">1</span>앞니</div>
+      <div class="pill"><span class="n">2</span>아랫니</div>
+      <div class="pill"><span class="n">3</span>왼쪽 옆니</div>
+      <div class="pill"><span class="n">4</span>오른쪽 옆니</div>
+      <div class="pill"><span class="n">5</span>아래 어금니</div>
+      <div class="pill"><span class="n">6</span>오른쪽 위 어금니</div>
+      <div class="pill"><span class="n">7</span>왼쪽 위 어금니</div>
+      <div class="pill"><span class="n">8</span>혀</div>
+    </div>
+  </div>
+  <div class="tips">
+    <div class="tip"><span class="ic">🖐️</span><div><b>손이 움직일 때만</b> 시간이 가고 세균이 사라져요. 멈추면 "다시 슥삭슥삭" 하고 알려 줘요.</div></div>
+    <div class="tip"><span class="ic">⏸️</span><div>오른쪽 아래 <kbd>⏸️</kbd>를 누르면 <b>"컵에 퉤 뱉어요"</b> 화면이 나와요. 다 뱉으면 <kbd>다시 시작!</kbd></div></div>
+    <div class="tip"><span class="ic">⏱️</span><div>한 구간 시간은 준비 화면에서 정해요. 기본 <b>15초</b>, 5~60초. 혀는 절반쯤으로 짧아요.</div></div>
+  </div>
+</section>
+
+<!-- ───────── 3. 머리 감기 ───────── -->
 <section id="hair">
-  <h2>4️⃣ 스스로 머리 감기 <span class="badge h">hair/hairwash.html</span></h2>
-
-  <h3 id="hair-start">시작 화면</h3>
-  <ul>
-    <li><b>😊 이름</b>, <b>💇 머리 길이</b>(단발 샴푸 1번 / 장발 샴푸 2번)를 정합니다. 기기에 기억됩니다.</li>
-    <li>버튼: <kbd>🚿 시작하기</kbd> <kbd>📅 나의 기록 보기</kbd> <kbd>📊 교사용 데이터</kbd> <kbd>⚙️ 얼굴 가이드 설정 (교사)</kbd> <kbd>🔁 구간 반복 연습</kbd> <kbd>🏠 모듈 선택으로</kbd></li>
-    <li>가로 화면 전용입니다. 세로로 들면 돌려 달라는 안내가 뜹니다.</li>
-    <li>상단 바의 <kbd>🔉 효과음</kbd>(보통·작게·끔)과 <kbd>🔊 음성</kbd>(켜기·끄기)으로 소리를 조절합니다. 효과음은 감각이 예민한 학생을 위해 낮은 음역·부드러운 소리로 만들었습니다.</li>
-  </ul>
-
-  <h3 id="hair-steps">7단계 진행</h3>
-  <div class="tbl-scroll"><table>
-    <tr><th>단계</th><th>활동</th><th>하는 일</th></tr>
-    <tr><td>1 🧺 도구 선택</td><td>터치</td><td>머리 감기에 필요한 물건 4개(샴푸·린스·수건·드라이기)를 다른 물건 사이에서 찾아 누릅니다. 틀리면 흔들리며 안내합니다.</td></tr>
-    <tr><td>2 🌡️ 물 온도</td><td>터치</td><td>수전 레버를 돌려 "딱 좋은 온도"를 찾고 3초 유지합니다. 너무 뜨겁거나 차면 소리·표정으로 알려 줍니다.</td></tr>
-    <tr><td>3 🧴 샴푸 펌프</td><td>터치</td><td>펌프를 정한 횟수만큼 누릅니다(단발 1번, 장발 2번). 더 누르면 "너무 많아요" 안내.</td></tr>
-    <tr><td>4 🫧 거품 내기</td><td>카메라</td><td>정수리 → 양쪽 귀 옆 → 뒤통수 순서로 손을 문질러 부위 게이지를 채웁니다. 시범 영상이 오른쪽 위에 보입니다.</td></tr>
-    <tr><td>5 🚿 헹구기</td><td>터치 + 카메라</td><td>온도를 다시 맞추고 샤워헤드를 아래로 당긴 뒤, 남은 거품이 없어질 때까지 헹굽니다.</td></tr>
-    <tr><td>6 🤍 물기 닦기</td><td>카메라</td><td>손을 움직이면 수건이 따라옵니다. 부위마다 물방울이 사라질 때까지 닦습니다.</td></tr>
-    <tr><td>7 💨 말리기</td><td>카메라</td><td>드라이기가 손을 따라옵니다. 한 곳만 5초 넘게 대면 "뜨거워요" 안내가 나옵니다.</td></tr>
-  </table></div>
-  <ul>
-    <li><b>준비 단계(4단계 진입 전 1회)</b> — 얼굴을 동그라미에 맞추고 두 손을 머리 위에 2초 올리면 머리 위치를 자동으로 잡습니다. 활동 중 <kbd>🎯 다시 맞추기</kbd>로 다시 잡을 수 있습니다.</li>
-    <li><b>📷 민감도</b>(민감·둔감)는 카메라 화면 옆에서 바로 바꿀 수 있고, 바꾼 내역이 기록에 남습니다.</li>
-    <li>부위별 수행 시간(기본 20초)은 <kbd>⚙️ 얼굴 가이드 설정 (교사)</kbd>에서 5초 단위로 바꿉니다. 같은 화면에서 얼굴 동그라미 위치·크기도 드래그로 맞춥니다.</li>
-    <li>상단 <kbd>◀ 이전</kbd>은 앞 단계로, <kbd>🏠 처음</kbd>은 시작 화면으로 갑니다. 중간에 나가면 그때까지의 기록이 "부분"으로 저장됩니다.</li>
-  </ul>
-
-  <h3 id="hair-teacher">👩‍🏫 교사 확인 (인식이 안 될 때)</h3>
-  <p>뒤통수처럼 카메라에 잡히지 않는 부위나 준비 단계가 오래 안 될 때, 학생이 반복 실패로 좌절하지 않도록 <b>프로그램이 교사를 부릅니다.</b></p>
-  <ul>
-    <li>부위 인식이 5초 이상 멈추면 "👩‍🏫 선생님, ○○ 확인이 필요해요" 카드가 뜨고 음성으로 "선생님을 불러 주세요"라고 말합니다.</li>
-    <li>준비 단계가 10초 넘게 안 되면 "🙋 잘 안 보여요. 선생님을 불러 주세요" 신호와 함께 <kbd>선생님이 통과시키기</kbd> <kbd>건너뛰기</kbd> 버튼이 나타납니다.</li>
-    <li>이 버튼들은 <b>2초 길게 눌러야</b> 동작합니다. 누르는 동안 노란 게이지가 차오르고, 손을 떼면 취소됩니다. 학생이 스치듯 누르는 것을 막기 위한 장치입니다.</li>
-    <li>교사가 통과시킨 부위는 기록에 "교사확인"으로 남아, 자동 인식만으로 수행한 회기와 구분됩니다.</li>
-  </ul>
-
-  <h3 id="hair-record">기록 · 교사용 데이터</h3>
-  <ul>
-    <li>완료 화면에서 단계별 소요 시간·오류·촉진 표를 보고 <kbd>📅 달력에 도장 찍기</kbd>를 누르면 👑 도장이 찍힙니다.</li>
-    <li><b>📅 나의 기록 보기</b> — 한 달씩 넘기는 달력, 연속 성공 일수, 날짜별 상세.</li>
-    <li><b>📊 교사용 데이터</b> — 총 회차·완주·평균 시간, 단계별 평균 소요 시간, 집중 지도 지점(오류 상위), 촉진 제공 추이, <kbd>⬇️ 엑셀 내보내기</kbd>.</li>
-    <li><b>🔁 구간 반복 연습</b> — 활동(거품·헹구기·닦기·말리기) × 부위(정수리·왼쪽 귀·오른쪽 귀·뒤통수·전체) × 시간 × 반복 횟수를 정해 연습합니다.</li>
-  </ul>
+  <h2><span class="em">🧴</span>머리 감기</h2>
+  <div class="card" style="margin-bottom:0.75rem">
+    <div class="act-hd hair"><img src="../common/act-shampoo.png" alt=""><div><div class="nm">7단계로 진행돼요</div><div class="d">시작 화면에서 이름과 머리 길이(단발·장발)를 고르고 <kbd>🚿 시작하기</kbd></div></div></div>
+    <div class="flow hair">
+      <span class="f">👆 1~3단계는 화면 터치</span><span class="ar">→</span>
+      <span class="f">📷 4~7단계는 카메라로 손 움직이기</span>
+    </div>
+  </div>
+  <div class="steps7">
+    <div class="s7"><div class="ic">🧺</div><div><div class="nm">1 도구 고르기<span class="tag touch">터치</span></div><div class="d">샴푸·린스·수건·드라이기를 찾아 눌러요</div></div></div>
+    <div class="s7"><div class="ic">🌡️</div><div><div class="nm">2 물 온도<span class="tag touch">터치</span></div><div class="d">레버를 돌려 딱 좋은 온도에서 3초</div></div></div>
+    <div class="s7"><div class="ic">🧴</div><div><div class="nm">3 샴푸 펌프<span class="tag touch">터치</span></div><div class="d">단발 1번, 장발 2번 눌러요</div></div></div>
+    <div class="s7"><div class="ic">🫧</div><div><div class="nm">4 거품 내기<span class="tag cam">카메라</span></div><div class="d">정수리 → 양쪽 귀 → 뒤통수 문지르기</div></div></div>
+    <div class="s7"><div class="ic">🚿</div><div><div class="nm">5 헹구기<span class="tag touch">터치</span><span class="tag cam">카메라</span></div><div class="d">거품이 없어질 때까지 헹궈요</div></div></div>
+    <div class="s7"><div class="ic">🤍</div><div><div class="nm">6 물기 닦기<span class="tag cam">카메라</span></div><div class="d">손을 움직이면 수건이 따라와요</div></div></div>
+    <div class="s7"><div class="ic">💨</div><div><div class="nm">7 말리기<span class="tag cam">카메라</span></div><div class="d">골고루! 한 곳에 5초 넘게는 ❌</div></div></div>
+  </div>
+  <div class="tips">
+    <div class="tip"><span class="ic">↔️</span><div><b>가로 화면 전용</b>이에요. 태블릿을 세로로 들면 돌려 달라고 알려 줘요.</div></div>
+    <div class="tip"><span class="ic">🙂</span><div>4단계 전에 한 번, 얼굴을 동그라미에 맞추고 <b>두 손을 머리 위에 2초</b> 올리면 위치를 잡아요. 틀어지면 <kbd>🎯 다시 맞추기</kbd></div></div>
+    <div class="tip lock"><span class="ic">👩‍🏫</span><div>뒤통수처럼 카메라가 잘 못 보는 곳은 <b>"선생님, 확인이 필요해요"</b>가 떠요. 선생님 버튼은 <b>2초 길게 눌러야</b> 넘어가요(학생이 스쳐 눌러도 괜찮아요).</div></div>
+  </div>
 </section>
 
-<section id="excel">
-  <h2>5️⃣ 엑셀 내보내기 열 설명</h2>
-  <p>한 행이 한 회차의 한 구간(단계)입니다. 제목 행은 고정되어 있고 숫자는 숫자 셀이라 바로 합계·평균을 낼 수 있습니다. 파일명은 <b>양치_수행기록_날짜.xlsx</b>, <b>머리감기_수행기록_날짜.xlsx</b>입니다.</p>
-  <h3>🪥 양치하기</h3>
-  <div class="tbl-scroll"><table>
-    <tr><th>열</th><th>뜻</th></tr>
-    <tr><td>날짜</td><td>회차 시작 시각(국제 표준시 ISO 형식). 한국 시간은 +9시간입니다.</td></tr>
-    <tr><td>이름</td><td>준비 화면에 입력한 이름</td></tr>
-    <tr><td>회차</td><td>이 기기에 저장된 순서 번호</td></tr>
-    <tr><td>모드</td><td>전체 / 구간연습</td></tr>
-    <tr><td>구간번호·구간이름</td><td>1 앞니 전체 ~ 8 혀 닦기</td></tr>
-    <tr><td>수행시간(초)</td><td>손이 움직여 진행된 시간</td></tr>
-    <tr><td>멈춘시간(초)</td><td>움직임이 멈춰 진행이 정지된 시간</td></tr>
-    <tr><td>멈춤안내횟수</td><td>"다시 움직여요" 안내가 나간 횟수</td></tr>
-    <tr><td>구간시간설정(초)</td><td>준비 화면에서 정한 구간별 시간</td></tr>
-    <tr><td>연습시간설정(초)·반복횟수</td><td>구간연습일 때만 값이 있음</td></tr>
-    <tr><td>민감도설정·시작대기(초)</td><td>⚙️ 설정값</td></tr>
-    <tr><td>완주여부</td><td>완주 / 부분(중간 중단)</td></tr>
-  </table></div>
-  <h3>🧴 머리 감기</h3>
-  <div class="tbl-scroll"><table>
-    <tr><th>열</th><th>뜻</th></tr>
-    <tr><td>date·이름·모드</td><td>양치와 같음</td></tr>
-    <tr><td>단계번호·단계명</td><td>1 도구 선택 ~ 7 말리기</td></tr>
-    <tr><td>소요시간(ms)</td><td>그 단계에 머문 시간(1000분의 1초)</td></tr>
-    <tr><td>오류횟수</td><td>잘못된 도구, 온도 이탈, 샴푸 과다 등 오반응 판정 횟수</td></tr>
-    <tr><td>촉진제공횟수</td><td>프로그램이 음성·화면으로 다시 안내한 횟수</td></tr>
-    <tr><td>연습부위·연습시간설정(초)·반복횟수</td><td>구간연습일 때만 값이 있음</td></tr>
-    <tr><td>민감도설정</td><td>high(민감) / low(둔감)</td></tr>
-    <tr><td>교사확인통과영역</td><td>교사가 2초 길게 눌러 통과시킨 부위 이름</td></tr>
-    <tr><td>인식방식</td><td>자동인식 / 교사확인+자동</td></tr>
-    <tr><td>완주여부</td><td>완주 / 부분</td></tr>
-  </table></div>
+<!-- ───────── 4. 선생님 도구 ───────── -->
+<section id="tools">
+  <h2><span class="em">🧑‍🏫</span>선생님 도구</h2>
+  <div class="tools">
+    <div class="tool">
+      <div class="hd"><div class="ic">⭐</div><div class="nm">좋아하는 그림</div></div>
+      <p>학생이 좋아하는 그림(jpg·png·gif)을 넣으면 카메라 화면에 계속 보여서 <b>한곳을 보도록</b> 도와줘요. 넣지 않으면 나타나지 않아요.</p>
+      <div class="where">📍 준비·시작 화면의 "⭐ 좋아하는 그림" · 크기 작게·보통·크게</div>
+    </div>
+    <div class="tool">
+      <div class="hd"><div class="ic">⚙️</div><div class="nm">화면 자리 바꾸기</div></div>
+      <p>따라하기 화면과 좋아하는 그림을 <b>끌어서 옮기고</b>, ⤡로 크기를 바꾼 뒤 <kbd>✅ 확정</kbd>. 그 기기에 저장되고 평소엔 잠겨 있어요.</p>
+      <div class="where">📍 양치: 왼쪽 아래 ⚙️ · 머리 감기: 민감도 옆 ⚙️</div>
+    </div>
+    <div class="tool">
+      <div class="hd"><div class="ic">📷</div><div class="nm">민감도</div></div>
+      <p>손 인식이 잘 안 되면 <b>높게(민감)</b>, 너무 쉽게 넘어가면 <b>낮게(둔감)</b>.</p>
+      <div class="where">📍 양치: ⚙️ 낮음·중간·높음 · 머리 감기: 카메라 화면 옆</div>
+    </div>
+    <div class="tool">
+      <div class="hd"><div class="ic">🔁</div><div class="nm">구간 반복 연습</div></div>
+      <p>어려워하는 <b>한 구간만</b> 골라 시간과 횟수를 정해 여러 번 연습해요. 기록은 따로 모여요.</p>
+      <div class="where">📍 준비·시작 화면의 <kbd>🔁 구간 반복 연습</kbd></div>
+    </div>
+    <div class="tool">
+      <div class="hd"><div class="ic">⏱️</div><div class="nm">시간 조절</div></div>
+      <p>양치는 한 구간 시간(5~60초), 머리 감기는 부위별 시간(기본 20초)을 바꿀 수 있어요.</p>
+      <div class="where">📍 양치: 준비 화면 · 머리 감기: <kbd>⚙️ 얼굴 가이드 설정 (교사)</kbd></div>
+    </div>
+    <div class="tool">
+      <div class="hd"><div class="ic">🔉</div><div class="nm">소리 조절</div></div>
+      <p>효과음(보통·작게·끔)과 안내 음성(켜기·끄기). 소리에 예민한 학생은 작게로.</p>
+      <div class="where">📍 머리 감기 화면 오른쪽 위 버튼</div>
+    </div>
+  </div>
 </section>
 
-<section id="metrics">
-  <h2>6️⃣ 지표 정의</h2>
-  <div class="tbl-scroll"><table>
-    <tr><th>지표</th><th>뜻과 읽는 법</th></tr>
-    <tr><td>수행 시간</td><td>손 움직임이 인식되어 구간이 진행된 시간. 구간별 시간 설정과 같으면 멈춤 없이 수행한 것입니다.</td></tr>
-    <tr><td>멈춘 시간</td><td>움직임이 끊겨 진행이 멈춘 시간(양치). 회기가 지날수록 줄어들면 지속성이 늘어난 것입니다.</td></tr>
-    <tr><td>멈춤 안내 · 촉진</td><td>프로그램이 다시 안내한 횟수. 낮을수록 독립 수행에 가깝습니다.</td></tr>
-    <tr><td>오류</td><td>머리 감기에서 프로그램이 오반응으로 판정한 횟수(도구·온도·샴푸량·순서).</td></tr>
-    <tr><td>교사 확인 통과</td><td>교사가 직접 확인해 통과시킨 부위. 회기가 지날수록 줄어 0이 되면 자동 인식만으로 수행한 것입니다.</td></tr>
-    <tr><td>완주 · 부분</td><td>마지막 구간까지 마치면 완주, 중간에 중단하면 부분. 부분 회기는 마친 구간 수가 달라 시간 비교에서 주의가 필요합니다.</td></tr>
-    <tr><td>집중 지도 지점</td><td>멈춤 안내(양치) 또는 오류(머리 감기)가 가장 많이 쌓인 구간 상위 3개. 개별 지도에서 먼저 다룰 지점입니다.</td></tr>
-  </table></div>
+<!-- ───────── 5. 기록 보기 ───────── -->
+<section id="records">
+  <h2><span class="em">📊</span>기록 보기</h2>
+  <div class="two">
+    <div class="tool">
+      <div class="hd"><div class="ic">📅</div><div class="nm">나의 기록 (학생용)</div></div>
+      <p>달력에 <b>👑 도장</b>이 찍혀요. 끝까지 한 날은 👑, 중간까지 한 날은 회색 👑. 날짜를 누르면 자세히 보여요.</p>
+    </div>
+    <div class="tool">
+      <div class="hd"><div class="ic">📈</div><div class="nm">교사용 데이터</div></div>
+      <p>구간별 걸린 시간 그래프, <b>집중 지도 지점</b>(가장 많이 멈춘 구간), 안내 횟수 변화. <kbd>⬇️ 엑셀 내보내기</kbd>로 저장해요.</p>
+    </div>
+  </div>
+  <div class="tips">
+    <div class="tip warn"><span class="ic">💡</span><div>기록은 <b>그 기기(브라우저)에만</b> 저장돼요. 여러 기기를 쓰면 엑셀로 내보내 모아 주세요.</div></div>
+  </div>
+  <h3>더 자세히</h3>
+  <details>
+    <summary>📄 엑셀 파일의 열(칸) 뜻</summary>
+    <div class="body">
+      <p>한 줄 = 한 회차의 한 구간(단계)이에요. 숫자 칸이라 바로 합계·평균을 낼 수 있어요.</p>
+      <h3>🪥 양치하기 (양치_수행기록_날짜.xlsx)</h3>
+      <div class="tbl"><table>
+        <tr><th>열</th><th>뜻</th></tr>
+        <tr><td>날짜</td><td>시작 시각(국제 표준시). 한국 시간은 +9시간</td></tr>
+        <tr><td>이름 · 회차 · 모드</td><td>준비 화면 이름 · 저장 순서 · 전체/구간연습</td></tr>
+        <tr><td>구간번호 · 구간이름</td><td>1 앞니 ~ 8 혀</td></tr>
+        <tr><td>수행시간(초)</td><td>손이 움직여 진행된 시간</td></tr>
+        <tr><td>멈춘시간(초)</td><td>움직임이 멈춰 진행이 정지된 시간</td></tr>
+        <tr><td>멈춤안내횟수</td><td>"다시 움직여요" 안내가 나간 횟수</td></tr>
+        <tr><td>설정값</td><td>구간시간 · 연습시간 · 반복횟수 · 민감도 · 시작대기</td></tr>
+        <tr><td>완주여부</td><td>완주 / 부분(중간에 그만둠)</td></tr>
+      </table></div>
+      <h3>🧴 머리 감기 (머리감기_수행기록_날짜.xlsx)</h3>
+      <div class="tbl"><table>
+        <tr><th>열</th><th>뜻</th></tr>
+        <tr><td>단계번호 · 단계명</td><td>1 도구 고르기 ~ 7 말리기</td></tr>
+        <tr><td>소요시간(ms)</td><td>그 단계에 머문 시간(1000분의 1초)</td></tr>
+        <tr><td>오류횟수</td><td>잘못된 도구·온도·샴푸량 등</td></tr>
+        <tr><td>촉진제공횟수</td><td>프로그램이 다시 안내한 횟수</td></tr>
+        <tr><td>교사확인통과영역</td><td>선생님이 2초 눌러 통과시킨 부위</td></tr>
+        <tr><td>인식방식 · 완주여부</td><td>자동인식/교사확인+자동 · 완주/부분</td></tr>
+      </table></div>
+    </div>
+  </details>
+  <details>
+    <summary>📏 숫자는 이렇게 읽어요</summary>
+    <div class="body"><ul>
+      <li><b>멈춘 시간·멈춤 안내·촉진</b>이 회차마다 줄어들면 → 혼자 하는 힘이 늘고 있어요.</li>
+      <li><b>교사 확인 통과</b>가 0이 되면 → 선생님 도움 없이 카메라 인식만으로 해낸 거예요.</li>
+      <li><b>집중 지도 지점</b> = 가장 많이 멈추거나 틀린 구간 3개 → 개별 지도에서 먼저 다룰 곳이에요.</li>
+      <li><b>부분</b> 회차는 마친 구간 수가 달라서 시간 비교에서 빼고 보세요.</li>
+    </ul></div>
+  </details>
 </section>
 
-<section id="trouble">
-  <h2>7️⃣ 문제 해결</h2>
-  <div class="tbl-scroll"><table>
-    <tr><th>증상</th><th>확인할 것</th></tr>
-    <tr><td>카메라 화면이 안 나옴</td><td>주소창 카메라 권한이 허용인지 · 화상회의 등 다른 프로그램이 카메라를 쓰고 있지 않은지 · Chrome/Edge인지 · 태블릿·휴대폰이면 https 주소로 열었는지</td></tr>
-    <tr><td>손 잠금이 안 넘어감</td><td>손 잠금 화면 아래 상태 문구를 봅니다. "엔진을 불러오는 중"이면 잠시 기다리고, 20초 넘게 안 되면 인터넷 연결 확인 후 새로고침. 손이 화면 안에 충분히 크게 들어오게 거리 조정.</td></tr>
-    <tr><td>손이 잘 인식되지 않음</td><td>⚙️(양치) 또는 📷 민감도(머리 감기)를 "높음/민감"으로 · 조명이 어둡거나 역광이면 위치 변경 · 머리 감기는 <kbd>🎯 다시 맞추기</kbd></td></tr>
-    <tr><td>학생이 교사 버튼을 누름</td><td>교사 확인·통과·건너뛰기는 2초 길게 눌러야 동작합니다. 짧게 누르면 아무 일도 일어나지 않습니다.</td></tr>
-    <tr><td>음성이 안 나옴</td><td>머리 감기 상단 <kbd>🔊 음성</kbd>이 켜져 있는지 · 기기 음량 · 기기에 한국어 음성이 설치되어 있는지(Windows: 설정 → 시간 및 언어 → 음성)</td></tr>
-    <tr><td>시험 기록을 지우고 싶음</td><td>브라우저 주소창 왼쪽 아이콘 → 사이트 설정(권한) → 데이터 삭제. 그 기기의 이 프로그램 기록만 지워집니다. 먼저 엑셀로 내보내 두세요.</td></tr>
-    <tr><td>다른 기기에서 기록이 안 보임</td><td>기록은 기기·브라우저마다 따로 저장됩니다. 엑셀로 내보내 모으세요.</td></tr>
-  </table></div>
+<!-- ───────── 6. 이럴 땐 이렇게 ───────── -->
+<section id="help">
+  <h2><span class="em">🛟</span>이럴 땐 이렇게</h2>
+  <details>
+    <summary>📷 카메라 화면이 안 나와요</summary>
+    <div class="body"><ul>
+      <li>주소창 왼쪽 🔒 → <b>카메라 → 허용</b> → 새로고침</li>
+      <li>화상회의 등 다른 프로그램이 카메라를 쓰고 있지 않은지 확인</li>
+      <li>크롬 또는 엣지인지 확인 · 태블릿·휴대폰은 웹 주소로 열기</li>
+    </ul></div>
+  </details>
+  <details>
+    <summary>✋ 손을 잘 못 알아봐요</summary>
+    <div class="body"><ul>
+      <li>민감도를 <b>높음/민감</b>으로</li>
+      <li>방이 어둡거나 뒤에 창문(역광)이 있으면 자리를 바꿔요</li>
+      <li>손이 화면에 충분히 크게 보이도록 카메라와의 거리를 조절해요</li>
+      <li>"엔진을 불러오는 중"이 20초 넘게 나오면 인터넷 연결 확인 후 새로고침</li>
+    </ul></div>
+  </details>
+  <details>
+    <summary>🔇 안내 음성이 안 나와요</summary>
+    <div class="body"><ul>
+      <li>기기 소리 크기 · 머리 감기 오른쪽 위 <kbd>🔊 음성</kbd>이 켜져 있는지</li>
+      <li>윈도우: 설정 → 시간 및 언어 → 음성에 <b>한국어 음성</b>이 있는지</li>
+    </ul></div>
+  </details>
+  <details>
+    <summary>🗂️ 다른 기기에서 기록이 안 보여요 · 기록이 사라졌어요</summary>
+    <div class="body"><ul>
+      <li>기록은 기기·브라우저마다 따로 저장돼요. 엑셀로 내보내 모아 주세요.</li>
+      <li>학교 컴퓨터에 <b>복원 프로그램</b>이 있으면 껐다 켤 때 기록이 지워져요. 수업이 끝나면 엑셀로 내보내 두세요.</li>
+      <li>주소가 바뀌면(예: 이전 Netlify 주소 → 지금 주소) 기록·그림·화면 자리를 처음 한 번 다시 설정해야 해요.</li>
+    </ul></div>
+  </details>
+  <details>
+    <summary>🧹 연습한 기록을 지우고 싶어요</summary>
+    <div class="body"><ul>
+      <li>주소창 왼쪽 아이콘 → <b>사이트 설정 → 데이터 삭제</b>. 그 기기의 이 프로그램 기록만 지워져요.</li>
+      <li>지우기 전에 엑셀로 먼저 내보내 두세요.</li>
+    </ul></div>
+  </details>
 </section>
 
+<!-- ───────── 7. 저작권 ───────── -->
 <section id="license">
-  <h2>8️⃣ 저작권 · 개인정보</h2>
-  <ul>
-    <li>손 인식 <b>MediaPipe Hands</b> — Apache License 2.0 (© Google LLC). 각 모듈 폴더의 LICENSE.txt·NOTICE.txt를 함께 배포합니다.</li>
-    <li>글꼴 <b>포천 오성과 한음체</b>(Regular·Bold) — © 포천시 · (주)윤디자인연구소, 공공누리 제1유형(출처표시)</li>
-    <li>첫 화면 말풍선 글씨 <b>KCC도담도담체</b> — © 한국저작권위원회 (디자인 (주)타입포디자인그룹), SIL Open Font License 1.1 (글꼴 파일은 담지 않고 글씨를 그림으로 만들어 사용)</li>
-    <li>안내 음성 — 기기 내장 음성 합성(Web Speech API). 음성 파일을 담거나 전송하지 않습니다.</li>
-    <li>양치하기 그림·시범 영상 — 자체 제작 · 머리 감기 그림 — Canva 콘텐츠(Canva 콘텐츠 라이선스에 따라 교육 목적 사용) · 머리 감기 시범 영상 — 자체 제작</li>
-    <li>소리 — 칫솔질 「Brushing Teeth Toothbrush」(bbrocer), 샴푸 거품 「shampoo lather」(adviseme333), 물 「Shower Running (no reverb)」(SpooksJH): <b>Freesound</b>, CC0(퍼블릭 도메인) · 드라이기 소리: <b>에듀넷·티-클리어</b> · 그 밖의 짧은 효과음 — 자체 제작(코드 합성)</li>
-    <li>© 2026 니니져니. All rights reserved.</li>
-    <li>카메라 영상은 기기 안에서만 처리되며 저장·전송되지 않습니다. 수행 기록은 기기의 브라우저 저장 공간에만 보관되고 외부로 나가지 않습니다.</li>
-  </ul>
+  <h2><span class="em">📜</span>저작권 · 개인정보</h2>
+  <details>
+    <summary>사용한 자료와 출처 보기</summary>
+    <div class="body"><ul>
+      <li>손 인식 <b>MediaPipe Hands</b> — Apache License 2.0 (© Google LLC). 각 모듈 폴더의 LICENSE.txt·NOTICE.txt를 함께 배포합니다.</li>
+      <li>글꼴 <b>포천 오성과 한음체</b>(Regular·Bold) — © 포천시 · (주)윤디자인연구소, 공공누리 제1유형(출처표시)</li>
+      <li>첫 화면 말풍선 글씨 <b>KCC도담도담체</b> — © 한국저작권위원회 (디자인 (주)타입포디자인그룹), SIL Open Font License 1.1 (글꼴 파일은 담지 않고 글씨를 그림으로 만들어 사용)</li>
+      <li>안내 음성 — 기기 내장 음성 합성(Web Speech API). 음성 파일을 담거나 전송하지 않습니다.</li>
+      <li>양치하기 그림·시범 영상 — 자체 제작 · 머리 감기 그림 — Canva 콘텐츠(Canva 콘텐츠 라이선스에 따라 교육 목적 사용) · 머리 감기 시범 영상 — 자체 제작</li>
+      <li>소리 — 칫솔질 「Brushing Teeth Toothbrush」(bbrocer), 샴푸 거품 「shampoo lather」(adviseme333), 물 「Shower Running (no reverb)」(SpooksJH): <b>Freesound</b>, CC0(퍼블릭 도메인) · 드라이기 소리: <b>에듀넷·티-클리어</b> · 그 밖의 짧은 효과음 — 자체 제작(코드 합성)</li>
+      <li>카메라 영상은 기기 안에서만 처리되며 저장·전송되지 않습니다. 수행 기록은 기기의 브라우저 저장 공간에만 보관되고 외부로 나가지 않습니다.</li>
+    </ul></div>
+  </details>
+  <p style="text-align:center;margin-top:0.75rem;color:var(--sub);font-size:0.9rem">© 2026 니니져니. All rights reserved.</p>
 </section>
 
-</main>
-</div>
-
-<footer>체험형 위생 교육 소프트웨어 사용 설명서 · <a href="../index.html" style="color:var(--teal);font-weight:700">🏠 프로그램 첫 화면</a></footer>
+<footer><a href="../index.html">🏠 첫 화면으로 돌아가기</a></footer>
 </div>
 </body>
 </html>
