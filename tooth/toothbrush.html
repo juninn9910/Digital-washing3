@@ -138,7 +138,7 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
         #pause-btn { position:absolute; bottom:2.25rem; right:1.25rem; width:4rem; height:4rem; border-radius:50%; background:rgba(255,255,255,0.92); border:0.1875rem solid #26a69a; font-size:1.8rem; cursor:pointer; z-index:21; display:flex; align-items:center; justify-content:center; }
         #pause-overlay { position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,60,120,0.72); z-index:27; display:none; flex-direction:column; align-items:center; justify-content:center; }
         .pause-msg { font-size:2.6rem; font-weight:bold; color:white; margin-bottom:1.5rem; }
-        /* 일시정지: 컵에 퉤 뱉어요 (images/spit.gif 가 있으면 그 그림, 없으면 아래 움직이는 그림) */
+        /* 일시정지: 컵에 퉤 뱉어요 (images/spit.webp·gif 가 있으면 그 그림, 없으면 아래 움직이는 그림) */
         .spit-card { background:rgba(255,255,255,0.96); border-radius:1.75rem; padding:0.875rem 1.375rem 0.625rem; box-shadow:0 0.5rem 1.625rem rgba(0,0,0,0.3); border:0.3125rem solid #4fc3f7; display:flex; flex-direction:column; align-items:center; margin-bottom:1.125rem; }
         .spit-card img { display:block; width:min(18.75rem,60vw); max-height:34vh; object-fit:contain; border-radius:1rem; }
         .spit-card img[hidden] { display:none; }
@@ -529,21 +529,21 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
 // ─────────────────────────────────────────
 // 구간별 안내 GIF 슬롯
 // index.html과 같은 폴더에 images 폴더를 만들고
-// stage1.gif ~ stage8.gif 파일을 넣으면 자동 연결됩니다.
+// images/stage1~8.webp (없으면 같은 이름의 .gif) 를 자동 연결합니다.
 // 파일이 없으면 임시 아이콘(🪥)이 표시됩니다.
 // ─────────────────────────────────────────
 const STAGES = [
-    {text:"앞니 전체 닦기!",        images:["images/stage1.gif"], dir:"updown",    voice:"앞니 전체를 위아래로 슥삭슥삭 닦아 주세요!"},
-    {text:"아랫니 닦기!",           images:["images/stage2.gif"], dir:"updown",    voice:"아랫니를 꼼꼼하게 닦아 주세요!"},
-    {text:"왼쪽 옆니 닦기!",        images:["images/stage3.gif"], dir:"leftright", voice:"왼쪽 볼 안쪽 옆니를 옆으로 슥삭슥삭 닦아 주세요!"},
-    {text:"오른쪽 옆니 닦기!",      images:["images/stage4.gif"], dir:"leftright", voice:"이번에는 오른쪽 볼 안쪽 옆니를 닦아 주세요!"},
-    {text:"아래 어금니 닦기!",      images:["images/stage5.gif"], dir:"leftright", voice:"아래 어금니를 오른쪽, 왼쪽 골고루 닦아 주세요!",
+    {text:"앞니 전체 닦기!",        images:["images/stage1.webp"], dir:"updown",    voice:"앞니 전체를 위아래로 슥삭슥삭 닦아 주세요!"},
+    {text:"아랫니 닦기!",           images:["images/stage2.webp"], dir:"updown",    voice:"아랫니를 꼼꼼하게 닦아 주세요!"},
+    {text:"왼쪽 옆니 닦기!",        images:["images/stage3.webp"], dir:"leftright", voice:"왼쪽 볼 안쪽 옆니를 옆으로 슥삭슥삭 닦아 주세요!"},
+    {text:"오른쪽 옆니 닦기!",      images:["images/stage4.webp"], dir:"leftright", voice:"이번에는 오른쪽 볼 안쪽 옆니를 닦아 주세요!"},
+    {text:"아래 어금니 닦기!",      images:["images/stage5.webp"], dir:"leftright", voice:"아래 어금니를 오른쪽, 왼쪽 골고루 닦아 주세요!",
      // 구간 하나 안에서 앞 절반은 오른쪽, 뒤 절반은 왼쪽을 따로 안내 (구간 수·기록 구조는 그대로)
      halves:[{text:"오른쪽 아래 어금니 닦기!", voice:"먼저 오른쪽 아래 어금니를 슥삭슥삭 닦아 주세요!"},
              {text:"왼쪽 아래 어금니 닦기!",   voice:"이제 왼쪽 아래 어금니도 닦아 주세요!", flip:true}]},
-    {text:"오른쪽 위 어금니 닦기!", images:["images/stage6.gif"], dir:"leftright", voice:"오른쪽 위 어금니를 닦아 주세요! 거의 다 왔어, 정말 잘하고 있어!"},
-    {text:"왼쪽 위 어금니 닦기!",   images:["images/stage7.gif"], dir:"leftright", voice:"왼쪽 위 어금니도 닦아 주세요! 조금만 더 힘내자!"},
-    {text:"혀 닦기!",               images:["images/stage8.gif"], dir:"updown",    voice:"마지막! 메롱 하고 혀를 내밀어서 부드럽게 닦아 주세요!", secRatio:7/15}   // 혀는 다른 구간의 절반쯤
+    {text:"오른쪽 위 어금니 닦기!", images:["images/stage6.webp"], dir:"leftright", voice:"오른쪽 위 어금니를 닦아 주세요! 거의 다 왔어, 정말 잘하고 있어!"},
+    {text:"왼쪽 위 어금니 닦기!",   images:["images/stage7.webp"], dir:"leftright", voice:"왼쪽 위 어금니도 닦아 주세요! 조금만 더 힘내자!"},
+    {text:"혀 닦기!",               images:["images/stage8.webp"], dir:"updown",    voice:"마지막! 메롱 하고 혀를 내밀어서 부드럽게 닦아 주세요!", secRatio:7/15}   // 혀는 다른 구간의 절반쯤
 ];
 
 // ════════════════════════════════════════
@@ -956,8 +956,8 @@ function makeBrushBuffer(ctx) {
     return buf;
 }
 
-// 칫솔질 소리: 실제 녹음 파일(common/sounds/brush.wav, Freesound CC0). 파일을 못 읽으면 아래 합성 소리로 대신
-const brushFile = window.SoundFile ? SoundFile.loop('../common/sounds/brush.wav', 0.7) : null;
+// 칫솔질 소리: 실제 녹음 파일(common/sounds/brush.mp3, Freesound CC0). 파일을 못 읽으면 아래 합성 소리로 대신
+const brushFile = window.SoundFile ? SoundFile.loop('../common/sounds/brush.mp3', 0.7) : null;
 function playBrush() {
     if (brushFile && brushFile.play()) {
         if (brushNode) { try { brushNode.stop(); } catch(e) {} brushNode = null; }
@@ -1305,18 +1305,16 @@ function setLockTime(idx) {
 // ════════════════════════════════════════
 //  일시정지
 // ════════════════════════════════════════
-// images/spit.gif(또는 .GIF) 를 넣어 두면 움직이는 그림 대신 그 GIF를 보여 줍니다. 없으면 그대로 그림.
+// images/spit.webp(또는 spit.gif) 가 있으면 움직이는 그림 대신 그 그림을 보여 줍니다. 없으면 그대로 그림.
 let spitTried = false;
 function loadSpitGif() {
     if (spitTried) return;
     spitTried = true;
     const img = document.getElementById('spit-gif');
+    const tries = ['images/spit.webp', 'images/spit.gif', 'images/spit.GIF'];
     img.onload = () => { img.hidden = false; document.getElementById('spit-anim').style.display = 'none'; };
-    img.onerror = () => {
-        if (img.src.endsWith('.gif')) img.src = 'images/spit.GIF';
-        else img.onerror = null;
-    };
-    img.src = 'images/spit.gif';
+    img.onerror = () => { if (tries.length) img.src = tries.shift(); else img.onerror = null; };
+    img.src = tries.shift();
 }
 
 function togglePause() {
@@ -1410,16 +1408,13 @@ function setTaskImage(src) {
     const img = document.getElementById('task-img');
     const ph  = document.getElementById('task-placeholder');
     img.onload  = () => { img.style.display='block'; ph.style.display='none'; };
+    // 가벼운 WebP 우선, 없으면 같은 이름의 GIF(.gif/.GIF)로 자동 대체
+    const base = src.replace(/\.(webp|gif)$/i, '');
+    const tries = [base + '.webp', base + '.gif', base + '.GIF'].filter(t => t !== src);
     img.onerror = () => {
-        // 확장자 대소문자 자동 재시도 (.gif ↔ .GIF) — 깃허브 등 대소문자 구분 환경 대비
-        if (!img.dataset.retried) {
-            img.dataset.retried = '1';
-            img.src = src.endsWith('.gif') ? src.slice(0,-4) + '.GIF' : src.slice(0,-4) + '.gif';
-            return;
-        }
+        if (tries.length) { img.src = tries.shift(); return; }
         img.style.display='none'; ph.style.display='flex';
     };
-    img.dataset.retried = '';
     img.src = src;
 }
 
