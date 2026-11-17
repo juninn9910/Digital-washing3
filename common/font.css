@@ -20,5 +20,12 @@ h1, h2, h3, .disp,
 .big-step .t, .s7 .nm, .tool .nm, .act-hd .nm, .qrbox .t                 /* 사용 설명서 */
 { font-family:'Title', 'Body', "Malgun Gothic", sans-serif !important; font-weight:400 !important; }
 
+/* 제목 안의 글자 조각(예: 색이 다른 '디지털')도 제목 글꼴로 — 페이지의 '* { 본문 글꼴 }' 규칙보다 우선 */
+:is(h1, h2, h3, .disp, .app-title, .act-name, .prep-title, .intro-title, .cal-title, .cal-month-title, .prac-title,
+    .spit-title, .pause-msg, .current-task, .stamp, .t-card-title, .settings-title,
+    #logo .big, #stepName, #finalTitle, #calTitle, #winOverlay .tx, #rotateHint .tx, .zsTitle,
+    .big-step .t, .s7 .nm, .tool .nm, .act-hd .nm, .qrbox .t) *
+{ font-family:inherit !important; font-weight:inherit !important; }
+
 /* 문단 끝에 한 글자만 외롭게 남지 않도록 (크롬·엣지 117+) */
 body { text-wrap: pretty; }
