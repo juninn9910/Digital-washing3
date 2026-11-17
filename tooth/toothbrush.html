@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="../common/favicon.png">
     <link rel="apple-touch-icon" href="../common/apple-touch-icon.png">
     <link rel="manifest" href="../manifest.json">
-    <!-- 글꼴: 배달의민족 주아체 (파일 경로로 열면 내장본 사용) -->
+    <!-- 글꼴: 본문 북엔드 바탕 · 제목 KCC한빛체 (파일 경로로 열면 내장본 사용) -->
     <link rel="stylesheet" href="../common/font.css">
     <script src="../common/fit-line.js" defer></script>   <!-- 한두 글자 줄바꿈 → 자간 좁혀 한 줄로 -->
     <script>if(location.protocol==='file:')document.write('<script src="../common/font-data.js"><\/script>');</script>
@@ -26,7 +26,7 @@
    (따라하기 화면·좋아하는 그림 크기는 이 배율을 따른 뒤, 선생님이 ⚙️ 에서 따로 조절) */
 html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
 
-        * { box-sizing:border-box; user-select:none; -webkit-user-select:none; font-family:'Jua',"Malgun Gothic",sans-serif; margin:0; padding:0; }
+        * { box-sizing:border-box; user-select:none; -webkit-user-select:none; font-family:'Body',"Malgun Gothic",sans-serif; margin:0; padding:0; }
         body,html { width:100%; height:100%; background:#f4f6f8; overflow:hidden; }
 
         /* ── 준비화면 ── */
@@ -1884,7 +1884,7 @@ function drawBarChart(cv, data, unit) {
     const { c, W, H } = prepChart(cv);
     const max = Math.max(...data.map(d => d.v), 1);
     const bw = (W - 40) / data.length;
-    c.font = 'bold 12px Jua, sans-serif'; c.textAlign = 'center';
+    c.font = 'bold 12px Body, sans-serif'; c.textAlign = 'center';
     data.forEach((d, i) => {
         const h = (d.v / max) * (H - 52), x = 25 + i*bw + bw*0.15, y = H - 30 - h;
         c.fillStyle = '#26a69a'; c.beginPath(); c.roundRect(x, y, bw*0.7, h, 6); c.fill();
@@ -1894,12 +1894,12 @@ function drawBarChart(cv, data, unit) {
 }
 function drawLineChart(cv, data) {
     const { c, W, H } = prepChart(cv);
-    if (!data.length) { c.fillStyle = '#3d6b62'; c.font = '15px Jua, sans-serif'; c.fillText('아직 기록이 없습니다.', 16, H/2); return; }
+    if (!data.length) { c.fillStyle = '#3d6b62'; c.font = '15px Body, sans-serif'; c.fillText('아직 기록이 없습니다.', 16, H/2); return; }
     const max = Math.max(...data.map(d => d.v), 1), n = data.length;
     const px = i => 30 + (W - 56) * (n === 1 ? 0.5 : i / (n-1)), py = v => H - 30 - (v / max) * (H - 56);
     c.strokeStyle = '#26a69a'; c.lineWidth = 3; c.beginPath();
     data.forEach((d, i) => { i ? c.lineTo(px(i), py(d.v)) : c.moveTo(px(i), py(d.v)); }); c.stroke();
-    c.font = 'bold 12px Jua, sans-serif'; c.textAlign = 'center';
+    c.font = 'bold 12px Body, sans-serif'; c.textAlign = 'center';
     data.forEach((d, i) => {
         c.fillStyle = '#f4511e'; c.beginPath(); c.arc(px(i), py(d.v), 5, 0, 7); c.fill();
         c.fillStyle = '#0f3d3e'; c.fillText(d.v, px(i), py(d.v) - 9);
