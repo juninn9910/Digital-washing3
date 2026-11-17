@@ -160,6 +160,7 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
         #reward-screen { position:absolute; top:0; left:0; width:100%; height:100%; background:radial-gradient(circle at 50% 35%, #f0fffc 0%, #c8f3ec 55%, #a5e8e0 100%); z-index:30; display:none; flex-direction:column; align-items:center; justify-content:center; }
         .stamp { font-size:6rem; color:#ff5252; border:0.625rem solid #ff5252; border-radius:50%; padding:2.5rem; font-weight:bold; transform:scale(0); animation:stamp-pop 0.5s forwards; background:white; box-shadow:0 0.875rem 2.5rem rgba(255,82,82,0.3); }
         @keyframes stamp-pop { to{transform:scale(1) rotate(-10deg);} }
+        .reward-row { display:flex; align-items:center; justify-content:center; gap:3rem; flex-wrap:wrap; padding:0 1rem; }
         .streak-text { margin-top:1.875rem; font-size:2rem; font-weight:bold; color:#0f3d3e; }
         @keyframes fly-stamp { 0%{opacity:1;transform:scale(1);} 100%{opacity:0;transform:scale(0.3);} }
 
@@ -410,7 +411,11 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
 
 <!-- 보상 화면 -->
 <div id="reward-screen">
-    <div class="stamp" id="main-stamp">👑 참 잘했어요!</div>
+    <!-- 도장 옆에 좋아하는 그림(넣었을 때만) -->
+    <div class="reward-row">
+        <div class="stamp" id="main-stamp">👑 참 잘했어요!</div>
+        <div id="reward-pref"></div>
+    </div>
     <div id="streak-msg" class="streak-text"></div>
 </div>
 <!-- 날아가는 도장 (달력 연계) -->
@@ -1928,6 +1933,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (window.PrefStim) {
         PrefStim.settings(document.getElementById('pref-slot'), { compact: true, soft: 'rgba(255,255,255,0.9)' });
         var prefBox = PrefStim.overlay(document.getElementById('main-screen'), { top: '8.5rem', z: 12 });
+        PrefStim.reward(document.getElementById('reward-pref'));   // 칭찬 도장 옆
     }
     if (window.MoveSize) {
         guideCtl = MoveSize.attach(document.querySelector('.guide-container'), 'msz_tooth_guide', { onChange: syncGuideEditBtn });

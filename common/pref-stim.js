@@ -10,6 +10,7 @@
  *  사용법
  *    PrefStim.settings(설정칸 요소, {main, deep, line, soft, font, compact}) — 시작 화면의 설정 칸
  *    PrefStim.overlay(카메라 화면 요소, {top:'8.5rem', z:12})          — 카메라 위에 그림 자리 (상자 요소를 돌려줌)
+ *    PrefStim.reward(칭찬 화면 자리)                                       — 도장 옆 그림 (없으면 안 보임)
  *    PrefStim.hasImage()                                                — 그림을 넣었는지
  * ════════════════════════════════════════════════════════════ */
 (function () {
@@ -32,6 +33,7 @@
     let size = lsGet(SIZE_KEY);
     if (!SIZES.some(s => s.id === size)) size = 'm';
     const overlays = [];     // {box, img}
+    const rewards = [];      // 칭찬(도장) 화면의 그림 자리 {box, img}
     const panels = [];       // 설정 칸 갱신 함수
 
     function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -75,6 +77,11 @@
             if (url) { if (o.img.getAttribute('src') !== url) o.img.src = url; }
             else o.img.removeAttribute('src');
         });
+        rewards.forEach(o => {
+            o.box.style.display = url ? 'block' : 'none';
+            if (url) { if (o.img.getAttribute('src') !== url) o.img.src = url; }
+            else o.img.removeAttribute('src');
+        });
         panels.forEach(fn => fn());
     }
 
@@ -114,6 +121,11 @@
   background:#fff;padding:0.375rem;border-radius:1.375rem;border:0.3125rem solid #ffd54f;box-shadow:0 0.375rem 1.25rem rgba(0,0,0,.28);}
 .pstim-box img{display:block;max-width:min(var(--ps-size,10rem),36vw,var(--ps-maxw,36vw));max-height:min(var(--ps-size,10rem),28vh);
   min-width:3.75rem;min-height:3.75rem;object-fit:contain;border-radius:0.875rem;}
+.pstim-reward{display:none;flex:0 0 auto;background:#fff;padding:0.5rem;border-radius:1.75rem;border:0.375rem solid #ffd54f;
+  box-shadow:0 0.875rem 2.5rem rgba(255,179,0,.3);transform:scale(0);animation:pstim-pop .5s .15s forwards;}
+.pstim-reward img{display:block;max-width:min(14rem,38vw);max-height:min(14rem,34vh);min-width:5rem;min-height:5rem;object-fit:contain;border-radius:1.25rem;}
+@keyframes pstim-pop{to{transform:scale(1) rotate(6deg);}}
+@media (prefers-reduced-motion:reduce){.pstim-reward{animation:none;transform:none;}}
 .pstim-set{width:100%;background:var(--ps-soft);border:0.125rem solid var(--ps-line);border-radius:1rem;padding:0.5rem 0.75rem;font-family:var(--ps-font);}
 .pstim-row{display:flex;align-items:center;gap:0.75rem;}
 .pstim-thumb{flex:0 0 auto;width:3.625rem;height:3.625rem;border-radius:0.875rem;border:0.1875rem dashed var(--ps-line);background:#fff;
@@ -155,6 +167,22 @@
         box.appendChild(img);
         parent.appendChild(box);
         overlays.push({ box, img });
+        refresh();
+        return box;
+    }
+
+    /* ── 칭찬(도장) 화면: 도장 옆에 좋아하는 그림 — 그림이 없으면 아무것도 안 나옴 ── */
+    function reward(host) {
+        if (!host) return null;
+        injectCSS();
+        const box = document.createElement('div');
+        box.className = 'pstim-reward';
+        const img = document.createElement('img');
+        img.alt = '좋아하는 그림';
+        img.draggable = false;
+        box.appendChild(img);
+        host.appendChild(box);
+        rewards.push({ box, img });
         refresh();
         return box;
     }
@@ -222,5 +250,5 @@
     /* ── 시작할 때 저장된 그림 불러오기 ── */
     dbGet().then(rec => { if (rec && rec.buf) setImage(rec.buf, rec.type, rec.name); }).catch(() => {});
 
-    window.PrefStim = { settings, overlay, hasImage: () => !!url };
+    window.PrefStim = { settings, overlay, reward, hasImage: () => !!url };
 })();
