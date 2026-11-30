@@ -140,6 +140,19 @@ td:first-child{font-weight:700;color:var(--deep);white-space:nowrap;}
 @media (max-width:520px){ .qrbox{flex-direction:column;text-align:center;} }
 .privacy{display:flex;gap:0.75rem;align-items:center;background:var(--mint);border-radius:1rem;padding:0.875rem 1.1rem;margin-top:0.875rem;font-size:0.95rem;}
 .privacy .ic{font-size:1.6rem;}
+/* 구글 시트 연결: 순서 목록 + 코드 상자 */
+.gsteps{list-style:none;display:grid;gap:0.5rem;counter-reset:g;}
+.gsteps li{counter-increment:g;position:relative;background:#fff;border-radius:0.875rem;box-shadow:0 0.125rem 0.5rem rgba(15,61,62,.06);
+  padding:0.625rem 0.875rem 0.625rem 3rem;font-size:0.95rem;}
+.gsteps li::before{content:counter(g);position:absolute;left:0.75rem;top:0.625rem;width:1.6rem;height:1.6rem;border-radius:50%;
+  background:var(--teal2);color:#fff;font-weight:800;font-size:0.85rem;display:flex;align-items:center;justify-content:center;}
+.codebox{background:#0f2b2c;border-radius:1rem;margin-top:0.875rem;overflow:hidden;box-shadow:var(--shadow);}
+.codehd{display:flex;align-items:center;justify-content:space-between;gap:0.5rem 0.75rem;flex-wrap:wrap;padding:0.5rem 0.75rem 0.5rem 1rem;
+  background:#16393a;color:#d8f1ec;font-weight:700;font-size:0.92rem;}
+.codehd button{font-family:inherit;font-weight:700;font-size:0.92rem;padding:0.4rem 1rem;border-radius:999rem;border:none;background:var(--sun);color:#5a4200;cursor:pointer;white-space:nowrap;}
+.codebox pre{margin:0;padding:0.875rem 1rem;max-height:22rem;overflow:auto;font-family:Consolas,"D2Coding","Courier New",monospace;
+  font-size:0.8rem;line-height:1.5;color:#e6f5f2;white-space:pre;word-break:normal;}
+a{color:var(--teal);}
 footer{text-align:center;font-size:0.85rem;color:var(--sub);margin-top:2rem;}
 footer a{color:var(--teal);font-weight:700;}
 
@@ -175,6 +188,7 @@ footer a{color:var(--teal);font-weight:700;}
   <a href="#hair">🧴 머리 감기</a>
   <a href="#tools">🧑‍🏫 선생님 도구</a>
   <a href="#records">📊 기록 보기</a>
+  <a href="#sheet">☁️ 구글 시트</a>
   <a href="#help">🛟 이럴 땐</a>
   <a href="#license">📜 저작권</a>
 </nav>
@@ -202,7 +216,7 @@ footer a{color:var(--teal);font-weight:700;}
       <a class="dl" href="../common/qr-card.png" download="디지털위생교육_QR카드.png">🖨️ 인쇄용 QR 카드 받기</a>
     </div>
   </div>
-  <div class="privacy"><span class="ic">🔒</span><div>카메라 영상은 <b>기기 안에서만</b> 쓰고 저장·전송하지 않아요. 기록과 넣은 그림도 그 기기에만 남아요.</div></div>
+  <div class="privacy"><span class="ic">🔒</span><div>카메라 영상은 <b>기기 안에서만</b> 쓰고 저장·전송하지 않아요. 기록과 넣은 그림은 그 기기에만 남아요. 선생님이 <a href="#sheet">구글 시트 주소</a>를 넣은 경우에만 기록을 그 시트로 보내요.</div></div>
 </section>
 
 <!-- ───────── 2. 양치하기 ───────── -->
@@ -261,6 +275,7 @@ footer a{color:var(--teal);font-weight:700;}
     <div class="tip"><span class="ic">✋</span><div>4단계 전에 한 번, 양치처럼 <b>손을 화면에 3초</b> 보여 주면 시작해요.</div></div>
     <div class="tip"><span class="ic">🖐️</span><div><b>손이 움직일 때만</b> 시간이 가고 게이지가 차요. 멈추면 <b>"어, 멈췄다! 다시 움직여 주세요"</b> 하고 알려 줘요.</div></div>
     <div class="tip"><span class="ic">🔢</span><div><b>정수리 → 왼쪽 귀 → 오른쪽 귀 → 뒤통수</b> 차례로 안내해요. 한 부위 시간이 다 차면 다음 부위로 넘어가요.</div></div>
+    <div class="tip lock"><span class="ic">👩‍🏫</span><div><b>선생님만:</b> 위쪽 막대의 단계 이름을 <b>톡, 톡, 꾹(1초)</b> 누르면 <b>단계 건너뛰기</b> 메뉴가 열려요. 바로 4 거품 내기부터 할 수도 있어요. 건너뛴 단계는 기록에 남아요.</div></div>
   </div>
 </section>
 
@@ -315,7 +330,7 @@ footer a{color:var(--teal);font-weight:700;}
     </div>
   </div>
   <div class="tips">
-    <div class="tip warn"><span class="ic">💡</span><div>기록은 <b>그 기기(브라우저)에만</b> 저장돼요. 여러 기기를 쓰면 엑셀로 내보내 모아 주세요.</div></div>
+    <div class="tip warn"><span class="ic">💡</span><div>기록은 <b>그 기기(브라우저)에만</b> 저장돼요. 여러 기기를 쓰면 <a href="#sheet">구글 시트 자동 저장</a>이나 엑셀 내보내기로 모아 주세요.</div></div>
   </div>
   <h3>더 자세히</h3>
   <details>
@@ -345,6 +360,7 @@ footer a{color:var(--teal);font-weight:700;}
         <tr><td>멈춘시간(초)</td><td>4~7단계에서 움직임이 멈춰 진행이 정지된 시간</td></tr>
         <tr><td>멈춤안내횟수</td><td>"다시 움직여요" 안내가 나간 횟수</td></tr>
         <tr><td>부위당시간(초)</td><td>그 단계의 한 부위 시간 설정</td></tr>
+        <tr><td>건너뛴단계</td><td>선생님 메뉴로 건너뛴 단계 번호</td></tr>
         <tr><td>완주여부</td><td>완주 / 부분(중간에 그만둠)</td></tr>
       </table></div>
     </div>
@@ -356,6 +372,104 @@ footer a{color:var(--teal);font-weight:700;}
       <li><b>멈춘 시간</b>이 0에 가까우면 → 처음부터 끝까지 쉬지 않고 해낸 거예요.</li>
       <li><b>집중 지도 지점</b> = 가장 많이 멈추거나 틀린 구간 3개 → 개별 지도에서 먼저 다룰 곳이에요.</li>
       <li><b>부분</b> 회차는 마친 구간 수가 달라서 시간 비교에서 빼고 보세요.</li>
+    </ul></div>
+  </details>
+</section>
+
+<!-- ───────── 5-1. 구글 시트로 기록 모으기 ───────── -->
+<section id="sheet">
+  <h2><span class="em">☁️</span>구글 시트로 기록 모으기</h2>
+  <div class="card" style="margin-bottom:0.75rem">
+    <p>한 번 연결해 두면 학생이 양치·머리 감기를 할 때마다 기록이 <b>선생님 구글 시트에 한 줄씩 자동으로</b> 쌓여요. 여러 기기의 기록도 한 시트로 모여요. 엑셀 내보내기는 그대로 쓸 수 있어요.</p>
+    <div class="flow" style="margin-top:0.75rem">
+      <span class="f">📄 시트 만들기</span><span class="ar">→</span>
+      <span class="f">📋 코드 붙여넣기</span><span class="ar">→</span>
+      <span class="f">🚀 웹 앱 배포</span><span class="ar">→</span>
+      <span class="f">🔗 주소를 앱에 넣기</span>
+    </div>
+  </div>
+  <ol class="gsteps">
+    <li><b>구글 시트 새로 만들기</b> — 크롬 주소창에 <kbd>sheets.new</kbd> 를 치면 바로 생겨요. 이름은 예: "디지털 위생교육 기록"</li>
+    <li>시트 메뉴 <kbd>확장 프로그램</kbd> → <kbd>Apps Script</kbd></li>
+    <li>원래 있던 코드를 <b>모두 지우고</b> 아래 코드를 붙여 넣은 뒤 <kbd>💾 저장</kbd></li>
+    <li>오른쪽 위 <kbd>배포</kbd> → <kbd>새 배포</kbd> → 유형 선택 ⚙️ → <kbd>웹 앱</kbd><br>
+      실행 계정 <b>나</b> · 액세스 권한이 있는 사용자 <b>모든 사용자</b> → <kbd>배포</kbd></li>
+    <li><kbd>액세스 승인</kbd> → 내 계정 고르기 → "확인되지 않은 앱" 화면이 나오면 <kbd>고급</kbd> → <kbd>…(으)로 이동</kbd> → <kbd>허용</kbd></li>
+    <li>나온 <b>웹 앱 URL</b>(…/exec 로 끝나요)을 <kbd>복사</kbd></li>
+    <li>앱의 <kbd>📊 교사용 데이터</kbd> → '☁️ 구글 시트 자동 저장' 칸에 붙여 넣고 <kbd>💾 저장하고 연결 확인</kbd> → 시트에 <b>'연결 확인'</b> 탭이 생기면 끝!</li>
+  </ol>
+  <div class="codebox">
+    <div class="codehd"><span>📋 Apps Script에 붙여 넣을 코드</span><button type="button" id="copyGas">복사하기</button></div>
+<pre id="gasCode">/** @OnlyCurrentDoc */
+/*  디지털 위생교육 — 기록 받기 (구글 시트 Apps Script)
+ *  앱이 보낸 기록을 이 시트의 '양치'·'머리감기' 탭에 한 줄씩 적어요.
+ *  같은 기록이 두 번 와도 한 번만 적어요(첫 칸 날짜로 확인).
+ */
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var d = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (d.test) {                                   // 앱의 [연결 확인]
+      sheet_(ss, '연결 확인', ['보낸 시각', '활동']).appendRow([new Date(), d.app || '']);
+      return json_({ ok: true, sheet: ss.getName() });
+    }
+    var sh = sheet_(ss, d.sheet, d.header);
+    var last = sh.getLastRow();
+    if (d.id &amp;&amp; last &gt; 1 &amp;&amp;
+        sh.getRange(2, 1, last - 1, 1).createTextFinder(d.id).matchEntireCell(true).findNext()) {
+      return json_({ ok: true, dup: true });         // 이미 적은 기록
+    }
+    var n = d.header.length;
+    var rows = d.rows.map(function (r) {
+      r = r.slice(0, n); while (r.length &lt; n) r.push(''); return r;
+    });
+    if (rows.length) {
+      sh.getRange(last + 1, 1, rows.length, 1).setNumberFormat('@');   // 날짜 칸은 글자 그대로
+      sh.getRange(last + 1, 1, rows.length, n).setValues(rows);
+    }
+    return json_({ ok: true, added: rows.length });
+  } catch (err) {
+    return json_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet() {
+  return json_({ ok: true, msg: '디지털 위생교육 기록 받기가 켜져 있어요.' });
+}
+
+function sheet_(ss, name, header) {
+  var sh = ss.getSheetByName(name) || ss.insertSheet(name);
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, header.length).setValues([header]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+  </div>
+  <div class="tips">
+    <div class="tip"><span class="ic">📱</span><div>주소는 <b>기기마다 한 번</b> 넣어요. 한 번 넣으면 양치·머리 감기 모두 같은 시트로 가요.</div></div>
+    <div class="tip"><span class="ic">🗂️</span><div>시트에 <b>'양치' · '머리감기'</b> 탭이 저절로 생겨요. 칸 뜻은 위 <b>엑셀 파일의 열(칸) 뜻</b>과 같아요.</div></div>
+    <div class="tip"><span class="ic">⬆️</span><div>연결하기 전에 쌓인 기록은 <kbd>⬆️ 지금까지 기록 보내기</kbd>로 한 번에 올려요. 이미 시트에 있는 기록은 두 번 적지 않아요.</div></div>
+    <div class="tip warn"><span class="ic">📶</span><div>인터넷이 끊기면 기기에 모아 두었다가 연결되면 다시 보내요. 교사용 데이터의 상태 칸에서 <b>못 보낸 기록</b> 수를 볼 수 있어요.</div></div>
+    <div class="tip warn"><span class="ic">🏫</span><div>학교(워크스페이스) 계정에서 액세스 권한에 <b>'모든 사용자'</b>가 없으면 <b>개인 구글 계정</b>으로 만들어 주세요.</div></div>
+    <div class="tip lock"><span class="ic">🔒</span><div>시트에 <b>학생 이름</b>이 들어가요. 시트를 링크로 공유하지 말고, 웹 앱 주소도 다른 사람에게 알려 주지 마세요(주소를 알면 시트에 줄을 보탤 수 있어요).</div></div>
+  </div>
+  <details style="margin-top:0.75rem">
+    <summary>🛠️ 기록이 시트에 안 들어와요</summary>
+    <div class="body"><ul>
+      <li>주소가 <b>…/exec</b> 로 끝나는지 (…/dev 는 안 돼요)</li>
+      <li>배포할 때 액세스 권한이 <b>모든 사용자</b>였는지</li>
+      <li>코드를 고친 뒤에는 <kbd>배포</kbd> → <kbd>배포 관리</kbd> → ✏️ → 버전 <b>새 버전</b> → <kbd>배포</kbd> (주소는 그대로예요)</li>
+      <li>교사용 데이터에서 <kbd>💾 저장하고 연결 확인</kbd>을 다시 눌러 어떤 안내가 나오는지 봐요</li>
     </ul></div>
   </details>
 </section>
@@ -390,7 +504,7 @@ footer a{color:var(--teal);font-weight:700;}
   <details>
     <summary>🗂️ 다른 기기에서 기록이 안 보여요 · 기록이 사라졌어요</summary>
     <div class="body"><ul>
-      <li>기록은 기기·브라우저마다 따로 저장돼요. 엑셀로 내보내 모아 주세요.</li>
+      <li>기록은 기기·브라우저마다 따로 저장돼요. <a href="#sheet">구글 시트</a>를 연결하거나 엑셀로 내보내 모아 주세요.</li>
       <li>학교 컴퓨터에 <b>복원 프로그램</b>이 있으면 껐다 켤 때 기록이 지워져요. 수업이 끝나면 엑셀로 내보내 두세요.</li>
       <li>주소가 바뀌면(예: 이전 Netlify 주소 → 지금 주소) 기록·그림·화면 자리를 처음 한 번 다시 설정해야 해요.</li>
     </ul></div>
@@ -416,7 +530,7 @@ footer a{color:var(--teal);font-weight:700;}
       <li>안내 음성 — 기기 내장 음성 합성(Web Speech API). 음성 파일을 담거나 전송하지 않습니다.</li>
       <li>양치하기 그림·시범 영상 — 자체 제작 · 머리 감기 그림 — Canva 콘텐츠(Canva 콘텐츠 라이선스에 따라 교육 목적 사용) · 머리 감기 시범 영상 — 자체 제작</li>
       <li>소리 — 칫솔질 「Brushing Teeth Toothbrush」(bbrocer), 샴푸 거품 「shampoo lather」(adviseme333), 물 「Shower Running (no reverb)」(SpooksJH): <b>Freesound</b>, CC0(퍼블릭 도메인) · 드라이기 소리: <b>에듀넷·티-클리어</b> · 그 밖의 짧은 효과음 — 자체 제작(코드 합성)</li>
-      <li>카메라 영상은 기기 안에서만 처리되며 저장·전송되지 않습니다. 수행 기록은 기기의 브라우저 저장 공간에만 보관되고 외부로 나가지 않습니다.</li>
+      <li>카메라 영상은 기기 안에서만 처리되며 저장·전송되지 않습니다. 수행 기록은 기기의 브라우저 저장 공간에 보관되며, 선생님이 구글 시트 웹 앱 주소를 넣은 경우에만 그 선생님의 시트로 전송됩니다.</li>
     </ul></div>
   </details>
   <p style="text-align:center;margin-top:0.75rem;color:var(--sub);font-size:0.9rem">© 2026 니니져니. All rights reserved.</p>
@@ -424,5 +538,20 @@ footer a{color:var(--teal);font-weight:700;}
 
 <footer><a href="../index.html">🏠 첫 화면으로 돌아가기</a></footer>
 </div>
+<script>
+/* 구글 시트 코드 복사 (복사가 막힌 브라우저는 글자를 골라 둠) */
+document.getElementById('copyGas').addEventListener('click', async function () {
+  const b = this, pre = document.getElementById('gasCode');
+  let ok = false;
+  try { await navigator.clipboard.writeText(pre.textContent); ok = true; } catch (e) {}
+  if (!ok) {
+    const r = document.createRange(); r.selectNodeContents(pre);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    try { ok = document.execCommand('copy'); } catch (e) {}
+  }
+  b.textContent = ok ? '✅ 복사했어요' : '글자를 골라 두었어요. Ctrl+C';
+  clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = '복사하기'; }, 2500);
+});
+</script>
 </body>
 </html>

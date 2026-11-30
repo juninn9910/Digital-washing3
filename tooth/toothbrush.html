@@ -210,6 +210,7 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
         /* 교사용 데이터 */
         #teacher-screen { position:absolute; top:0; left:0; width:100%; height:100%; background:linear-gradient(160deg,#e8fbf9 0%,#d4f4f0 55%,#c5edf5 100%); z-index:40; display:none; flex-direction:column; align-items:center; justify-content:flex-start; padding:1.25rem; overflow-y:auto; }
         #teacher-screen > *:not(.bubbles) { position:relative; z-index:1; }
+        #teacher-screen { padding-bottom:4.75rem; }   /* 왼쪽 아래 ⚙️ 버튼에 맨 아래 버튼이 가리지 않게 */
         .t-card { background:rgba(255,255,255,0.92); border-radius:1.375rem; padding:1rem 1.125rem; box-shadow:0 0.5rem 1.375rem rgba(15,61,62,0.12); width:100%; max-width:43.75rem; margin-bottom:0.875rem; }
         .t-card-title { font-size:1.15rem; font-weight:bold; color:#00897b; margin-bottom:0.625rem; }
         .stat-row { display:flex; gap:0.75rem; }
@@ -464,6 +465,10 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
         <div class="t-card-title">🗣️ 회차별 멈춤 안내 횟수 추이 (독립 수행 확인)</div>
         <canvas id="chart-prompt" class="t-chart"></canvas>
     </div>
+    <div class="t-card">
+        <div class="t-card-title">☁️ 구글 시트 자동 저장</div>
+        <div id="gas-slot"></div>
+    </div>
     <div class="cal-btn-row">
         <button class="cal-done-btn cal-csv-btn" onclick="exportRecords()">⬇️ 엑셀 내보내기</button>
         <button class="cal-done-btn" onclick="closeTeacher()">🏠 처음으로</button>
@@ -502,6 +507,7 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
 <script src="../common/pref-stim.js"></script>
 <script src="../common/move-size.js"></script>
 <script src="../common/sound-file.js"></script>
+<script src="../common/gas-sync.js"></script>
 
 <!-- 민감도 설정 -->
 <button id="settings-btn" onclick="toggleSettings()">⚙️</button>
@@ -621,11 +627,12 @@ function updateStageLabel() {
 
 // ════════════════════════════════════════
 //  수행 기록 (교사용) — 회차별·구간별 자동 저장
-//  브라우저 로컬 저장소에만 보관하며 외부로 전송하지 않음
+//  브라우저 로컬 저장소에 보관. 선생님이 교사용 데이터에 구글 시트 주소를 넣은 경우에만 그 시트로도 보냄
 // ════════════════════════════════════════
 const REC = {
     get list() { try { return JSON.parse(localStorage.getItem('tb_records')) || []; } catch(e) { return []; } },
-    add(r)     { const a = REC.list; a.push(r); localStorage.setItem('tb_records', JSON.stringify(a)); }
+    add(r)     { const a = REC.list; a.push(r); localStorage.setItem('tb_records', JSON.stringify(a));
+                 if (window.GasSync) GasSync.send(toothItem(r, a.length - 1)); }
 };
 let session = null;                 // 진행 중인 회차 기록
 
@@ -763,23 +770,30 @@ const XlsxLite = (() => {
     return { build, download };
 })();
 
-// 엑셀 내보내기 — 한 행 = 한 회차의 한 구간
+// 기록 → 표의 줄 (엑셀 내보내기·구글 시트 자동 저장 공통) — 한 줄 = 한 회차의 한 구간
+const TOOTH_HEADER = ['날짜','이름','회차','모드','구간번호','구간이름','수행시간(초)','멈춘시간(초)','멈춤안내횟수','구간시간설정(초)','연습시간설정(초)','반복횟수','민감도설정','시작대기(초)','완주여부'];
+function toothRows(r, ri) {
+    const SENS_LBL = ['낮음','중간','높음'], rows = [];
+    STAGES.forEach(function(st, si) {
+        const d = r.stages[si+1];
+        if (!d) return;
+        rows.push([r.date, r.name || '', ri+1, (r.mode === 'practice' ? '구간연습' : '전체'), si+1, st.text.replace(/!$/, ''),
+                   d.sec, d.stall, d.warns, (r.stageSec !== undefined ? r.stageSec : ''),
+                   (r.prac ? r.prac.sec : ''), (r.prac ? r.prac.reps : ''),
+                   (SENS_LBL[r.sens] !== undefined ? SENS_LBL[r.sens] : r.sens),
+                   r.lockSec, (r.complete ? '완주' : '부분')]);
+    });
+    return rows;
+}
+// 구글 시트로 보낼 한 회차 (첫 칸 날짜로 같은 기록을 두 번 적지 않음)
+function toothItem(r, ri) { return { sheet:'양치', header:TOOTH_HEADER, rows:toothRows(r, ri), id:r.date }; }
+
+// 엑셀 내보내기
 function exportRecords() {
     const list = REC.list;
     if (!list.length) { alert('내보낼 수행 기록이 없습니다.'); return; }
-    const SENS_LBL = ['낮음','중간','높음'];
-    const rows = [['날짜','이름','회차','모드','구간번호','구간이름','수행시간(초)','멈춘시간(초)','멈춤안내횟수','구간시간설정(초)','연습시간설정(초)','반복횟수','민감도설정','시작대기(초)','완주여부']];
-    list.forEach(function(r, ri) {
-        STAGES.forEach(function(st, si) {
-            const d = r.stages[si+1];
-            if (!d) return;
-            rows.push([r.date, r.name || '', ri+1, (r.mode === 'practice' ? '구간연습' : '전체'), si+1, st.text.replace(/!$/, ''),
-                       d.sec, d.stall, d.warns, (r.stageSec !== undefined ? r.stageSec : ''),
-                       (r.prac ? r.prac.sec : ''), (r.prac ? r.prac.reps : ''),
-                       (SENS_LBL[r.sens] !== undefined ? SENS_LBL[r.sens] : r.sens),
-                       r.lockSec, (r.complete ? '완주' : '부분')]);
-        });
-    });
+    const rows = [TOOTH_HEADER];
+    list.forEach(function(r, ri) { toothRows(r, ri).forEach(function(x) { rows.push(x); }); });
     const blob = XlsxLite.build(rows, '양치 수행기록', [26,10,6,9,9,18,12,12,13,15,15,9,11,12,9]);
     XlsxLite.download(blob, '양치_수행기록_' + getTodayKey() + '.xlsx');
 }
@@ -1939,6 +1953,11 @@ window.addEventListener('DOMContentLoaded', () => {
     if (window.MoveSize) {
         guideCtl = MoveSize.attach(document.querySelector('.guide-container'), 'msz_tooth_guide', { onChange: syncGuideEditBtn });
         if (prefBox) prefCtl = MoveSize.attach(prefBox, 'msz_tooth_pref', { resize: false, onChange: syncGuideEditBtn });
+    }
+    // 구글 시트 자동 저장 (교사용 데이터 화면) — 주소는 머리 감기와 함께 씀
+    if (window.GasSync) {
+        GasSync.panel(document.getElementById('gas-slot'), { app:'양치', main:'#26a69a', deep:'#00695f', line:'#cfe8e4', soft:'#f4fbfa',
+            all: () => REC.list.map((r, i) => toothItem(r, i)) });
     }
 });
 </script>
