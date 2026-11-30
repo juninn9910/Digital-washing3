@@ -257,20 +257,27 @@ input[type=text]:focus{outline:none;border-color:var(--aqua);}
   font-family:'Body';font-size:1.25rem;padding:0.5rem 1rem;text-align:center;transition:opacity .3s;opacity:0;
 }
 #camMsg.on{opacity:1;}
-#handWarn{position:absolute;bottom:4.5rem;left:50%;transform:translateX(-50%);z-index:9;max-width:calc(100% - 1.5rem);text-align:center;background:rgba(239,100,97,.94);color:#fff;
-  border-radius:1rem;font-family:'Body';font-size:1.1875rem;padding:0.5rem 1rem;display:none;}
-#handWarn.on{display:block;}
+/* 손 잠금(양치와 같은 방식): 손이 3초 보이면 시작 */
+#lockOverlay{position:absolute;inset:0;z-index:12;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1rem;
+  background:rgba(0,0,0,.55);padding:1rem;text-align:center;}
+#lockOverlay.on{display:flex;}
+#lockOverlay .lockMsg{font-family:'Body';font-size:2rem;color:#fff;line-height:1.45;word-break:keep-all;}
+#lockOverlay .lockCircle{width:8.5rem;height:8.5rem;border-radius:50%;border:0.375rem solid #fff;display:flex;align-items:center;justify-content:center;font-size:3.75rem;}
+#lockOverlay .lockBar{width:12.5rem;max-width:80%;height:0.75rem;background:rgba(255,255,255,.3);border-radius:0.375rem;overflow:hidden;}
+#lockFill{height:100%;width:0%;background:#4CAF50;border-radius:0.375rem;transition:width .1s linear;}
+#lockStatus{font-family:'Body';font-size:1.125rem;color:#E0F2F1;max-width:85%;min-height:1.6em;word-break:keep-all;line-height:1.5;}
+/* 멈춤 안내(양치와 같은 방식): 손이 멈추면 빨간 화면, 시간도 멈춤 */
+#stallWarn{position:absolute;inset:0;z-index:11;display:none;align-items:center;justify-content:center;padding:1rem;
+  background:rgba(229,57,53,.65);animation:stallFlash .5s infinite alternate;}
+#stallWarn.on{display:flex;}
+#stallTx{font-family:'Body';font-size:2.75rem;color:#fff;text-align:center;line-height:1.4;word-break:keep-all;text-shadow:0 0.125rem 0.375rem rgba(0,0,0,.35);}
+@keyframes stallFlash{from{opacity:.6;}to{opacity:.9;}}
 #camSub{margin-top:0.625rem;}
-/* ── 준비 단계·가이드 편집·민감도 ── */
-#prepBox,#guideCtl{display:flex;flex-direction:column;gap:0.625rem;}
-#prepBox.hidden,#guideCtl.hidden{display:none;}
-#prepMsg,#prepMsg2{font-family:'Body';font-size:1.375rem;background:#fff;border:0.1875rem solid var(--sun);border-radius:1rem;padding:0.75rem 0.875rem;text-align:center;}
-.guideRow{display:flex;gap:0.625rem;align-items:center;}
-.guideRow .btn{flex:1;min-height:4rem;}
-#zsBox{background:#fff;border:0.1562rem solid var(--line);border-radius:1rem;padding:0.625rem 0.75rem;display:flex;flex-direction:column;gap:0.5rem;}
-#zsBox .zsTitle{font-family:'Body';font-size:1.125rem;color:var(--deep);}
-#zsBox .zsTitle small{font-size:0.8125rem;color:var(--sub);}
-#zsVal{flex:0 0 5.25rem;text-align:center;font-family:'Body';font-size:1.5rem;color:var(--deep);}
+/* ── 준비(손 잠금)·민감도 ── */
+#prepBox{display:flex;flex-direction:column;gap:0.625rem;}
+#prepMsg{font-family:'Body';font-size:1.375rem;background:#fff;border:0.1875rem solid var(--sun);border-radius:1rem;padding:0.75rem 0.875rem;text-align:center;word-break:keep-all;}
+.zoneHud.now{border-color:var(--sun);box-shadow:0 0 0 0.1875rem rgba(255,197,61,.35);}
+.fHint{font-family:'Body';font-size:0.875rem;color:var(--sub);}
 #camSensRow{display:flex;align-items:center;gap:0.5rem;background:#fff;border:0.1562rem solid var(--line);border-radius:1rem;padding:0.375rem 0.625rem;}
 #camSensRow .sensLbl{font-family:'Body';font-size:1.0625rem;color:var(--deep);flex:0 0 auto;}
 .miniSeg{flex:1;min-height:3.25rem;border-radius:0.75rem;border:0.1562rem solid var(--line);background:#F7FCFD;
@@ -278,14 +285,6 @@ input[type=text]:focus{outline:none;border-color:var(--aqua);}
 .modelGear{flex:0 0 auto;min-width:3.25rem;min-height:3.25rem;border-radius:0.75rem;border:0.1562rem solid var(--line);background:#F7FCFD;font-size:1.375rem;cursor:pointer;}
 .modelGear.on{flex:0 1 auto;border-color:#43a047;background:#43a047;color:#fff;font-family:'Body';font-size:1.0625rem;padding:0 0.625rem;white-space:nowrap;}
 .miniSeg.sel{border-color:var(--aqua);background:#E4F6FB;color:var(--deep);box-shadow:inset 0 0 0 0.125rem var(--aqua);}
-#btnTeacherPass{border-color:var(--sun);box-shadow:0 0.25rem 0 #E9C367;animation:tpPulse 1.2s ease-in-out 3;}
-@keyframes tpPulse{50%{transform:scale(1.03);}}
-#btnRecal{min-height:3.5rem;font-size:1.1875rem;}
-/* 교사 확인: 2초 길게 눌러야 동작 — 누르는 동안 노란 게이지가 차오름 */
-.hold-btn{position:relative;touch-action:none;}
-.hold-btn.holding{background-image:linear-gradient(rgba(255,197,61,.85),rgba(255,197,61,.85));background-repeat:no-repeat;background-size:0% 100%;animation:holdFill 2s linear forwards;}
-@keyframes holdFill{to{background-size:100% 100%;}}
-#prepCall{font-family:'Body';font-size:1.1875rem;color:#B45309;background:#FFF3D6;border:0.1875rem solid #F5C445;border-radius:1rem;padding:0.625rem 0.75rem;text-align:center;}
 
 /* ── 성공 오버레이 ───────────────────────── */
 #winOverlay{
@@ -402,13 +401,20 @@ canvas.chart{width:100%;height:10.625rem;}
           <button class="seg" data-v="long"><span class="em">👩‍🦱</span>장발<small>샴푸 2번</small></button>
         </div>
       </div>
+      <div>
+        <div class="fLabel">⏱ 부위별 시간 <span class="fHint">(물기 닦기·말리기는 절반)</span></div>
+        <div class="pracRow">
+          <button class="btn ghost" id="zsMinus">－ 5초</button>
+          <div class="pracVal" id="zsVal">20초</div>
+          <button class="btn ghost" id="zsPlus">＋ 5초</button>
+        </div>
+      </div>
       <div id="prefSlot"></div>
     </div>
     <div class="startBtns">
       <button class="btn sun big" id="btnStart">🚿 시작하기</button>
       <button class="btn ghost big" id="btnCal">📅 나의 기록 보기</button>
       <button class="btn ghost big" id="btnTeacher">📊 교사용 데이터</button>
-      <button class="btn ghost" id="btnGuideSet" style="min-height:3.5rem;font-size:1.125rem">⚙️ 얼굴 가이드 설정 (교사)</button>
       <button class="btn ghost" id="btnPrac" style="min-height:3.5rem;font-size:1.125rem">🔁 구간 반복 연습</button>
       <a class="btn ghost" id="btnLauncher" href="../index.html" style="min-height:3.25rem;font-size:1.0625rem;text-decoration:none;color:#4C7484;border-color:#BFDEE7">🏠 처음 화면으로</a>
     </div>
@@ -466,35 +472,22 @@ canvas.chart{width:100%;height:10.625rem;}
           <div id="modelCap">👀 따라해 보세요</div>
           <img id="modelGif" alt="시범 영상">
         </div>
-        <div id="handWarn">🙌 손이 잘 안 보여요. 카메라 앞으로 와 볼까요?</div>
         <div id="camMsg"></div>
+        <!-- 멈춤 안내: 손이 멈추거나 안 보이면 -->
+        <div id="stallWarn"><div id="stallTx">어, 멈췄다!<br>다시 움직여 주세요!</div></div>
+        <!-- 손 잠금: 손이 3초 보이면 시작 -->
+        <div id="lockOverlay">
+          <div class="lockMsg">🙌 손을 화면에<br>보여 주세요!</div>
+          <div class="lockCircle">🖐️</div>
+          <div class="lockBar"><div id="lockFill"></div></div>
+          <div id="lockStatus"></div>
+        </div>
       </div>
       <div id="camSide">
         <div class="instr" id="camInstr"><span class="em">🫧</span><span>손으로 머리 곳곳을 문질러 거품을 내요!</span></div>
-        <!-- 준비 단계(자세·손 인식) 전용 패널 -->
+        <!-- 준비(손 잠금) 때만 보이는 안내 -->
         <div id="prepBox" class="hidden">
-          <div id="prepMsg">🙂 얼굴을 동그라미 안에 넣어 주세요</div>
-          <div id="prepCall" class="hidden">🙋 잘 안 보여요. 선생님을 불러 주세요</div>
-          <button class="btn sun big hold-btn hidden" id="btnPrepPass">👩‍🏫 선생님이 통과시키기</button>
-          <button class="btn ghost big hold-btn hidden" id="btnPrepSkip">건너뛰기</button>
-        </div>
-        <!-- 가이드 틀 편집(교사 설정) 전용 패널 -->
-        <div id="guideCtl" class="hidden">
-          <div id="prepMsg2">🟡 동그라미를 드래그해 얼굴 위치에 맞추세요</div>
-          <div class="guideRow">
-            <button class="btn ghost" id="gBigger">＋ 크게</button>
-            <button class="btn ghost" id="gSmaller">－ 작게</button>
-          </div>
-          <div id="zsBox">
-            <div class="zsTitle">⏱ 부위별 수행 시간 <small>(거품 내기·헹구기)</small></div>
-            <div class="guideRow">
-              <button class="btn ghost" id="zsMinus">－ 5초</button>
-              <div id="zsVal">20초</div>
-              <button class="btn ghost" id="zsPlus">＋ 5초</button>
-            </div>
-          </div>
-          <button class="btn sun big" id="gSave">💾 저장하기</button>
-          <button class="btn ghost big" id="gCancel">🏠 취소</button>
+          <div id="prepMsg">🙌 손이 3초 동안 보이면 시작해요</div>
         </div>
         <!-- 민감도 즉시 조절 -->
         <div id="camSensRow">
@@ -517,8 +510,6 @@ canvas.chart{width:100%;height:10.625rem;}
             <div class="zlbl">🙆 뒷통수 <span class="ck"></span></div><div class="zGauge"><div class="zGerms"><span>🦠</span><span>🦠</span><span>🦠</span><span>🦠</span></div><div class="zFill"></div></div>
           </div>
         </div>
-        <button class="btn ghost hold-btn" id="btnTeacherPass" style="display:none">👩‍🏫 선생님, 확인이 필요해요</button>
-        <button class="btn ghost" id="btnRecal">🎯 다시 맞추기</button>
         <div id="camSub"></div>
       </div>
     </div>
@@ -567,7 +558,7 @@ canvas.chart{width:100%;height:10.625rem;}
       <canvas class="chart" id="chartTime"></canvas>
     </div>
     <div class="card tCard">
-      <h3>⚠️ 집중 지도 지점 (오류 빈도 상위)</h3>
+      <h3>⚠️ 집중 지도 지점 (오류·멈춤 많은 단계)</h3>
       <div id="focusList"></div>
     </div>
     <div class="card tCard">
@@ -665,9 +656,10 @@ const S={
   stepT0:0,
   idleTimer:null,
 };
+/* 손 움직임 판정: 한 프레임 사이에 손바닥·손끝이 이만큼(화면 비율) 넘게 움직이면 '움직임' (양치와 같은 방식) */
 const SENS={
-  high:{radius:1.4, move:0.010, rate:1.5},   // 민감
-  low :{radius:1.0, move:0.018, rate:1.0},   // 둔감(기존 '보통' 수준)
+  high:{move:0.004},   // 민감: 조금만 움직여도 진행
+  low :{move:0.007},   // 둔감: 확실히 움직여야 진행
 };
 /* 구버전 저장값(mid 등) 호환 */
 function normSens(v){ return v==='high'?'high':'low'; }
@@ -863,7 +855,8 @@ topbar(0);
 /* ── 이전 단계 / 처음으로 ── */
 function goPrevStage(){
   if(S.prac){ endPracticeEarly(); return; }   // 구간 연습 중이면 연습 설정 화면으로
-  const n=S.step;
+  const n=S._inLock||S.step;                  // 손 잠금 중이면 그 카메라 단계 기준으로 이전
+  S._inLock=0;
   Say.stop(); clearIdle(); Cam.stop();
   if(faucetInst){ try{faucetInst.destroy();}catch(e){} faucetInst=null; }
   if(n<=1){ goHome(); return; }
@@ -955,6 +948,7 @@ function winThen(msg,emoji,next){
   if(p.hair)selSeg('#segHair',p.hair);
   if(p.sens)S.sens=normSens(p.sens);
   if(p.zoneSec)S.zoneSec=p.zoneSec;
+  renderZs();
   if(p.voice===false){S.voice=false;$('#voiceToggle').classList.add('off');$('#voiceToggle .ic').textContent='🔇';}
   if(typeof p.sfx==='number') applySfx(p.sfx);
 
@@ -972,13 +966,12 @@ function winThen(msg,emoji,next){
     S.hair=$('#segHair .sel').dataset.v;
     DB.profile={...DB.profile,name:S.name,hair:S.hair,sens:S.sens,voice:S.voice,sfx:S.sfx};
     S.session={date:new Date().toISOString(), sens:S.sens, steps:{}, sensLog:[], complete:false, saved:false};
-    S._s5water=false; S._prepDone=false; S._inPrep=false; Cam.setCal(null);
+    S._s5water=false; S._lockDone=false; S._inLock=0;
     Say.speak(`${S.name}, 안녕하세요! 오늘은 혼자서 머리 감기에 도전해 볼 거예요.`,{force:true});
     startStage1();
   });
   $('#btnCal').addEventListener('click',()=>{AudioEng.unlock();openCalendar();});
   $('#btnTeacher').addEventListener('click',()=>{AudioEng.unlock();openTeacher();});
-  $('#btnGuideSet').addEventListener('click',()=>{AudioEng.unlock();openGuideEditor();});
 })();
 
 /* ═══ 좋아하는 그림(한곳 응시 자극) — 양치하기와 같은 그림을 함께 씀 ═══
@@ -1044,45 +1037,17 @@ if(prefBox && window.ResizeObserver){
   ro.observe($('#camStage')); ro.observe($('#modelBox')); ro.observe(prefBox);
 }
 
-/* ═══ 얼굴 가이드 설정(교사) ═══ */
-async function openGuideEditor(){
-  show('#scr-cam'); topbar(0);
-  $('#camInstr').innerHTML='<span class="em">⚙️</span><span><b>얼굴 가이드 설정</b> — 교사용</span>';
-  const ok=await Cam.start();
-  if(!ok){ show('#scr-perm'); topbar(0);
-    $('#btnRetryCam').onclick=openGuideEditor; return; }
-  $('#prepBox').classList.add('hidden'); $('#zoneList').classList.add('hidden');
-  $('#camSensRow').classList.add('hidden'); $('#btnRecal').classList.add('hidden');
-  $('#btnTeacherPass').style.display='none';
-  $('#guideCtl').classList.remove('hidden');
-  hideModelGif(); renderZs();
-  Cam.guideEditStart({guide:getGuide()});
-  Say.speak('학생을 자리에 앉히고, 동그라미를 드래그해 얼굴 위치에 맞춘 뒤 저장해 주세요.',{force:true});
-}
-function closeGuideEditor(){
-  $('#guideCtl').classList.add('hidden');
-  $('#zoneList').classList.remove('hidden');
-  $('#camSensRow').classList.remove('hidden');
-  $('#btnRecal').classList.remove('hidden');
-  goHome();
-}
-$('#gBigger').addEventListener('click',()=>{Cam.guideResize(1.09);AudioEng.pop();});
-$('#gSmaller').addEventListener('click',()=>{Cam.guideResize(.92);AudioEng.pop();});
-/* 부위별 수행 시간: 10초 단위 조절(10~120초), 즉시 프로필 저장 */
+/* ═══ 부위별 시간(시작 화면): 5초 단위 5~60초, 바로 이 기기에 저장 ═══
+   거품 내기·헹구기는 이 시간, 물기 닦기·말리기는 절반 */
 function renderZs(){ $('#zsVal').textContent=(S.zoneSec||20)+'초'; }
 function bumpZs(d){
+  AudioEng.unlock();
   S.zoneSec=clamp((S.zoneSec||20)+d,5,60);
   const p=DB.profile; p.zoneSec=S.zoneSec; DB.profile=p;
   renderZs(); AudioEng.pop();
 }
 $('#zsMinus').addEventListener('click',()=>bumpZs(-5));
 $('#zsPlus').addEventListener('click',()=>bumpZs(5));
-$('#gSave').addEventListener('click',()=>{
-  const g=Cam.guideEditEnd();
-  if(g){ saveGuide(g); placePrefAuto(); AudioEng.ok(); Say.speak('가이드를 저장했어요. 다음 회차부터 자동으로 적용돼요.',{force:true}); }
-  closeGuideEditor();
-});
-$('#gCancel').addEventListener('click',()=>{ Cam.guideEditEnd(); closeGuideEditor(); });
 
 /* ═══════════════════════════ 1단계 · 도구 선택 ═══════════════════════════ */
 const S1_CORRECT=[
@@ -1458,43 +1423,46 @@ function startStage3(){
 
 /* ═══════════════════════════ 카메라 · 손 인식 엔진 (4~7단계) ═══════════════════════════ */
 const ZONES=[
-  {id:'crown', x:0,   y:0,   w:1,   h:.30, hud:'#hud-crown', lbl:'정수리'},
-  {id:'left',  x:.72, y:.30, w:.28, h:.35, hud:'#hud-left',  lbl:'왼쪽 귀'},   // 화면 왼쪽(거울)
-  {id:'right', x:0,   y:.30, w:.28, h:.35, hud:'#hud-right', lbl:'오른쪽 귀'},
-  {id:'back',  x:.28, y:.65, w:.44, h:.35, hud:'#hud-back',  lbl:'뒷통수'},
+  {id:'crown', hud:'#hud-crown', lbl:'정수리'},
+  {id:'left',  hud:'#hud-left',  lbl:'왼쪽 귀'},
+  {id:'right', hud:'#hud-right', lbl:'오른쪽 귀'},
+  {id:'back',  hud:'#hud-back',  lbl:'뒷통수'},
 ];
-/* 영역별 고정 좌표 점(거품·물방울 클러스터용) — 영역 내부 상대 좌표(0~1) */
-ZONES.forEach((z,zi)=>{ z.spots=[]; let s=zi*7+3;
-  const rnd=()=>{s=(s*9301+49297)%233280; return s/233280;};
-  for(let i=0;i<10;i++) z.spots.push({fx:.08+rnd()*.84, fy:.08+rnd()*.84, r:.35+rnd()*.65});
-});
-/* 얼굴 가이드 틀(교사 조절·프로필 저장, 랜드마크 좌표계) */
+/* 좋아하는 그림 자리를 정할 때 피하는 얼굴 자리(화면 가운데 위쪽).
+   예전 '얼굴 가이드 설정'으로 저장해 둔 값이 있으면 그 자리를 씀 */
 function getGuide(){ const p=DB.profile;
   return p.guide||{cx:.5, cy:.36, rx:.17, ry:.24}; }
-function saveGuide(g){ const p=DB.profile; p.guide=g; DB.profile=p; }
+/* 부위당 시간(초): 거품 내기·헹구기 = 부위별 시간, 물기 닦기·말리기 = 그 절반 */
+function zoneSecFor(mode){ const s=S.zoneSec||20;
+  return (mode==='towel'||mode==='dry') ? Math.max(5,Math.round(s/2)) : s; }
+/* 지금 단계의 기록 칸 */
+function stepRec(){ return S.session&&S.session.steps[S.step]; }
+
+/* ── 양치와 같은 방식 ──
+   ① 손 잠금: 손이 3초 동안 보이면 시작
+   ② 손이 움직이는 동안만 지금 부위의 시간·게이지가 감 (손이 어느 부위에 있는지는 보지 않음)
+   ③ 멈추면 빨간 화면 "어, 멈췄다!" + 시간도 멈춤
+   순서 안내: 정수리 → 왼쪽 귀 → 오른쪽 귀 → 뒷통수 (한 부위 시간이 다 차면 다음 부위) */
+const LOCK_MS=3000;        // 손 잠금 시간
+const MOVE_TIMEOUT=1000;   // 이만큼 움직임이 없으면 '멈춤'
+const BACK_GRACE=2000;     // 뒷통수: 손이 머리 뒤로 숨어 안 보여도 이만큼은 계속 진행
+const START_GRACE=3500;    // 단계·부위가 바뀐 직후에는 멈춤 안내를 늦춤(안내 음성 듣는 동안)
 
 const Cam=(()=>{
   const video=$('#camVideo'), canvas=$('#camCanvas'), ctx=canvas.getContext('2d');
-  let hands=null, ready=false, running=false;
-  let cfg=null;            // 현재 단계 구성
-  const hand={buf:[[],[]], traj:[[],[]], missFrames:99, lastSeen:0};
-  let zonesState=null, particles=[], lastFrameT=now(), promptCycleT=0, promptFired={};
-  let lastHandVoice=0, dryerHold={zone:null,t:0,warned:false}, finished=false;
-  let handsInFrame=[];     // [{palm,wrist,tips,angle,rub,move}]
-  let CAL=null;            // 머리 기준 판정 박스 {x,y,w,h} (없으면 화면 전체=기존 방식)
-  let ghost=null;          // 손 소실 유예 {until, x, y}
-  let prep=null;           // 준비 단계 상태 {phase, hold, samples[], guide, onDone}
-  let gedit=null;          // 가이드 편집 상태 {g, onSave, onCancel, dragging}
-  let tpTarget=-1;         // 교사 확인 대상 영역
+  let hands=null, ready=false, running=false, firstResultAt=0;
+  let cfg=null;              // 현재 단계 구성
+  let handsInFrame=[];       // [{palm(그림용으로 부드럽게), tips, angle, isRightHand}]
+  let prevPts=[];            // 바로 앞 프레임의 손 위치(움직임 비교용)
+  let lastMoveT=0, lastFrameT=now();
+  let zonesState=null, order=[], zi=0, zoneT0=0, halfShown=false, finished=false;
+  let particles=[], foam=[], foamT=0;
+  let stall={on:false, kind:'', lastVoice:0};
+  let dryHold={x:0,y:0,t0:0,warned:false};
+  let lock=null, lockWatch=null;   // 손 잠금 {start, lostAt, t0, onDone}
   /* 손 위 도구 그림(수건·드라이기) — 사용자 제공 이미지 프리로드 */
   const towelImg=new Image(); towelImg.src=IMGS['수건활동'];   // 타올 단계용(새 그림)
   const dryerImg=new Image(); dryerImg.src=IMGS['드라이기'];
-
-  /* 영역을 캘리브레이션된 머리 박스 좌표로 변환 */
-  function zrect(z){
-    if(!CAL) return {x:z.x, y:z.y, w:z.w, h:z.h};
-    return {x:CAL.x+z.x*CAL.w, y:CAL.y+z.y*CAL.h, w:z.w*CAL.w, h:z.h*CAL.h};
-  }
 
   async function start(){
     if(ready) return true;
@@ -1525,239 +1493,149 @@ const Cam=(()=>{
   }
 
   function configure(stageCfg){
-    cfg=stageCfg; finished=false; particles=[];
-    zonesState=ZONES.map(()=>({v:0,sustain:0,done:false,activeNow:false,lastProg:now()}));
+    cfg=stageCfg; finished=false; particles=[]; foam=[];
+    const pz=cfg.practice?cfg.practice.zones:null;   // 구간 연습: 고른 부위만, 나머지는 숨김
+    order=ZONES.map((z,i)=>i).filter(i=>!pz||pz.includes(i));
+    zonesState=ZONES.map(()=>({sec:0,done:false}));
+    cfg.zsec=cfg.practice?cfg.practice.sec:zoneSecFor(cfg.mode);
     const germIcon=(cfg.mode==='towel'||cfg.mode==='dry')?'💧':'🦠';
-    const pz=cfg.practice?cfg.practice.zones:null;   // 구간 연습: 선택한 부위만 활성, 나머지는 숨김
-    ZONES.forEach((z,i)=>{ const h=$(z.hud); h.classList.remove('done','locked');
-      const skip=!!pz&&!pz.includes(i);
-      h.classList.toggle('hidden',skip);
-      if(skip){ zonesState[i].done=true; zonesState[i].skip=true; zonesState[i].v=1; }
+    ZONES.forEach((z,i)=>{ const h=$(z.hud); h.classList.remove('done','locked','now');
+      h.classList.toggle('hidden',!order.includes(i));
       h.querySelector('.zFill').style.width='0%'; h.querySelector('.ck').textContent='';
       h.querySelectorAll('.zGerms span').forEach(g=>{g.classList.remove('gone');g.textContent=germIcon;}); });
-    promptCycleT=now(); promptFired={};
-    lastChargeT=now(); keepGoingT=0;
-    dryerHold={zone:null,t:0,warned:false};
-    ghost=null; tpTarget=-1; $('#btnTeacherPass').style.display='none';
+    zi=0; zoneT0=now(); halfShown=false; lastMoveT=0; prevPts=[];
+    dryHold={x:0,y:0,t0:0,warned:false};
+    setStall(false);
     lastFrameT=now(); running=true;
-    $('#handWarn').classList.remove('on');
+    renderHud();
   }
-  function stop(){ running=false; prep=null; if(gedit)guideEditEnd(); AudioEng.stopAllLoops(); ctx.clearRect(0,0,canvas.width,canvas.height); }
+  function stop(){
+    running=false; lock=null; clearInterval(lockWatch); lockWatch=null;
+    setStall(false); $('#lockOverlay').classList.remove('on');
+    AudioEng.stopAllLoops(); ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+
+  /* ── 손 읽기: 화면에서 큰 손(카메라 앞 학생)만 보고, 앞 프레임과 비교해 움직였는지 판정 ── */
+  function readHands(res,t){
+    const lms=(res.multiHandLandmarks||[]).slice(0,2);
+    const size=lm=>Math.hypot(lm[0].x-lm[12].x, lm[0].y-lm[12].y);
+    const big=lms.reduce((a,lm)=>Math.max(a,size(lm)),0);
+    const thr=SENS[S.sens].move, d2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+    const pts=[]; let moved=false;
+    handsInFrame=[];
+    lms.forEach((lm,hi)=>{
+      if(size(lm)<big*.55) return;            // 뒤에서 지나가는 사람의 작은 손은 무시
+      let px=0,py=0; [0,5,9,13,17].forEach(i=>{px+=lm[i].x;py+=lm[i].y;}); px/=5; py/=5;
+      const p={palm:{x:px,y:py}, t8:{x:lm[8].x,y:lm[8].y}, t12:{x:lm[12].x,y:lm[12].y}};
+      let prev=null, bd=.2;                    // 앞 프레임에서 가장 가까운 손
+      prevPts.forEach(q=>{ const d=d2(q.palm,p.palm); if(d<bd){bd=d;prev=q;} });
+      if(prev && Math.max(bd, d2(prev.t8,p.t8), d2(prev.t12,p.t12))>thr) moved=true;   // 손바닥·검지·중지 끝 중 하나라도
+      p.sm = prev ? {x:prev.sm.x*.5+px*.5, y:prev.sm.y*.5+py*.5} : {x:px,y:py};
+      pts.push(p);
+      const mh=res.multiHandedness&&res.multiHandedness[hi];
+      handsInFrame.push({palm:p.sm, tips:[4,8,12,16,20].map(i=>({x:lm[i].x,y:lm[i].y})),
+        angle:Math.atan2(lm[9].y-lm[0].y, lm[9].x-lm[0].x),
+        isRightHand: mh ? mh.label==='Left' : (px<.5)});   // MediaPipe: 원본(비반전) 영상의 'Left' = 실제 오른손
+    });
+    prevPts=pts;
+    if(moved) lastMoveT=t;
+  }
 
   /* ── 결과 처리 ── */
-  const BACKZONE={left:1,right:1,back:1,neck:1};   // 인식이 어려운 뒤·옆 영역
   function onResults(res){
+    if(!firstResultAt) firstResultAt=now();
     if(!running) return;
-    const t=now(), dt=Math.min((t-lastFrameT)/1000,.1); lastFrameT=t;
-    const sens=SENS[S.sens];
-    handsInFrame=[];
-    const lms=res.multiHandLandmarks||[];
-    if(lms.length===0){ hand.missFrames++; }
-    else{ hand.missFrames=0; hand.lastSeen=t; }
+    const t=now(), dt=Math.min((t-lastFrameT)/1000,.25); lastFrameT=t;   // 느린 기기(초당 4장 이상)도 시간이 제대로 가도록
+    readHands(res,t);
+    if(lock){ lockFrame(t); return; }
+    if(!cfg||finished) return;
 
-    lms.slice(0,2).forEach((lm,hi)=>{
-      // 손바닥 중심 = 0,5,9,13,17 평균
-      let px=0,py=0; [0,5,9,13,17].forEach(i=>{px+=lm[i].x;py+=lm[i].y;});
-      px/=5; py/=5;
-      // 이동평균 5프레임
-      const buf=hand.buf[hi]; buf.push({x:px,y:py}); if(buf.length>5)buf.shift();
-      const sm={x:buf.reduce((a,p)=>a+p.x,0)/buf.length, y:buf.reduce((a,p)=>a+p.y,0)/buf.length};
-      // 궤적 · 0.5초 이동량 · 방향전환
-      const tr=hand.traj[hi]; tr.push({t,x:sm.x,y:sm.y}); while(tr.length>22)tr.shift();
-      let move=0; for(let i=1;i<tr.length;i++){ if(t-tr[i].t<=500) move+=Math.hypot(tr[i].x-tr[i-1].x,tr[i].y-tr[i-1].y); }
-      let flips=0,prevSign=0;
-      const seg=tr.slice(-15);
-      for(let i=1;i<seg.length;i++){ const dx=seg[i].x-seg[i-1].x;
-        if(Math.abs(dx)>.004){ const sg=Math.sign(dx); if(prevSign&&sg!==prevSign)flips++; prevSign=sg; } }
-      let flipsY=0; prevSign=0;
-      for(let i=1;i<seg.length;i++){ const dy=seg[i].y-seg[i-1].y;
-        if(Math.abs(dy)>.004){ const sg=Math.sign(dy); if(prevSign&&sg!==prevSign)flipsY++; prevSign=sg; } }
-      const rubs=flips+flipsY;
-      const tips=[4,8,12,16,20].map(i=>({x:lm[i].x,y:lm[i].y}));
-      const angle=Math.atan2(lm[9].y-lm[0].y, lm[9].x-lm[0].x);
-      /* MediaPipe 좌우 판별: 원본(비반전) 영상에서 'Left' = 실제 오른손 */
-      const mh=res.multiHandedness&&res.multiHandedness[hi];
-      const isRightHand = mh ? mh.label==='Left' : (sm.x<.5);
-      handsInFrame.push({palm:sm, wrist:{x:lm[0].x,y:lm[0].y}, tips, angle, rubs, move, isRightHand});
-
-      /* 손 소실 유예 후보: 머리 높이대에서 옆·위로 빠져나가는 궤적 감지 */
-      const hb = CAL||{x:.12,y:0,w:.76,h:.9};
-      if(sm.y>hb.y && sm.y<hb.y+hb.h){
-        const recent=tr.filter(p=>t-p.t<=260);
-        if(recent.length>=2){
-          const vx=recent[recent.length-1].x-recent[0].x, vy=recent[recent.length-1].y-recent[0].y;
-          const out=(sm.x<hb.x+hb.w*.32&&vx<-.006)||(sm.x>hb.x+hb.w*.68&&vx>.006)||(vy<-.010&&sm.y<hb.y+hb.h*.4);
-          if(out) ghost={until:t+2500, x:sm.x, y:sm.y};
-        }
-      }
-    });
-
-    /* ── 준비 단계(자세·손 인식) ── */
-    if(prep){ prepFrame(t,dt); return; }
-    /* ── 가이드 편집(교사) ── */
-    if(gedit){ drawGuideEdit(); return; }
-    if(!cfg) return;
-
-    /* 영역 판정: 순서 그룹(정수리→양 귀→뒷통수)의 영역만 활성, 나머지는 잠금 */
-    const margin=(sens.radius-1)*.08;
-    const gi=curGroupIdx();
-    const cur = gi>=0 ? ZGROUPS[gi] : [];
-    let anyCharging=false, chargingZone=null;
-    ZONES.forEach((z,zi)=>{
-      const zs=zonesState[zi]; zs.activeNow=false;
-      if(zs.skip) return;
-      const hud=$(z.hud);
-      const locked = !zs.done && !cur.includes(zi);
-      hud.classList.toggle('locked',locked);
-      const ck=hud.querySelector('.ck');
-      if(locked){ if(ck.textContent!=='🔒')ck.textContent='🔒'; }
-      else if(!zs.done&&ck.textContent==='🔒'){ ck.textContent=''; }
-      if(zs.done||locked){ hud.querySelector('.zFill').style.width=(zs.v*100)+'%'; updateGerms(hud,zs.v); return; }
-      const R=zrect(z);
-      const x1=R.x-margin, y1=R.y-margin, x2=R.x+R.w+margin, y2=R.y+R.h+margin;
-      const inRect=p=>p.x>=x1&&p.x<=x2&&p.y>=y1&&p.y<=y2;
-      const back=BACKZONE[z.id];
-      let hit=false;
-      for(const h of handsInFrame){
-        const tipsIn=h.tips.filter(inRect).length;
-        if(back){
-          // 손목·손바닥·손끝 2개 중 하나만 근처에 있어도 인정, 문지름 1회 이상
-          const posOk = inRect(h.palm)||inRect(h.wrist)||tipsIn>=2;
-          if(posOk && h.move>=sens.move*.7 && h.rubs>=1){hit=true;break;}
-        }else{
-          // 정수리도 완화: 손바닥 또는 손끝 2개 + 문지름(민감이면 1회)
-          const posOk = inRect(h.palm)||tipsIn>=2;
-          const needRubs = S.sens==='high'?1:2;
-          if(posOk && h.move>=sens.move*.8 && h.rubs>=needRubs){hit=true;break;}
-        }
-      }
-      if(hit){ zs.sustain+=dt;
-        if(zs.sustain>=.3){ zs.activeNow=true; anyCharging=true; chargingZone=zi;
-          /* 거품·헹구기: 부위당 목표 시간 기준 — 민감 설정이면 1.5배 빠르게 */
-          const rate=cfg.practice ? sens.rate/cfg.practice.sec
-                   : (cfg.mode==='foam'||cfg.mode==='rinse') ? sens.rate/(S.zoneSec||20) : .30*sens.rate;
-          zs.v=clamp(zs.v + dt*rate,0,1); zs.lastProg=t; lastChargeT=t;
-          if(zs.v>=1){ zs.done=true; zoneDone(zi); } } }
-      else zs.sustain=Math.max(0,zs.sustain-dt*.8);   // 짧은 끊김에 덜 민감하게(천천히 감소)
-      /* HUD */
-      hud.querySelector('.zFill').style.width=(zs.v*100)+'%';
-      updateGerms(hud,zs.v);
-    });
-
-    /* 손 소실 유예 충전: 현재 순서 그룹의 뒤쪽 영역만, 최대 70%까지 */
-    let ghostCharging=false;
-    if(hand.missFrames>3 && ghost && t<ghost.until && !finished){
-      const cand=cur.map(i=>({z:ZONES[i],i,zs:zonesState[i]}))
-        .filter(o=>BACKZONE[o.z.id]&&!o.zs.done);
-      if(cand.length){
-        cand.sort((a,b)=>{
-          const ra=zrect(a.z), rb=zrect(b.z);
-          const da=Math.hypot(ra.x+ra.w/2-ghost.x, ra.y+ra.h/2-ghost.y);
-          const db=Math.hypot(rb.x+rb.w/2-ghost.x, rb.y+rb.h/2-ghost.y);
-          return da-db;
-        });
-        const zs=cand[0].zs;
-        if(zs.v<.70){
-          const rate=cfg.practice ? .5*sens.rate/cfg.practice.sec
-                   : (cfg.mode==='foam'||cfg.mode==='rinse') ? .5*sens.rate/(S.zoneSec||20) : .075*sens.rate;
-          zs.v=clamp(zs.v + dt*rate, 0, .70);
-          zs.lastProg=t; ghostCharging=true; anyCharging=true; lastChargeT=t;
-          const hud=$(ZONES[cand[0].i].hud);
-          hud.querySelector('.zFill').style.width=(zs.v*100)+'%';
-          updateGerms(hud,zs.v);
-        }
-      }
-    }
-    if(hand.missFrames===0) ghost=null;   // 손이 다시 보이면 정상 판정으로 복귀
-
-    /* 움직임을 멈추면 "계속 해보자" 피드백 */
-    if(!finished && gi>=0 && hand.missFrames<15){
-      const started=cur.some(i=>zonesState[i].v>.03 && !zonesState[i].done);
-      if(started && t-lastChargeT>3000 && t-keepGoingT>7000){
-        keepGoingT=t; addPrompt();
-        camMsg('✊ 멈추지 말고 계속 해보자!');
-        Say.speak('멈추지 말고 계속 해보자!',{force:true});
-      }
+    const i=order[zi], z=ZONES[i], zs=zonesState[i];
+    const seen=handsInFrame.length>0, since=t-lastMoveT;
+    let moving = since<MOVE_TIMEOUT;
+    if(!moving && !seen && z.id==='back' && since<BACK_GRACE) moving=true;   // 뒷통수: 손이 머리 뒤로 숨어도 잠깐은 진행
+    const rec=stepRec();
+    if(moving){
+      setStall(false);
+      zs.sec+=dt; if(rec) rec.mv=(rec.mv||0)+dt;
+      if(!halfShown && zs.sec>=cfg.zsec/2){ halfShown=true; camMsg(`⭐ ${z.lbl} 잘하고 있어요! 계속!`); }
+      if(zs.sec>=cfg.zsec){ zoneDone(i); if(finished) return; }
+    }else if(t-zoneT0>START_GRACE){
+      if(rec) rec.st=(rec.st||0)+dt;
+      setStall(true, seen?'stop':'lost', t);
     }
 
-    /* 드라이기 안전 지도: 한 부위 5초 이상 */
-    if(cfg.mode==='dry'){
-      if(anyCharging&&chargingZone!==null){
-        if(dryerHold.zone===chargingZone){ dryerHold.t+=dt;
-          if(dryerHold.t>5&&!dryerHold.warned){ dryerHold.warned=true; addPrompt();
-            camMsg('🔥 한 곳만 너무 오래 말리면 뜨거워요. 움직여 볼까요?');
-            Say.speak('한 곳만 너무 오래 말리면 뜨거워요. 움직여 볼까요?',{force:true}); } }
-        else dryerHold={zone:chargingZone,t:0,warned:false};
-      } else if(dryerHold.t>0) dryerHold={zone:null,t:0,warned:false};
+    /* 드라이기 안전 지도: 한자리에서만 5초 넘게 말리면 안내 */
+    if(cfg.mode==='dry' && seen && moving){
+      const p=handsInFrame[0].palm;
+      if(!dryHold.t0 || Math.hypot(p.x-dryHold.x,p.y-dryHold.y)>.12) dryHold={x:p.x,y:p.y,t0:t,warned:false};
+      else if(t-dryHold.t0>5000 && !dryHold.warned){ dryHold.warned=true; addPrompt();
+        camMsg('🔥 한 곳만 너무 오래 말리면 뜨거워요. 움직여 볼까요?');
+        Say.speak('한 곳만 너무 오래 말리면 뜨거워요. 움직여 볼까요?',{force:true}); }
     }
 
-    /* 소리: 동작 중에만 */
-    AudioEng.bubbleLoop(cfg.mode==='foam'&&anyCharging);
-    AudioEng.water(cfg.mode==='rinse', anyCharging?.2:.1);
-    AudioEng.towel(cfg.mode==='towel'&&anyCharging);
-    AudioEng.dryer(cfg.mode==='dry'&&handsInFrame.length>0);
+    /* 소리: 움직이는 동안만 */
+    AudioEng.bubbleLoop(cfg.mode==='foam'&&moving);
+    AudioEng.water(cfg.mode==='rinse', moving?.2:.1);
+    AudioEng.towel(cfg.mode==='towel'&&moving);
+    AudioEng.dryer(cfg.mode==='dry'&&seen);
 
-    /* 손 미인식 안내 (뒤쪽 유예 충전 중에는 표시하지 않음 — 정상 수행임) */
-    const lost=hand.missFrames>3 && t-hand.lastSeen>1000 && !ghostCharging;
-    $('#handWarn').classList.toggle('on',lost);
-    if(lost&&t-hand.lastSeen>3000&&t-lastHandVoice>6000){
-      lastHandVoice=t; addPrompt();
-      Say.speak('손이 잘 안 보여요. 카메라를 봐 주세요.',{force:true});
-    }
-    if(ghostCharging) camMsg('🫧 뒤쪽을 열심히 하고 있어요!');
-
-    /* 교사 확인 통과: 현재 순서 그룹에서 5초 이상 움직임 인식이 없을 때 */
-    if(!finished){
-      const stale=cur.map(i=>({zs:zonesState[i],i}))
-        .filter(o=>!o.zs.done && t-o.zs.lastProg>5000)
-        .sort((a,b)=>a.zs.lastProg-b.zs.lastProg);
-      if(stale.length){ tpTarget=stale[0].i;
-        const b=$('#btnTeacherPass');
-        if(b.style.display==='none'){ b.style.display='';
-          b.textContent=`👩‍🏫 선생님, ${ZONES[tpTarget].lbl} 확인이 필요해요`;
-          Say.speak('잘 안 보여요. 선생님을 불러 주세요.'); } }   // 학생이 아니라 교사를 부르는 신호
-      else{ tpTarget=-1; $('#btnTeacherPass').style.display='none'; }
-    }
-
-    prompts(t);
-    draw(dt,anyCharging);
-    if(!finished && zonesState.every(z=>z.done)){ finished=true; stageDone(); }
+    renderHud();
+    draw(dt,moving,t);
   }
 
-  function zoneDone(zi, byTeacher){
-    const z=ZONES[zi], hud=$(z.hud);
-    const zs=zonesState[zi]; zs.done=true; zs.v=1;
-    hud.classList.add('done'); hud.classList.remove('locked');
-    hud.querySelector('.ck').textContent=byTeacher?'👩‍🏫✓':'✓';
-    hud.querySelector('.zFill').style.width='100%';
-    updateGerms(hud,1);
-    AudioEng.ok();
-    if(byTeacher){
-      // 기록에 "교사 확인 통과"로 별도 저장
-      if(S.session&&S.session.steps[S.step]){
-        const st=S.session.steps[S.step];
-        (st.tpass=st.tpass||[]).push(z.lbl);
-      }
-      Say.speak(`선생님이 확인했어요! ${z.lbl} 통과!`,{force:true});
-    }else{
-      const doneMsg = cfg.mode==='towel' ? `${z.lbl} 물기를 다 닦았어요!`
-                    : cfg.mode==='dry'   ? `${z.lbl} 다 말렸어요!`
-                    : `${z.lbl} 완료! 세균을 다 없앴어요!`;
-      Say.speak(doneMsg,{force:true});
+  /* ── 멈춤 안내: kind 'stop'(손이 멈춤) · 'lost'(손이 안 보임) ── */
+  function setStall(on,kind,t){
+    const el=$('#stallWarn');
+    if(!on){ if(stall.on){ stall.on=false; el.classList.remove('on'); } return; }
+    if(!stall.on){                              // 새로 멈췄을 때만 1회 집계
+      stall.on=true; stall.kind=''; stall.lastVoice=0;
+      const rec=stepRec(); if(rec) rec.warns=(rec.warns||0)+1;
+      addPrompt();
+      el.classList.add('on'); $('#camMsg').classList.remove('on');
     }
-    promptCycleT=now(); promptFired={}; lastChargeT=now();
-    tpTarget=-1; $('#btnTeacherPass').style.display='none';
-    burst(z);
-    /* 다음 순서 안내 (정수리 → 양 귀 옆 → 뒷통수) */
-    const gi=curGroupIdx();
-    if(gi>=0){
-      const nextZ=ZONES[ZGROUPS[gi].find(i=>!zonesState[i].done)];
-      setTimeout(()=>{ if(running&&!finished&&curGroupIdx()===gi){
-        camMsg('👉 이번엔 '+GROUP_LBL[gi]+' 차례!');
-        Say.speak(`이번엔 ${GROUP_LBL[gi]} 차례예요! `+cfg.zoneCue(nextZ),{force:true});
-      }},1500);
+    if(stall.kind!==kind){ stall.kind=kind;
+      $('#stallTx').innerHTML = kind==='lost' ? '손이 안 보여요!<br>손을 화면에 보여 주세요' : '어, 멈췄다!<br>'+cfg.stallCue; }
+    /* 음성: 다른 안내를 말하는 중이 아닐 때, 5초에 한 번 */
+    const busy='speechSynthesis' in window && speechSynthesis.speaking;
+    if(t-stall.lastVoice>5000 && !busy){
+      stall.lastVoice=t;
+      Say.speak(kind==='lost' ? '손이 잘 안 보여요. 손을 화면에 보여 주세요.' : '어, 멈췄다! '+cfg.stallVoice,{force:true});
     }
-    if(!finished && zonesState.every(s=>s.done)){ finished=true; stageDone(); }
+  }
+
+  function zoneDone(i){
+    const z=ZONES[i], zs=zonesState[i];
+    zs.done=true; zs.sec=cfg.zsec;
+    AudioEng.ok(); burst();
+    zi++; zoneT0=now(); halfShown=false;
+    if(zi>=order.length){ finished=true; renderHud(); stageDone(); return; }
+    const doneMsg = cfg.mode==='towel' ? `${z.lbl} 물기를 다 닦았어요!`
+                  : cfg.mode==='dry'   ? `${z.lbl} 다 말렸어요!`
+                  : `${z.lbl} 완료! 세균을 다 없앴어요!`;
+    Say.speak(doneMsg,{force:true});
+    /* 다음 부위 안내 (정수리 → 왼쪽 귀 → 오른쪽 귀 → 뒷통수) */
+    const c=cfg, k=zi, nz=ZONES[order[zi]];
+    setTimeout(()=>{ if(running&&!finished&&cfg===c&&zi===k){
+      camMsg('👉 이번엔 '+nz.lbl+' 차례!');
+      Say.speak(`이번엔 ${nz.lbl} 차례예요! `+c.postureCue(nz),{force:true});
+    }},1500);
+  }
+  /* 부위 칸: 지금 부위는 노란 테두리, 다음 부위는 🔒, 끝난 부위는 ✓ */
+  function renderHud(){
+    if(!cfg) return;
+    order.forEach((i,k)=>{
+      const zs=zonesState[i], h=$(ZONES[i].hud), ck=h.querySelector('.ck');
+      const locked=!zs.done&&k>zi;
+      h.classList.toggle('now',!zs.done&&k===zi);
+      h.classList.toggle('locked',locked);
+      h.classList.toggle('done',zs.done);
+      const mark=zs.done?'✓':locked?'🔒':'';
+      if(ck.textContent!==mark) ck.textContent=mark;
+      const v=clamp(zs.sec/cfg.zsec,0,1);
+      h.querySelector('.zFill').style.width=(v*100)+'%';
+      updateGerms(h,v);
+    });
   }
   /* 게이지 속 세균: 채움이 지나간 세균은 사라짐 */
   function updateGerms(hud,v){
@@ -1766,10 +1644,9 @@ const Cam=(()=>{
       g.classList.toggle('gone', v>=pos);
     });
   }
-  function teacherPass(){ if(tpTarget>=0 && zonesState && !zonesState[tpTarget].done) zoneDone(tpTarget,true); }
-  function burst(z){ // 완료 축포
-    const R=zrect(z);
-    for(let i=0;i<14;i++) particles.push({kind:'spark',x:(R.x+R.w/2)*canvas.width,y:(R.y+R.h/2)*canvas.height,
+  function burst(){ // 부위 완료 축포: 손 자리(손이 안 보이면 화면 위쪽 가운데)
+    const h=handsInFrame[0], x=(h?h.palm.x:.5)*canvas.width, y=(h?h.palm.y:.3)*canvas.height;
+    for(let i=0;i<14;i++) particles.push({kind:'spark',x,y,
       vx:(Math.random()-.5)*5,vy:(Math.random()-.7)*5,life:1,col:rand(['#FFC53D','#7CE0A8','#8FD3E8','#FFB1C1'])});
   }
   function stageDone(){
@@ -1778,119 +1655,41 @@ const Cam=(()=>{
     cfg.onDone&&cfg.onDone();
   }
 
-  /* ── 최소촉진 위계 안내 ── */
-  /* ── 순서 학습: 정수리 → 양 귀 옆 → 뒷통수 (모든 카메라 단계 공통) ── */
-  const ZGROUPS=[[0],[1,2],[3]];
-  const GROUP_LBL=['정수리','양쪽 귀 옆','뒷통수'];
-  function curGroupIdx(){
-    for(let g=0; g<ZGROUPS.length; g++)
-      if(ZGROUPS[g].some(zi=>!zonesState[zi].done)) return g;
-    return -1;
-  }
-  let lastChargeT=0, keepGoingT=0;
-
-  function prompts(t){
-    const el=(t-promptCycleT)/1000;
-    const gi=curGroupIdx(); if(gi<0) return;
-    const cur=ZGROUPS[gi];
-    const incomplete=cur.map(i=>({zs:zonesState[i],i})).filter(o=>!o.zs.done);
-    if(!incomplete.length) return;
-    incomplete.sort((a,b)=>a.zs.v-b.zs.v);
-    const target=ZONES[incomplete[0].i];
-    const best=cur.map(i=>({zs:zonesState[i],i})).sort((a,b)=>b.zs.v-a.zs.v)[0];
-    if(el>5&&!promptFired.p5){ promptFired.p5=true;
-      if(best.zs.v>.25){ addPrompt();
-        const bl=ZONES[best.i].lbl;
-        camMsg(`⭐ ${bl} 잘하고 있어요! 계속 문질러요!`);
-        Say.speak(`${bl} 잘하고 있어요! 계속 문질러요!`); } }
-    if(el>10&&!promptFired.p10){ promptFired.p10=true; addPrompt();
-      camMsg('👉 '+cfg.zoneCue(target));
-      Say.speak(cfg.zoneCue(target),{force:true}); }
-    if(el>18&&!promptFired.p18){ promptFired.p18=true; addPrompt();
-      camMsg('🙆 '+cfg.postureCue(target));
-      Say.speak(cfg.postureCue(target),{force:true});
-      promptCycleT=t; promptFired={}; }
-  }
   let msgTimer=null;
-  function camMsg(tx){ const m=$('#camMsg'); m.textContent=tx; m.classList.add('on');
+  function camMsg(tx){
+    if(stall.on) return;   // 빨간 멈춤 화면이 떠 있으면 겹치지 않게
+    const m=$('#camMsg'); m.textContent=tx; m.classList.add('on');
     clearTimeout(msgTimer); msgTimer=setTimeout(()=>m.classList.remove('on'),4200); }
 
   /* ── 그리기 (캔버스는 좌우반전 상태) ── */
-  function textUnmirrored(tx,x,y,size=26){
-    ctx.save(); ctx.translate(x,y); ctx.scale(-1,1);
-    ctx.font=size+'px Body, sans-serif'; ctx.textAlign='center'; ctx.fillText(tx,0,0); ctx.restore();
-  }
-  function draw(dt,anyCharging){
+  function draw(dt,moving,t){
     const W=canvas.width,H=canvas.height;
     ctx.clearRect(0,0,W,H);
-    /* 머리 위치 가이드(점선 윤곽) — 활동 중에도 계속 표시 */
-    if(CAL){
-      ctx.save();
-      ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.setLineDash([12,10]); ctx.lineWidth=3;
-      ctx.beginPath(); ctx.roundRect(CAL.x*W,CAL.y*H,CAL.w*W,CAL.h*H,22); ctx.stroke();
-      ctx.restore();
+    /* 거품 내기: 손끝이 문지른 자리에 거품이 쌓임 */
+    if(cfg.mode==='foam'){
+      if(moving && handsInFrame.length && t-foamT>140){ foamT=t;
+        const h=rand(handsInFrame), tp=rand(h.tips.slice(1,4));
+        foam.push({x:tp.x*W+(Math.random()-.5)*24, y:tp.y*H+(Math.random()-.5)*24, r:6+Math.random()*10, ph:Math.random()*6});
+        if(foam.length>90) foam.shift(); }
+      ctx.fillStyle='rgba(255,255,255,.88)';
+      foam.forEach(f=>{ ctx.beginPath(); ctx.arc(f.x,f.y,f.r+1.5*Math.sin(t/300+f.ph),0,7); ctx.fill(); });
     }
-    /* 영역 오버레이 */
-    ZONES.forEach((z,zi)=>{
-      const zs=zonesState[zi];
-      if(zs.skip) return;
-      const R=zrect(z);
-      const x=R.x*W,y=R.y*H,w=R.w*W,h=R.h*H;
-      ctx.save();
-      if(zs.done){ ctx.fillStyle='rgba(39,174,122,.22)'; ctx.strokeStyle='rgba(39,174,122,.95)'; ctx.setLineDash([]); ctx.lineWidth=4; }
-      else if(zs.activeNow){ ctx.fillStyle='rgba(255,197,61,.16)'; ctx.strokeStyle='rgba(255,197,61,.95)';
-        ctx.setLineDash([]); ctx.lineWidth=4+2*Math.sin(now()/220); }
-      else{ ctx.fillStyle='rgba(200,220,228,.08)'; ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.setLineDash([10,8]); ctx.lineWidth=2.5; }
-      const r=16;
-      ctx.beginPath(); ctx.roundRect(x+3,y+3,w-6,h-6,r); ctx.fill(); ctx.stroke();
-      ctx.restore();
-      if(zs.done){ ctx.fillStyle='#fff'; textUnmirrored('✅',x+w/2,y+h/2+10,34); }
-      const sp=s=>({x:(R.x+s.fx*R.w)*W, y:(R.y+s.fy*R.h)*H});
-      /* 모드별 잔여물 표시 */
-      if(cfg.mode==='rinse'&&!zs.done){ // 남은 거품
-        ctx.fillStyle='rgba(255,255,255,.92)';
-        z.spots.forEach(s=>{ const rr=(1-zs.v)*14*s.r; if(rr>1.5){
-          const p=sp(s); ctx.beginPath(); ctx.arc(p.x,p.y,rr,0,7); ctx.fill(); } });
-      }
-      if(cfg.mode==='foam'&&(zs.v>0||zs.done)){ // 거품이 점점 커지고 위로 쌓임
-        const v=zs.done?1:zs.v;
-        ctx.fillStyle='rgba(255,255,255,.92)';
-        z.spots.forEach((s,si)=>{ if(si/10<=v*1.08){ const p=sp(s);
-          const rr=(7+15*v)*s.r + 2.5*Math.sin(now()/300+si);
-          ctx.beginPath(); ctx.arc(p.x, p.y - v*8*s.r, rr, 0, 7); ctx.fill(); } });
-        if(v>.3){ // 위로 봉긋하게 쌓이는 봉우리
-          ctx.fillStyle='rgba(255,255,255,.85)';
-          z.spots.slice(0,5).forEach((s,si)=>{ const p=sp(s);
-            ctx.beginPath(); ctx.arc(p.x, p.y-(12+16*v)*s.r, (5+11*v)*s.r + 2*Math.sin(now()/260+si), 0, 7); ctx.fill(); });
-        }
-        if(v>.65){ ctx.fillStyle='rgba(255,255,255,.75)';
-          z.spots.slice(5,8).forEach((s,si)=>{ const p=sp(s);
-            ctx.beginPath(); ctx.arc(p.x, p.y-(24+14*v)*s.r, (4+8*v)*s.r, 0, 7); ctx.fill(); });
-        }
-      }
-      if(cfg.mode==='towel'&&!zs.done){ // 남은 물방울
-        ctx.fillStyle='rgba(120,190,240,.9)';
-        z.spots.forEach(s=>{ const rr=(1-zs.v)*7*s.r; if(rr>1.2){
-          const p=sp(s); ctx.beginPath(); ctx.ellipse(p.x,p.y,rr*.75,rr,0,0,7); ctx.fill(); } });
-      }
-      if(cfg.mode==='dry'&&zs.done){ z.spots.slice(0,4).forEach(s=>{const p=sp(s);textUnmirrored('✨',p.x,p.y,16);}); }
-    });
     /* 손 위 그래픽 + 생성 파티클 */
     (cfg.mode==='dry'? handsInFrame.slice(0,1) : handsInFrame).forEach(h=>{
       const hx=h.palm.x*W, hy=h.palm.y*H;
       if(cfg.mode==='foam'){
         ctx.fillStyle='rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(hx,hy,26,0,7); ctx.fill();
-        if(anyCharging&&Math.random()<.5) particles.push({kind:'bub',x:hx+(Math.random()-.5)*50,y:hy,vx:(Math.random()-.5)*1.2,vy:-1-Math.random(),life:1,r:5+Math.random()*10});
+        if(moving&&Math.random()<.5) particles.push({kind:'bub',x:hx+(Math.random()-.5)*50,y:hy,vx:(Math.random()-.5)*1.2,vy:-1-Math.random(),life:1,r:5+Math.random()*10});
       }
       if(cfg.mode==='rinse'){
         if(Math.random()<.6) particles.push({kind:'drop',x:hx+(Math.random()-.5)*60,y:hy,vx:0,vy:2.5+Math.random()*2,life:1,r:3+Math.random()*3});
-        if(anyCharging&&Math.random()<.35) particles.push({kind:'bub',x:hx+(Math.random()-.5)*60,y:hy,vx:(Math.random()-.5),vy:3,life:.8,r:4+Math.random()*8});
+        if(moving&&Math.random()<.35) particles.push({kind:'bub',x:hx+(Math.random()-.5)*60,y:hy,vx:(Math.random()-.5),vy:3,life:.8,r:4+Math.random()*8});
       }
       if(cfg.mode==='towel'){ // 수건 그림(손 회전각 반영, 140×300 비율)
         ctx.save(); ctx.translate(hx,hy); ctx.rotate((h.angle+Math.PI/2)*.35);
         if(towelImg.complete) ctx.drawImage(towelImg,-31,-56,62,133);
         ctx.restore();
-        if(anyCharging&&Math.random()<.4) particles.push({kind:'spark',x:hx+(Math.random()-.5)*70,y:hy+(Math.random()-.5)*50,vx:(Math.random()-.5)*2,vy:-1,life:.7,col:'#BDE3F5'});
+        if(moving&&Math.random()<.4) particles.push({kind:'spark',x:hx+(Math.random()-.5)*70,y:hy+(Math.random()-.5)*50,vx:(Math.random()-.5)*2,vy:-1,life:.7,col:'#BDE3F5'});
       }
       if(cfg.mode==='dry'){ // 드라이기 그림 + 바람 (오른손이면 머리 방향 반전)
         ctx.save(); ctx.translate(hx,hy); ctx.rotate((h.angle-Math.PI/2)*.3);
@@ -1917,137 +1716,54 @@ const Cam=(()=>{
       ctx.globalAlpha=1;
     });
   }
-  /* ══ 준비 단계: 얼굴 가이드 → 두 손 머리 위 2초 → 머리 위치·크기 추정 ══ */
-  function drawGuideOval(g,ok,hold){
-    const W=canvas.width,H=canvas.height;
-    ctx.save();
-    ctx.strokeStyle= ok?'rgba(39,174,122,1)':'rgba(255,255,255,.92)';
-    ctx.setLineDash(ok?[]:[14,10]); ctx.lineWidth=ok?7:4.5;
-    ctx.beginPath(); ctx.ellipse(g.cx*W,g.cy*H,g.rx*W,g.ry*H,0,0,7); ctx.stroke();
-    if(hold>0&&!ok){ // 유지 진행 링
-      ctx.setLineDash([]); ctx.strokeStyle='rgba(255,197,61,.95)'; ctx.lineWidth=7;
-      ctx.beginPath(); ctx.ellipse(g.cx*W,g.cy*H,g.rx*W+12,g.ry*H+12,0,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(hold/2,0,1)); ctx.stroke();
-    }
-    if(ok){ ctx.fillStyle='#fff'; textUnmirrored('✓',g.cx*W,g.cy*H+14,60); }
-    ctx.restore();
+
+  /* ══ 손 잠금: 손이 3초 동안 보이면 시작 (0.7초 이하로 잠깐 끊기는 건 봐줌) — 양치와 같음 ══ */
+  function setLockStatus(tx){ const el=$('#lockStatus'); if(el.textContent!==tx) el.textContent=tx; }
+  function lockStart(opts){
+    cfg=null; finished=false; setStall(false);
+    lock={start:0, lostAt:0, t0:now(), onDone:opts.onDone};
+    running=true; lastFrameT=now(); prevPts=[];
+    AudioEng.stopAllLoops(); ctx.clearRect(0,0,canvas.width,canvas.height);
+    $('#lockFill').style.width='0%';
+    setLockStatus(firstResultAt?'':'손 인식 준비 중이에요...');
+    $('#lockOverlay').classList.add('on');
+    clearInterval(lockWatch);
+    lockWatch=setInterval(()=>{   // 휴대폰 등에서 손 인식 엔진을 불러오는 데 오래 걸릴 때 안내
+      if(!lock){ clearInterval(lockWatch); lockWatch=null; return; }
+      if(firstResultAt) return;
+      const s=Math.round((now()-lock.t0)/1000);
+      if(s>=20) setLockStatus('손 인식 엔진을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.');
+      else if(s>=3) setLockStatus('손 인식 엔진을 불러오는 중이에요... ('+s+'초)');
+    },500);
   }
-  function prepFrame(t,dt){
+  function lockFrame(t){
     const W=canvas.width,H=canvas.height;
     ctx.clearRect(0,0,W,H);
-    const g=prep.guide;
-    if(prep.phase==='done'){ drawGuideOval(g,true,0); return; }
-    /* 10초 넘게 준비가 안 되면 교사를 부르는 신호를 띄우고, 그때부터 교사 통과 버튼을 보여 준다 */
-    if(!prep.called && t-prep.t0>10000){ prep.called=true;
-      $('#prepCall').classList.remove('hidden');
-      $('#btnPrepPass').classList.remove('hidden'); $('#btnPrepSkip').classList.remove('hidden');
-      Say.speak('잘 안 보여요. 선생님을 불러 주세요.',{force:true}); }
-    if(prep.phase==='face'){
-      drawGuideOval(g,false,0);
-      if(t-prep.t0>3800){ prep.phase='hands';
-        $('#prepMsg').textContent='🙌 두 손을 머리 꼭대기에 올려 주세요';
-        Say.speak('이제 두 손을 머리 꼭대기에 올려 주세요.',{force:true}); }
+    ctx.fillStyle='rgba(255,255,255,.75)';
+    handsInFrame.forEach(h=>{
+      ctx.beginPath(); ctx.arc(h.palm.x*W,h.palm.y*H,22,0,7); ctx.fill();
+      h.tips.forEach(p=>{ ctx.beginPath(); ctx.arc(p.x*W,p.y*H,8,0,7); ctx.fill(); }); });
+    if(!handsInFrame.length){
+      setLockStatus('손을 화면 안에 보여 주세요');
+      if(!lock.lostAt) lock.lostAt=t;
+      if(t-lock.lostAt>700){ lock.start=0; $('#lockFill').style.width='0%'; }
       return;
     }
-    // phase 'hands': 가이드 위쪽 띠에서 손 인식 2초 유지
-    const yTop=g.cy-g.ry;
-    const ok=handsInFrame.filter(h=>
-      h.palm.y>yTop-.16 && h.palm.y<yTop+.13 && Math.abs(h.palm.x-g.cx)<g.rx+.22);
-    if(ok.length>=1){
-      prep.hold+=dt;
-      prep.samples.push({x:ok.reduce((a,h)=>a+h.palm.x,0)/ok.length,
-                         y:ok.reduce((a,h)=>a+h.palm.y,0)/ok.length,
-                         sep: ok.length>=2? Math.abs(ok[0].palm.x-ok[1].palm.x): null});
-      if(prep.samples.length>60) prep.samples.shift();
-    } else prep.hold=Math.max(0,prep.hold-dt*.8);
-    drawGuideOval(g,false,prep.hold);
-    handsInFrame.forEach(h=>{ ctx.fillStyle='rgba(255,255,255,.55)';
-      ctx.beginPath(); ctx.arc(h.palm.x*W,h.palm.y*H,22,0,7); ctx.fill(); });
-    if(prep.hold>=2){ prepSuccess(); }
-  }
-  function calFromSamples(g,samples){
-    let cx=g.cx, crownY=g.cy-g.ry, sep=null;
-    if(samples&&samples.length){
-      cx=samples.reduce((a,s)=>a+s.x,0)/samples.length;
-      crownY=samples.reduce((a,s)=>a+s.y,0)/samples.length;
-      const seps=samples.filter(s=>s.sep!==null).map(s=>s.sep);
-      if(seps.length) sep=seps.reduce((a,b)=>a+b,0)/seps.length;
+    lock.lostAt=0;
+    setLockStatus('손이 보여요! 그대로 잠깐만요');
+    if(!lock.start) lock.start=t;
+    const p=clamp((t-lock.start)/LOCK_MS,0,1);
+    $('#lockFill').style.width=(p*100)+'%';
+    if(p>=1){
+      const done=lock.onDone; lock=null; clearInterval(lockWatch); lockWatch=null;
+      running=false; ctx.clearRect(0,0,W,H);
+      $('#lockOverlay').classList.remove('on');
+      AudioEng.ok();
+      done&&done();
     }
-    const headW=clamp(sep? sep*1.5 : g.rx*2*1.4, .30, .62);
-    const cal={};
-    cal.w=headW;
-    cal.x=clamp(cx-headW/2, .01, 1-headW-.01);
-    cal.y=clamp(crownY-.04, 0, .5);
-    cal.h=clamp(headW*1.7, .42, 1-cal.y-.02);
-    return cal;
   }
-  function prepSuccess(fromButton){
-    if(!prep||prep.phase==='done') return;
-    prep.phase='done';
-    const cal=calFromSamples(prep.guide, fromButton?null:prep.samples);
-    $('#prepMsg').textContent='✅ 준비 완료! 참 잘했어요!';
-    AudioEng.ok();
-    Say.speak('참 잘했어요! 준비 완료!',{force:true});
-    const done=prep.onDone;
-    setTimeout(()=>{ prep=null; promptCycleT=now(); promptFired={};
-      zonesState&&zonesState.forEach(zs=>zs.lastProg=now());
-      done&&done(cal); },1300);
-  }
-  function prepStart(opts){
-    prep={phase:'face', t0:now(), hold:0, samples:[], guide:opts.guide, onDone:opts.onDone, called:false};
-    running=true; lastFrameT=now();
-    AudioEng.stopAllLoops(); $('#handWarn').classList.remove('on');
-    $('#prepCall').classList.add('hidden');
-    $('#btnPrepPass').classList.add('hidden'); $('#btnPrepSkip').classList.add('hidden');
-    $('#prepMsg').textContent='🙂 얼굴을 동그라미 안에 넣어 주세요';
-    Say.speak('얼굴을 동그라미 안에 넣어 주세요.',{force:true});
-  }
-  function prepSkip(){ if(!prep)return; const done=prep.onDone; prep=null;
-    promptCycleT=now(); promptFired={}; done&&done(undefined); }
 
-  /* ══ 가이드 편집(교사): 드래그로 이동 + 크게/작게 버튼, 프로필 저장 ══ */
-  function ptToLm(e){
-    // 화면 좌표 → 캔버스(object-fit:cover) → 거울 반전된 랜드마크 좌표
-    const r=$('#camStage').getBoundingClientRect();
-    const Cw=canvas.width,Ch=canvas.height;
-    const scale=Math.max(r.width/Cw, r.height/Ch);
-    const ox=(Cw-r.width/scale)/2, oy=(Ch-r.height/scale)/2;
-    const cx=ox+(e.clientX-r.left)/scale, cy=oy+(e.clientY-r.top)/scale;
-    return {x:1-cx/Cw, y:cy/Ch};   // 거울 반전 보정
-  }
-  function drawGuideEdit(){
-    const W=canvas.width,H=canvas.height;
-    ctx.clearRect(0,0,W,H);
-    drawGuideOval(gedit.g,false,0);
-    ctx.fillStyle='rgba(255,255,255,.9)';
-    textUnmirrored('여기에 얼굴',gedit.g.cx*W,gedit.g.cy*H+8,26);
-  }
-  function guideEditStart(opts){
-    gedit={g:{...opts.guide}};
-    running=true; lastFrameT=now();
-    const stage=$('#camStage');
-    gedit._down=e=>{ gedit.drag=true; };
-    gedit._move=e=>{ if(!gedit||!gedit.drag)return;
-      const p=ptToLm(e); gedit.g.cx=clamp(p.x,.15,.85); gedit.g.cy=clamp(p.y,.15,.8); };
-    gedit._up=()=>{ if(gedit)gedit.drag=false; };
-    stage.addEventListener('pointerdown',gedit._down);
-    stage.addEventListener('pointermove',gedit._move);
-    stage.addEventListener('pointerup',gedit._up);
-  }
-  function guideEditEnd(){
-    if(!gedit)return null;
-    const stage=$('#camStage');
-    stage.removeEventListener('pointerdown',gedit._down);
-    stage.removeEventListener('pointermove',gedit._move);
-    stage.removeEventListener('pointerup',gedit._up);
-    const g=gedit.g; gedit=null; return g;
-  }
-  function guideResize(f){ if(gedit){ gedit.g.rx=clamp(gedit.g.rx*f,.08,.32); gedit.g.ry=clamp(gedit.g.ry*f,.1,.4); } }
-
-  return {start, configure, stop, camMsg,
-          prepStart, prepSuccess, prepSkip,
-          guideEditStart, guideEditEnd, guideResize,
-          teacherPass,
-          setCal(c){CAL=c||null;}, getCal(){return CAL;}};
+  return {start, configure, stop, camMsg, lockStart};
 })();
 
 /* ═══ 4~7 단계 구성 ═══ */
@@ -2055,6 +1771,7 @@ const CAM_STAGES={
   4:{mode:'foam', ic:'🫧', instr:'손으로 머리 곳곳을 문질러 <b>거품</b>을 내요!',
      intro:'이제 머리에 거품을 내볼까요? 손을 머리 위에 올리고 동글동글 문질러 보세요.',
      doneVoice:'거품 내기 성공! 다음으로 가볼까요?',
+     stallCue:'다시 문질러 주세요!', stallVoice:'다시 동글동글 문질러 주세요!',
      zoneCue:z=>({crown:'머리 꼭대기부터 동글동글 문질러 주세요.',left:'왼쪽 귀 뒤도 잊지 마세요.',
        right:'귀 뒤도 꼼꼼하게 거품을 내야 해요.',back:'뒷머리도 두 손으로 문질러 볼까요?',
        neck:'목 뒤쪽까지 내려와서 문질러 주세요.'}[z.id]),
@@ -2066,6 +1783,7 @@ const CAM_STAGES={
   5:{mode:'rinse', ic:'🚿', instr:'물로 <b>거품을 깨끗이</b> 헹궈요! 하얀 거품이 없어질 때까지!',
      intro:'이제 물로 거품을 헹궈요. 하얀 거품이 남지 않게 손으로 문지르며 헹궈 보세요.',
      doneVoice:'깨끗하게 헹궜어요!',
+     stallCue:'다시 헹궈 주세요!', stallVoice:'다시 손을 움직여 헹궈 주세요!',
      zoneCue:z=>`${z.lbl}에 거품이 남아 있어요. 더 헹궈 주세요.`,
      postureCue:z=>({crown:'두 손으로 머리 꼭대기를 문지르며 헹궈 보세요.',
        left:'고개를 살짝 오른쪽으로 돌려서, 왼쪽 귀 뒤를 헹궈 보세요.',
@@ -2075,6 +1793,7 @@ const CAM_STAGES={
   6:{mode:'towel', ic:'🤍', instr:'수건으로 <b>물기를 톡톡</b> 닦아요!',
      intro:'이제 수건으로 물기를 닦아요. 손을 움직이면 수건이 따라와요.',
      doneVoice:'물기를 잘 닦았어요!',
+     stallCue:'다시 톡톡 닦아 주세요!', stallVoice:'다시 수건으로 톡톡 닦아 주세요!',
      zoneCue:z=>`${z.lbl} 물기도 닦아 주세요.`,
      postureCue:z=>({crown:'머리 꼭대기를 수건으로 톡톡 눌러 닦아 보세요.',
        left:'고개를 살짝 오른쪽으로 돌려서, 왼쪽 귀 옆을 닦아 보세요.',
@@ -2084,6 +1803,7 @@ const CAM_STAGES={
   7:{mode:'dry', ic:'💨', instr:'드라이기로 <b>골고루</b> 말려요! 한 곳만 오래 ❌',
      intro:'마지막이에요! 드라이기로 머리를 골고루 말려 보세요. 손을 움직이면 드라이기가 따라와요.',
      doneVoice:'머리가 뽀송뽀송해졌어요!',
+     stallCue:'드라이기를 움직여 주세요!', stallVoice:'다시 드라이기를 움직여 주세요!',
      zoneCue:z=>`${z.lbl} 머리도 말려 볼까요?`,
      postureCue:z=>({crown:'드라이기를 머리 꼭대기 쪽에서 움직여 보세요.',
        left:'고개를 살짝 오른쪽으로 돌려서, 왼쪽 귀 옆을 말려 보세요.',
@@ -2120,50 +1840,26 @@ $('#camSensRow').addEventListener('click',e=>{
   const lbl={high:'민감',low:'둔감'}[S.sens];
   Cam.camMsg('📷 민감도를 "'+lbl+'"으로 바꿨어요');
 });
-/* 교사 확인 버튼: 2초 길게 눌러야 동작 (학생이 지나가며 누르는 것을 막음) */
-function longPress(el, fn, ms=2000){
-  let timer=null;
-  const start=e=>{ if(timer) return; e.preventDefault(); el.classList.add('holding');
-    timer=setTimeout(()=>{ timer=null; el.classList.remove('holding'); AudioEng.ok(); fn(); }, ms); };
-  const cancel=()=>{ if(timer){ clearTimeout(timer); timer=null; } el.classList.remove('holding'); };
-  el.addEventListener('pointerdown', start);
-  ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev, cancel));
-  el.addEventListener('click', e=>e.preventDefault());
-  el.addEventListener('contextmenu', e=>e.preventDefault());
-}
-longPress($('#btnTeacherPass'), ()=>Cam.teacherPass());
-$('#btnRecal').addEventListener('click',()=>{
-  if(S._inPrep) return;
-  // 진행 상황을 유지한 채 자세만 다시 맞춤
-  S._inPrep=true; setPrepUI(true);
-  Cam.prepStart({guide:getGuide(), onDone(cal){
-    if(cal!==undefined) Cam.setCal(cal);
-    S._inPrep=false; setPrepUI(false);
-  }});
-});
-function setPrepUI(on){
+function setLockUI(on){
   $('#prepBox').classList.toggle('hidden',!on);
   $('#zoneList').classList.toggle('hidden',on);
-  $('#btnRecal').classList.toggle('hidden',on);
-  $('#btnTeacherPass').style.display='none';
   $('#camSensRow').classList.toggle('hidden',on);
 }
-longPress($('#btnPrepPass'), ()=>Cam.prepSuccess(true));
-longPress($('#btnPrepSkip'), ()=>Cam.prepSkip());
 
-/* ── 준비 단계(4단계 진입 직전 1회) ── */
-async function startPrepStage(n, after){
+/* ── 손 잠금(첫 카메라 단계 들어가기 전 1회) — 양치의 '칫솔 든 손 보여 주기'와 같음 ── */
+async function startLockStage(n, after){
   show('#scr-cam'); topbar(n);
-  $('#camInstr').innerHTML='<span class="em">📷</span><span><b>준비 운동!</b> 카메라와 인사해요</span>';
+  $('#camInstr').innerHTML='<span class="em">📷</span><span><b>준비!</b> 카메라에 손을 보여 줘요</span>';
+  $('#camSub').innerHTML='';
   const ok=await Cam.start();
   if(!ok){ show('#scr-perm'); topbar(0);
-    $('#btnRetryCam').onclick=()=>startPrepStage(n, after);
+    $('#btnRetryCam').onclick=()=>startLockStage(n, after);
     return; }
   hideModelGif();
-  S._inPrep=true; setPrepUI(true);
-  Cam.prepStart({guide:getGuide(), onDone(cal){
-    if(cal!==undefined) Cam.setCal(cal);   // 건너뛰기(undefined)면 기존 화면 고정 영역 방식
-    S._inPrep=false; S._prepDone=true; setPrepUI(false);
+  S._inLock=n; setLockUI(true);
+  Say.speak(`${S.name}, 손을 화면에 보여 주세요!`,{force:true});
+  Cam.lockStart({onDone(){
+    S._inLock=0; S._lockDone=true; setLockUI(false);
     if(after) after(); else startCamStage(n);
   }});
 }
@@ -2171,12 +1867,12 @@ async function startPrepStage(n, after){
 async function startCamStage(n){
   // 5단계는 온도 재조절 → 샤워기 당기기 → 헹구기 순서
   if(n===5 && !S._s5water){ startStage5Water(); return; }
-  // 첫 카메라 단계 진입 전 자세·손 인식 준비
-  if(!S._prepDone){ startPrepStage(n); return; }
+  // 첫 카메라 단계 들어가기 전 손 잠금
+  if(!S._lockDone){ startLockStage(n); return; }
   show('#scr-cam'); beginStep(n);
-  if(S.session.steps[n]) S.session.steps[n].sens=S.session.steps[n].sens||S.sens;
-  setPrepUI(false); renderCamSens();
-  const c=CAM_STAGES[n];
+  const c=CAM_STAGES[n], st=S.session.steps[n];
+  st.sens=st.sens||S.sens; st.zsec=zoneSecFor(c.mode);
+  setLockUI(false); renderCamSens();
   $('#camInstr').innerHTML=`<span class="em">${c.ic}</span><span>${c.instr}</span>`;
   $('#camSub').innerHTML='';
   const ok=await Cam.start();
@@ -2185,7 +1881,7 @@ async function startCamStage(n){
     return; }
   showModelGif(n);
   Say.speak(c.intro,{force:true});
-  setTimeout(()=>Cam.camMsg('순서: 1️⃣ 정수리 → 2️⃣ 양 귀 옆 → 3️⃣ 뒷통수'),600);
+  setTimeout(()=>Cam.camMsg('순서: 정수리 → 왼쪽 귀 → 오른쪽 귀 → 뒷통수'),600);
   Cam.configure({...c, onDone(){
     endStep(n);
     if(n===7){ finishAll(); }
@@ -2267,17 +1963,17 @@ $('#btnPracStart').addEventListener('click',()=>{
   S.session={date:new Date().toISOString(), sens:S.sens, steps:{}, sensLog:[], complete:false, saved:false,
              prac:{step:pracSel.step, zone:pracSel.zone, sec:pracSel.sec, reps:pracSel.reps}};
   S.prac={...pracSel, rep:1};
-  S._inPrep=false;
+  S._lockDone=false; S._inLock=0;   // 연습을 새로 시작할 때마다 손 잠금부터
   Say.speak(`${S.name}, ${STEP_META[pracSel.step-1].name} 연습을 시작해요!`,{force:true});
   startPracStage();
 });
 async function startPracStage(){
   const pr=S.prac; if(!pr) return;
   const n=pr.step;
-  if(!S._prepDone){ startPrepStage(n, startPracStage); return; }   // 첫 카메라 진입 시 자세·손 인식 준비
+  if(!S._lockDone){ startLockStage(n, startPracStage); return; }   // 첫 카메라 진입 시 손 잠금
   show('#scr-cam'); beginStep(n);
-  if(S.session.steps[n]) S.session.steps[n].sens=S.session.steps[n].sens||S.sens;
-  setPrepUI(false); renderCamSens();
+  const st=S.session.steps[n]; st.sens=st.sens||S.sens; st.zsec=pr.sec;
+  setLockUI(false); renderCamSens();
   const c=CAM_STAGES[n], zl=PRAC_ZONE_LBL[pr.zone];
   $('#stepName').textContent=`🔁 연습 · ${STEP_META[n-1].name}`;
   $('#camInstr').innerHTML=`<span class="em">🔁</span><span><b>${zl}</b> ${pr.sec}초 연습! <b>${pr.rep} / ${pr.reps}회</b></span>`;
@@ -2288,7 +1984,7 @@ async function startPracStage(){
   const zones = pr.zone==='all' ? ZONES.map((z,i)=>i) : [ZONES.findIndex(z=>z.id===pr.zone)];
   const firstZ=ZONES[zones[0]];
   Say.speak(`${pr.rep}회째 연습이에요. ${c.zoneCue(firstZ)}`,{force:true});
-  setTimeout(()=>Cam.camMsg(pr.zone==='all' ? '순서: 1️⃣ 정수리 → 2️⃣ 양 귀 옆 → 3️⃣ 뒷통수'
+  setTimeout(()=>Cam.camMsg(pr.zone==='all' ? '순서: 정수리 → 왼쪽 귀 → 오른쪽 귀 → 뒷통수'
                                             : `🔁 ${zl} ${pr.sec}초 연습! (${pr.rep}/${pr.reps}회)`),600);
   Cam.configure({...c, practice:{zones, sec:pr.sec}, onDone(){
     if(pr.rep<pr.reps){ endStep(n); pr.rep++; winThen(`${pr.rep-1}회 성공! 한 번 더!`,'🎉',startPracStage); }   // 회차 시간 누적
@@ -2307,9 +2003,9 @@ function endPracticeEarly(){
     if(S.step && S.session.steps[S.step]) endStep(S.step);
     S.session.saved=true; DB.addRecord(S.session);
   }
-  S.session=null; S.step=0; S.prac=null; S._inPrep=false;
+  S.session=null; S.step=0; S.prac=null; S._inLock=0;
   Cam.stop(); AudioEng.stopAllLoops(); Say.stop(); clearIdle(); hideModelGif();
-  setPrepUI(false); openPractice();
+  setLockUI(false); openPractice();
 }
 
 /* ═══════════════════════════ 마지막 화면 ═══════════════════════════ */
@@ -2454,12 +2150,13 @@ function openTeacher(){
     const arr=recs.map(r=>r.steps[m.n]&&r.steps[m.n].ms).filter(Boolean);
     return {lbl:m.n+'단계', v: arr.length?arr.reduce((a,b)=>a+b,0)/arr.length/1000:0};
   }), 's');
-  // 오류 상위
-  const errAgg=STEP_META.map(m=>({m, e:recs.reduce((a,r)=>a+((r.steps[m.n]&&r.steps[m.n].errors)||0),0)}))
-    .filter(x=>x.e>0).sort((a,b)=>b.e-a.e).slice(0,3);
+  // 오류(1~3단계)·멈춤(4~7단계 카메라) 상위
+  const sumOf=(m,k)=>recs.reduce((a,r)=>a+((r.steps[m.n]&&r.steps[m.n][k])||0),0);
+  const errAgg=STEP_META.map(m=>({m, e:sumOf(m,'errors'), w:sumOf(m,'warns')}))
+    .filter(x=>x.e+x.w>0).sort((a,b)=>(b.e+b.w)-(a.e+a.w)).slice(0,3);
   $('#focusList').innerHTML = errAgg.length
-    ? errAgg.map((x,i)=>`<div class="focusStep">${['🥇','🥈','🥉'][i]} <b>${x.m.n}단계 ${x.m.name}</b> — 누적 오류 ${x.e}회 → 집중 지도 권장</div>`).join('')
-    : '<div style="color:var(--sub)">기록된 오류가 없습니다. 훌륭합니다! 🎉</div>';
+    ? errAgg.map((x,i)=>`<div class="focusStep">${['🥇','🥈','🥉'][i]} <b>${x.m.n}단계 ${x.m.name}</b> — ${[x.e?`누적 오류 ${x.e}회`:'',x.w?`멈춤 ${x.w}회`:''].filter(Boolean).join(' · ')} → 집중 지도 권장</div>`).join('')
+    : '<div style="color:var(--sub)">기록된 오류·멈춤이 없습니다. 훌륭합니다! 🎉</div>';
   // 촉진 추이(회차별 총 촉진)
   drawLineChart($('#chartPrompt'), recs.map((r,i)=>({lbl:(i+1)+'회', v:Object.values(r.steps).reduce((a,s)=>a+s.prompts,0)})));
 }
@@ -2585,13 +2282,16 @@ const XlsxLite = (() => {
 $('#btnCsv').addEventListener('click',()=>{
   if(!DB.records.length){ alert('내보낼 수행 기록이 없습니다.'); return; }
   const p=DB.profile;
-  const rows=[['date','이름','모드','단계번호','단계명','소요시간(ms)','오류횟수','촉진제공횟수','연습부위','연습시간설정(초)','반복횟수','민감도설정','교사확인통과영역','인식방식','완주여부']];
+  // 4~7단계(카메라): 움직인 시간·멈춘 시간·멈춤 안내 횟수·부위당 시간 (양치 기록과 같은 항목)
+  const rows=[['date','이름','모드','단계번호','단계명','소요시간(ms)','오류횟수','촉진제공횟수','움직인시간(초)','멈춘시간(초)','멈춤안내횟수','부위당시간(초)','연습부위','연습시간설정(초)','반복횟수','민감도설정','완주여부']];
   DB.records.forEach(r=>{ STEP_META.forEach(m=>{ const d=r.steps[m.n]; if(!d)return;
-    const tp=(d.tpass||[]).join(' ');
+    const cam=m.n>=4 && d.zsec!==undefined;   // 새 방식으로 기록된 카메라 단계
     const pr=r.prac, mode=pr?'구간연습':'전체';
     const pz=pr?(PRAC_ZONE_LBL[pr.zone]||pr.zone):'', ps=pr?pr.sec:'', pn=pr?pr.reps:'';
-    rows.push([r.date, p.name||'', mode, m.n, m.name, d.ms, d.errors, d.prompts, pz, ps, pn, d.sens||r.sens, tp, tp?'교사확인+자동':'자동인식', r.complete?'완주':'부분']); }); });
-  const blob=XlsxLite.build(rows,'머리감기 수행기록',[26,8,9,9,12,13,9,13,10,15,9,11,28,14,9]);
+    rows.push([r.date, p.name||'', mode, m.n, m.name, d.ms, d.errors, d.prompts,
+      cam?Math.round(d.mv||0):'', cam?Math.round(d.st||0):'', cam?(d.warns||0):'', cam?d.zsec:'',
+      pz, ps, pn, d.sens||r.sens, r.complete?'완주':'부분']); }); });
+  const blob=XlsxLite.build(rows,'머리감기 수행기록',[26,8,9,9,12,13,9,13,14,13,13,14,10,15,9,11,9]);
   XlsxLite.download(blob,'머리감기_수행기록_'+dayKey(new Date())+'.xlsx');
   Say.speak('기록을 내보냈습니다.',{force:true});
 });
@@ -2604,7 +2304,7 @@ function goHome(){
     if(S.step && S.session.steps[S.step]) endStep(S.step);
     S.session.saved=true; DB.addRecord(S.session);
   }
-  S.session=null; S.step=0; S.prac=null;
+  S.session=null; S.step=0; S.prac=null; S._inLock=0;
   Cam.stop(); AudioEng.stopAllLoops(); Say.stop(); clearIdle(); hideModelGif();
   if(faucetInst){faucetInst.destroy();faucetInst=null;}
   S._s5water=false; topbar(0); show('#scr-start');

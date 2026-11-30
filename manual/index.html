@@ -258,8 +258,9 @@ footer a{color:var(--teal);font-weight:700;}
   </div>
   <div class="tips">
     <div class="tip"><span class="ic">↔️</span><div><b>가로 화면 전용</b>이에요. 태블릿을 세로로 들면 돌려 달라고 알려 줘요.</div></div>
-    <div class="tip"><span class="ic">🙂</span><div>4단계 전에 한 번, 얼굴을 동그라미에 맞추고 <b>두 손을 머리 위에 2초</b> 올리면 위치를 잡아요. 틀어지면 <kbd>🎯 다시 맞추기</kbd></div></div>
-    <div class="tip lock"><span class="ic">👩‍🏫</span><div>뒤통수처럼 카메라가 잘 못 보는 곳은 <b>"선생님, 확인이 필요해요"</b>가 떠요. 선생님 버튼은 <b>2초 길게 눌러야</b> 넘어가요(학생이 스쳐 눌러도 괜찮아요).</div></div>
+    <div class="tip"><span class="ic">✋</span><div>4단계 전에 한 번, 양치처럼 <b>손을 화면에 3초</b> 보여 주면 시작해요.</div></div>
+    <div class="tip"><span class="ic">🖐️</span><div><b>손이 움직일 때만</b> 시간이 가고 게이지가 차요. 멈추면 <b>"어, 멈췄다! 다시 움직여 주세요"</b> 하고 알려 줘요.</div></div>
+    <div class="tip"><span class="ic">🔢</span><div><b>정수리 → 왼쪽 귀 → 오른쪽 귀 → 뒤통수</b> 차례로 안내해요. 한 부위 시간이 다 차면 다음 부위로 넘어가요.</div></div>
   </div>
 </section>
 
@@ -289,8 +290,8 @@ footer a{color:var(--teal);font-weight:700;}
     </div>
     <div class="tool">
       <div class="hd"><div class="ic">⏱️</div><div class="nm">시간 조절</div></div>
-      <p>양치는 한 구간 시간(5~60초), 머리 감기는 부위별 시간(기본 20초)을 바꿀 수 있어요.</p>
-      <div class="where">📍 양치: 준비 화면 · 머리 감기: <kbd>⚙️ 얼굴 가이드 설정 (교사)</kbd></div>
+      <p>양치는 한 구간 시간(5~60초), 머리 감기는 부위별 시간(기본 20초, 물기 닦기·말리기는 절반)을 바꿀 수 있어요.</p>
+      <div class="where">📍 양치: 준비 화면 · 머리 감기: 시작 화면</div>
     </div>
     <div class="tool">
       <div class="hd"><div class="ic">🔉</div><div class="nm">소리 조절</div></div>
@@ -340,8 +341,11 @@ footer a{color:var(--teal);font-weight:700;}
         <tr><td>소요시간(ms)</td><td>그 단계에 머문 시간(1000분의 1초)</td></tr>
         <tr><td>오류횟수</td><td>잘못된 도구·온도·샴푸량 등</td></tr>
         <tr><td>촉진제공횟수</td><td>프로그램이 다시 안내한 횟수</td></tr>
-        <tr><td>교사확인통과영역</td><td>선생님이 2초 눌러 통과시킨 부위</td></tr>
-        <tr><td>인식방식 · 완주여부</td><td>자동인식/교사확인+자동 · 완주/부분</td></tr>
+        <tr><td>움직인시간(초)</td><td>4~7단계에서 손이 움직여 진행된 시간</td></tr>
+        <tr><td>멈춘시간(초)</td><td>4~7단계에서 움직임이 멈춰 진행이 정지된 시간</td></tr>
+        <tr><td>멈춤안내횟수</td><td>"다시 움직여요" 안내가 나간 횟수</td></tr>
+        <tr><td>부위당시간(초)</td><td>그 단계의 한 부위 시간 설정</td></tr>
+        <tr><td>완주여부</td><td>완주 / 부분(중간에 그만둠)</td></tr>
       </table></div>
     </div>
   </details>
@@ -349,7 +353,7 @@ footer a{color:var(--teal);font-weight:700;}
     <summary>📏 숫자는 이렇게 읽어요</summary>
     <div class="body"><ul>
       <li><b>멈춘 시간·멈춤 안내·촉진</b>이 회차마다 줄어들면 → 혼자 하는 힘이 늘고 있어요.</li>
-      <li><b>교사 확인 통과</b>가 0이 되면 → 선생님 도움 없이 카메라 인식만으로 해낸 거예요.</li>
+      <li><b>멈춘 시간</b>이 0에 가까우면 → 처음부터 끝까지 쉬지 않고 해낸 거예요.</li>
       <li><b>집중 지도 지점</b> = 가장 많이 멈추거나 틀린 구간 3개 → 개별 지도에서 먼저 다룰 곳이에요.</li>
       <li><b>부분</b> 회차는 마친 구간 수가 달라서 시간 비교에서 빼고 보세요.</li>
     </ul></div>
