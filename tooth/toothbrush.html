@@ -632,7 +632,7 @@ function updateStageLabel() {
 const REC = {
     get list() { try { return JSON.parse(localStorage.getItem('tb_records')) || []; } catch(e) { return []; } },
     add(r)     { const a = REC.list; a.push(r); localStorage.setItem('tb_records', JSON.stringify(a));
-                 if (window.GasSync) GasSync.send(toothItem(r, a.length - 1)); }
+                 if (window.GasSync) GasSync.send(toothItem(r)); }
 };
 let session = null;                 // 진행 중인 회차 기록
 
@@ -770,7 +770,7 @@ const XlsxLite = (() => {
     return { build, download };
 })();
 
-// 기록 → 표의 줄 (엑셀 내보내기·구글 시트 자동 저장 공통) — 한 줄 = 한 회차의 한 구간
+// 기록 → 엑셀의 줄 — 한 줄 = 한 회차의 한 구간 (구글 시트는 아래 toothItem: 학생 탭·머리 감기와 같은 칸)
 const TOOTH_HEADER = ['날짜','이름','회차','모드','구간번호','구간이름','수행시간(초)','멈춘시간(초)','멈춤안내횟수','구간시간설정(초)','연습시간설정(초)','반복횟수','민감도설정','시작대기(초)','완주여부'];
 function toothRows(r, ri) {
     const SENS_LBL = ['낮음','중간','높음'], rows = [];
@@ -785,8 +785,20 @@ function toothRows(r, ri) {
     });
     return rows;
 }
-// 구글 시트로 보낼 한 회차 (첫 칸 날짜로 같은 기록을 두 번 적지 않음)
-function toothItem(r, ri) { return { sheet:'양치', header:TOOTH_HEADER, rows:toothRows(r, ri), id:r.date }; }
+// 구글 시트로 보낼 한 회차 — 학생 이름 탭에 머리 감기와 같은 칸(GasSync.HEADER)으로.
+// 첫 칸 '시각'(한국 시각)으로 같은 기록을 두 번 적지 않음
+function toothItem(r) {
+    const G = window.GasSync, SENS_LBL = ['낮음','중간','높음'], rows = [];
+    STAGES.forEach(function(st, si) {
+        const d = r.stages[si+1];
+        if (!d) return;
+        rows.push([G.when(r.date), '양치', (r.mode === 'practice' ? '구간연습' : '전체'), si+1, st.text.replace(/!$/, ''),
+                   d.sec, d.stall, d.warns, d.sec + d.stall, '', '', (r.stageSec !== undefined ? r.stageSec : ''),
+                   '', (r.prac ? r.prac.sec : ''), (r.prac ? r.prac.reps : ''),
+                   (SENS_LBL[r.sens] !== undefined ? SENS_LBL[r.sens] : r.sens), r.lockSec, '', (r.complete ? '완주' : '부분')]);
+    });
+    return { sheet:G.tab(r.name), rows:rows, id:G.when(r.date) };
+}
 
 // 엑셀 내보내기
 function exportRecords() {
@@ -1957,7 +1969,7 @@ window.addEventListener('DOMContentLoaded', () => {
     // 구글 시트 자동 저장 (교사용 데이터 화면) — 주소는 머리 감기와 함께 씀
     if (window.GasSync) {
         GasSync.panel(document.getElementById('gas-slot'), { app:'양치', main:'#26a69a', deep:'#00695f', line:'#cfe8e4', soft:'#f4fbfa',
-            all: () => REC.list.map((r, i) => toothItem(r, i)) });
+            all: () => REC.list.map(toothItem) });
     }
 });
 </script>

@@ -2378,7 +2378,7 @@ const XlsxLite = (() => {
     return { build, download };
 })();
 
-/* 기록 → 표의 줄 (엑셀 내보내기·구글 시트 자동 저장 공통) — 한 줄 = 한 회차의 한 단계
+/* 기록 → 엑셀의 줄 — 한 줄 = 한 회차의 한 단계 (구글 시트는 아래 hairItem: 학생 탭·양치와 같은 칸)
    4~7단계(카메라): 움직인 시간·멈춘 시간·멈춤 안내 횟수·부위당 시간 (양치 기록과 같은 항목) */
 const HAIR_HEADER=['date','이름','모드','단계번호','단계명','소요시간(ms)','오류횟수','촉진제공횟수','움직인시간(초)','멈춘시간(초)','멈춤안내횟수','부위당시간(초)','연습부위','연습시간설정(초)','반복횟수','민감도설정','건너뛴단계','완주여부'];
 function hairRows(r){
@@ -2393,8 +2393,20 @@ function hairRows(r){
       pz, ps, pn, d.sens||r.sens, sk, r.complete?'완주':'부분']); });
   return rows;
 }
-/* 구글 시트로 보낼 한 회차 (첫 칸 date로 같은 기록을 두 번 적지 않음) */
-function hairItem(r){ return {sheet:'머리감기', header:HAIR_HEADER, rows:hairRows(r), id:r.date}; }
+/* 구글 시트로 보낼 한 회차 — 학생 이름 탭에 양치와 같은 칸(GasSync.HEADER)으로.
+   첫 칸 '시각'(한국 시각)으로 같은 기록을 두 번 적지 않음 */
+const HAIR_SENS={high:'민감',low:'둔감',mid:'보통'};
+function hairItem(r){
+  const G=window.GasSync, pr=r.prac, mode=pr?'구간연습':'전체', rows=[];
+  const pz=pr?(PRAC_ZONE_LBL[pr.zone]||pr.zone):'', sk=(r.skip||[]).join(' ');
+  STEP_META.forEach(m=>{ const d=r.steps[m.n]; if(!d)return;
+    const cam=m.n>=4 && d.zsec!==undefined, sv=d.sens||r.sens;
+    rows.push([G.when(r.date), '머리감기', mode, m.n, m.name,
+      cam?Math.round(d.mv||0):'', cam?Math.round(d.st||0):'', cam?(d.warns||0):'',
+      Math.round((d.ms||0)/1000), d.errors||0, d.prompts||0, cam?d.zsec:'',
+      pz, pr?pr.sec:'', pr?pr.reps:'', HAIR_SENS[sv]||sv||'', '', sk, r.complete?'완주':'부분']); });
+  return {sheet:G.tab(r.name||DB.profile.name), rows, id:G.when(r.date)};
+}
 if(window.GasSync) GasSync.panel($('#gasSlot'),{app:'머리감기', main:'#2AA7C9', deep:'#0B6C8C', line:'#BFDEE7', soft:'#F7FCFD',
   all:()=>DB.records.map(hairItem)});
 
