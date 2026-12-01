@@ -509,6 +509,10 @@ function json_(o) {
   <details>
     <summary>🛠️ "연결이 안 돼요"가 나와요</summary>
     <div class="body"><ul>
+      <li><b>먼저 웹 앱 주소를 크롬 주소창에 붙여 넣어 열어 보세요.</b>
+        <br>· <code>{"ok":true,"sheet":"…"}</code> 가 보이면 정상이에요.
+        <br>· <b>"Authorization needed(권한 필요)"</b>가 나오면 → <kbd>권한 검토</kbd> → 계정 → <kbd>고급</kbd> → <kbd>…(으)로 이동</kbd> → <kbd>허용</kbd>
+        <br>· <code>"켜져 있어요"</code> 문구만 나오면 예전 코드예요 → 새 코드로 바꾸고 새 버전으로 배포</li>
       <li>주소가 <b>…/exec</b> 로 끝나는지 (…/dev, 시트 주소 docs.google.com/… 는 안 돼요)</li>
       <li>배포할 때 액세스 권한이 <b>모든 사용자</b>였는지 — <kbd>배포</kbd> → <kbd>배포 관리</kbd>에서 확인하고, 다르면 ✏️로 바꾼 뒤 <b>새 버전</b>으로 배포</li>
       <li>이 설명서의 <b>새 코드</b>로 바꾼 뒤 <b>새 버전</b>으로 다시 배포했는지 (예전 코드는 연결 확인에 대답하지 못해요)</li>

@@ -142,6 +142,23 @@
         flush();
     }
 
+    /* 연결이 안 될 때 원인 찾기: 주소의 대답을 직접 읽어 봄 (로그인 없이 — 학생 기기와 같은 조건)
+       'old'     대답은 하지만 확인 방식(cb)을 모름 → 예전 코드가 배포돼 있음
+       'blocked' 대답을 못 읽음 → 권한 허용 안 함 · 액세스 권한이 '모든 사용자'가 아님 · 주소 틀림 */
+    async function diagnose(base) {
+        if (navigator.onLine === false) return 'offline';
+        try {
+            const r = await fetch(base + '?ping=1&_=' + Date.now(), { credentials: 'omit' });
+            const t = await r.text();
+            return /"ok"\s*:\s*true/.test(t) ? 'old' : 'blocked';
+        } catch (e) { return 'blocked'; }
+    }
+    const WHY = {
+        offline: '❌ 인터넷에 연결되지 않았어요. 인터넷이 되면 다시 눌러 주세요.',
+        old: '❌ 시트에 예전 코드가 배포돼 있어요.\n· 사용 설명서 ☁️ 구글 시트의 새 코드로 통째로 바꾸고 💾 저장\n· [배포] → [배포 관리] → ✏️ → 버전 "새 버전" → [배포] (주소는 그대로)',
+        blocked: '❌ 시트 주소가 막혀 있어요. 웹 앱 주소를 크롬 주소창에 붙여 넣어 열어 보세요.\n· "Authorization needed(권한 필요)"가 나오면 → 권한 검토 → 고급 → …(으)로 이동 → 허용\n· 로그인 화면이나 "권한 없음"이 나오면 → [배포 관리]에서 실행 계정 "나", 액세스 권한 "모든 사용자"로 바꾸고 새 버전 배포\n· "파일을 열 수 없음"이면 → 웹 앱 주소를 다시 복사'
+    };
+
     /* 연결 확인: ① 시트 코드가 대답하는지 → ② '연결 확인' 탭에 한 줄 적어 보고 적혔는지 확인 */
     async function test(app, base) {
         const hi = await ask({ ping: 1 }, base, 15000);
@@ -236,7 +253,8 @@
                     flush();
                 } else {
                     write(K_URL, c.url);    // 주소는 저장해 두고(인터넷이 돌아오면 다시 보냄) 원인을 알려 줌
-                    say('❌ 연결이 안 돼요 — ' + plain(lastErr) + '.' + (navigator.onLine === false ? '' : HELP), 'bad', 30000);
+                    const why = (lastErr && lastErr.kind === 'reach') ? await diagnose(c.url) : null;
+                    say(why ? WHY[why] : '❌ 연결이 안 돼요 — ' + plain(lastErr) + '.' + HELP, 'bad', 60000);
                 }
             } else if (a === 'all') {
                 if (!url() || !o.all) return;
