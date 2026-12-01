@@ -84,6 +84,25 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
         .sec-btn { padding:0.375rem 0.75rem; border-radius:0.75rem; border:0.1562rem solid #26a69a; background:#fff; color:#00897b; font-weight:bold; font-size:.95rem; cursor:pointer; }
         .sec-val { min-width:3.625rem; text-align:center; font-size:1.35rem; font-weight:bold; color:#f4511e; }
         .sec-hint { font-size:.8rem; color:#5b8079; margin-top:0.375rem; text-align:center; word-break:keep-all; }
+        /* 닦을 구간 고르기 */
+        .stage-row { margin-top:0.625rem; }
+        .stage-sel-val { font-size:1.1rem; font-weight:bold; color:#f4511e; white-space:nowrap; }
+        #stage-pick { position:fixed; inset:0; z-index:120; display:none; align-items:center; justify-content:center; padding:1rem; background:rgba(15,61,62,0.45); }
+        .sp-card { width:min(40rem,100%); max-height:100%; overflow-y:auto; background:#fff; border-radius:1.5rem; padding:1.25rem; box-shadow:0 0.75rem 2rem rgba(0,0,0,0.25); display:flex; flex-direction:column; gap:0.75rem; }
+        .sp-title { font-size:1.4rem; font-weight:bold; color:#0f3d3e; }
+        .sp-sub { font-size:0.95rem; color:#5b8079; word-break:keep-all; line-height:1.5; }
+        .sp-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:0.5rem; }
+        .sp-item { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.25rem; min-height:5.5rem; padding:0.625rem 0.375rem; border-radius:1rem; border:0.1875rem solid #dfe7e7; background:#f4f6f6; color:#90a4ae; font-family:inherit; font-size:0.95rem; font-weight:bold; cursor:pointer; word-break:keep-all; text-align:center; line-height:1.3; }
+        .sp-item.on { border-color:#26a69a; background:#e0f5f1; color:#00695f; }
+        .sp-item .sp-em { font-size:1.75rem; line-height:1; filter:grayscale(1); opacity:.45; }
+        .sp-item.on .sp-em { filter:none; opacity:1; }
+        .sp-item .sp-ck { position:absolute; top:0.25rem; right:0.5rem; font-size:1.05rem; color:#26a69a; }
+        .sp-count { text-align:center; font-weight:bold; color:#00897b; min-height:1.5em; }
+        .sp-btns { display:flex; gap:0.625rem; }
+        .sp-btns button { flex:1; padding:0.75rem; border-radius:1.5rem; font-family:inherit; font-size:1.1rem; font-weight:bold; cursor:pointer; }
+        .sp-all { background:#fff; color:#00897b; border:0.1875rem solid #26a69a; }
+        .sp-ok { background:linear-gradient(135deg,#26a69a,#00bfa5); color:#fff; border:none; }
+        @media (max-width:640px) { .sp-grid { grid-template-columns:repeat(2,1fr); } }
         .prep-side { flex:0 1 18.75rem; max-width:20rem; display:flex; flex-direction:column; gap:0.75rem; justify-content:center; }
         .prep-side .start-btn { margin-top:0; width:100%; padding:1rem 1.25rem; font-size:1.4rem; }
         .side-btn { width:100%; padding:0.875rem 1.25rem; font-size:1.15rem; font-weight:bold; color:#00897b; background:rgba(255,255,255,0.9); border:0.1875rem solid #26a69a; border-radius:1.875rem; cursor:pointer; box-shadow:0 0.25rem 0.75rem rgba(15,61,62,0.1); transition:0.15s; }
@@ -317,6 +336,12 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
         <button class="sec-btn" onclick="bumpStageSec(5)">＋5초</button>
     </div>
     <div class="sec-hint">한 구간을 닦는 시간이에요. 혀 닦기는 절반쯤으로 짧게 잡아요.</div>
+    <div class="sec-row stage-row">
+        <span class="sec-label">🦷 닦을 구간</span>
+        <span id="stage-sel-val" class="stage-sel-val">8구간 전체</span>
+        <button class="sec-btn" onclick="openStagePick()">고르기</button>
+    </div>
+    <div class="sec-hint" id="stage-sel-hint" style="display:none"></div>
     </div>
     <div class="prep-side">
         <button class="start-btn" id="start-btn" onclick="startBrushing()">🪥 시작하기</button>
@@ -511,6 +536,20 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
 <script src="../common/sound-file.js"></script>
 <script src="../common/gas-sync.js"></script>
 
+<!-- 닦을 구간 고르기 (준비 화면 '🦷 닦을 구간 · 고르기') -->
+<div id="stage-pick" role="dialog" aria-label="닦을 구간 고르기">
+    <div class="sp-card">
+        <div class="sp-title">🦷 닦을 구간 고르기</div>
+        <div class="sp-sub">빼고 싶은 구간을 눌러 끄세요. 이 기기에 저장돼요. (예: 혀를 닦을 때 구역질이 나는 학생은 8 혀를 꺼요)</div>
+        <div class="sp-grid" id="sp-grid"></div>
+        <div class="sp-count" id="sp-count"></div>
+        <div class="sp-btns">
+            <button type="button" class="sp-all" onclick="stagePickAll()">전체 고르기</button>
+            <button type="button" class="sp-ok" onclick="stagePickDone()">✅ 확인</button>
+        </div>
+    </div>
+</div>
+
 <!-- 민감도 설정 -->
 <button id="settings-btn" onclick="toggleSettings()">⚙️</button>
 <div id="settings-panel">
@@ -568,15 +607,27 @@ const STAGES = [
 //  상수
 // ════════════════════════════════════════
 const TOTAL_STAGES = STAGES.length;
+// 닦을 구간(0부터 센 번호) — 준비 화면 '🦷 닦을 구간'에서 고름. 안 고르면 8구간 전체, 고르면 이 기기에 저장(set_stages)
+// 예: 혀 닦기에서 구역질 반사가 있는 학생은 8번(혀)을 빼고 진행
+let activeStages = STAGES.map((st, i) => i);
+let stagePos     = 0;    // 고른 구간 중 지금 몇 번째인지
+function loadStageSel() {
+    let a = null;
+    try { a = JSON.parse(localStorage.getItem('set_stages')); } catch (e) {}
+    a = Array.isArray(a) ? [...new Set(a.map(Number))].filter(i => i >= 0 && i < TOTAL_STAGES).sort((x, y) => x - y) : [];
+    activeStages = a.length ? a : STAGES.map((st, i) => i);
+}
+loadStageSel();
+const isAllStages = () => activeStages.length === TOTAL_STAGES;
 // 구간별 시간 — 준비 화면에서 5초 단위로 정함 (기본 15초, 기기에 저장)
 const STAGE_SEC_DEFAULT = 15, STAGE_SEC_MIN = 5, STAGE_SEC_MAX = 60;
 let stageSec   = STAGE_SEC_DEFAULT;
 let STAGE_SECS = [];   // 구간별 초 (혀 닦기는 secRatio 비율로 짧게)
-let TOTAL_SEC  = 0;    // 기본 15초일 때 112초
+let TOTAL_SEC  = 0;    // 고른 구간 시간의 합 (전체 8구간·15초일 때 112초) — 세균 게이지 기준
 function applyStageSec(sec) {
     stageSec   = Math.min(Math.max(Math.round(sec/5)*5, STAGE_SEC_MIN), STAGE_SEC_MAX);
     STAGE_SECS = STAGES.map(st => st.secRatio ? Math.max(5, Math.round(stageSec*st.secRatio)) : stageSec);
-    TOTAL_SEC  = STAGE_SECS.reduce((a,b)=>a+b, 0);
+    TOTAL_SEC  = activeStages.reduce((a, i) => a + STAGE_SECS[i], 0);
     const el = document.getElementById('sec-val');
     if (el) el.textContent = stageSec + '초';
     localStorage.setItem('set_stage_sec', stageSec);
@@ -628,7 +679,54 @@ function fmtSec(s) { return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
 function updateStageLabel() {
     document.getElementById('timer-stage').textContent = practice
         ? '연습 ' + practice.rep + ' / ' + practice.reps + '회'
-        : '구간 ' + (stageIdx+1) + ' / ' + TOTAL_STAGES;
+        : '구간 ' + (stagePos+1) + ' / ' + activeStages.length;
+}
+
+// ── 닦을 구간 고르기 창 (준비 화면) ──
+const STAGE_SHORT = ['앞니','아랫니','왼쪽 옆니','오른쪽 옆니','아래 어금니','오른쪽 위 어금니','왼쪽 위 어금니','혀'];
+let stagePickTmp = [];
+function renderStageSel() {
+    const v = document.getElementById('stage-sel-val'), h = document.getElementById('stage-sel-hint');
+    if (!v) return;
+    const off = STAGES.map((st, i) => i).filter(i => !activeStages.includes(i));
+    v.textContent = isAllStages() ? '8구간 전체' : activeStages.length + '구간만';
+    h.textContent = off.length ? '뺀 구간: ' + off.map(i => (i+1) + ' ' + STAGE_SHORT[i]).join(', ') : '';
+    h.style.display = off.length ? '' : 'none';
+}
+function openStagePick() {
+    playPop();
+    stagePickTmp = activeStages.slice();
+    renderStagePick();
+    document.getElementById('stage-pick').style.display = 'flex';
+}
+function renderStagePick() {
+    const g = document.getElementById('sp-grid');
+    g.innerHTML = STAGES.map((st, i) => {
+        const on = stagePickTmp.includes(i);
+        return '<button type="button" class="sp-item' + (on ? ' on' : '') + '" onclick="toggleStagePick(' + i + ')" aria-pressed="' + on + '">'
+             + '<span class="sp-ck">' + (on ? '✓' : '') + '</span><span class="sp-em">' + PRAC_EMOJI[i] + '</span>'
+             + '<span class="sp-nm">' + (i+1) + ' ' + STAGE_SHORT[i] + '</span></button>';
+    }).join('');
+    document.getElementById('sp-count').textContent = stagePickTmp.length === TOTAL_STAGES
+        ? '8구간 전체를 닦아요' : stagePickTmp.length + '구간만 닦아요';
+}
+function toggleStagePick(i) {
+    playPop();
+    if (stagePickTmp.includes(i)) {
+        if (stagePickTmp.length === 1) { document.getElementById('sp-count').textContent = '한 구간은 남겨 주세요'; return; }
+        stagePickTmp = stagePickTmp.filter(x => x !== i);
+    } else stagePickTmp = [...stagePickTmp, i].sort((a, b) => a - b);
+    renderStagePick();
+}
+function stagePickAll() { playPop(); stagePickTmp = STAGES.map((st, i) => i); renderStagePick(); }
+function stagePickDone() {
+    playPop();
+    activeStages = stagePickTmp.slice();
+    if (isAllStages()) localStorage.removeItem('set_stages');      // 전체면 저장값 없음 = 기본
+    else localStorage.setItem('set_stages', JSON.stringify(activeStages));
+    applyStageSec(stageSec);                                        // 세균 게이지 기준 시간 다시 계산
+    renderStageSel();
+    document.getElementById('stage-pick').style.display = 'none';
 }
 
 // ════════════════════════════════════════
@@ -646,6 +744,8 @@ function recStart() {
     session = { date:new Date().toISOString(), name:studentName, sens:sensitivity, lockSec:lockTime/1000, stageSec:stageSec,
                 mode: practice ? 'practice' : 'full',
                 prac: practice ? { stage:practice.stageIdx+1, sec:practice.sec, reps:practice.reps } : null,
+                // 닦을 구간을 골랐으면 뺀 구간 번호(1부터)를 남김 — 엑셀 '뺀구간', 구글 시트 '건너뛴단계'
+                off: (!practice && !isAllStages()) ? STAGES.map((st, i) => i).filter(i => !activeStages.includes(i)).map(i => i+1) : null,
                 stages:{}, complete:false, saved:false };
 }
 function recSlot() {
@@ -777,7 +877,7 @@ const XlsxLite = (() => {
 })();
 
 // 기록 → 엑셀의 줄 — 한 줄 = 한 회차의 한 구간 (구글 시트는 아래 toothItem: 학생 탭·머리 감기와 같은 칸)
-const TOOTH_HEADER = ['날짜','이름','회차','모드','구간번호','구간이름','수행시간(초)','멈춘시간(초)','멈춤안내횟수','구간시간설정(초)','연습시간설정(초)','반복횟수','민감도설정','시작대기(초)','완주여부'];
+const TOOTH_HEADER = ['날짜','이름','회차','모드','구간번호','구간이름','수행시간(초)','멈춘시간(초)','멈춤안내횟수','구간시간설정(초)','연습시간설정(초)','반복횟수','민감도설정','시작대기(초)','뺀구간','완주여부'];
 function toothRows(r, ri) {
     const SENS_LBL = ['낮음','중간','높음'], rows = [];
     STAGES.forEach(function(st, si) {
@@ -787,7 +887,7 @@ function toothRows(r, ri) {
                    d.sec, d.stall, d.warns, (r.stageSec !== undefined ? r.stageSec : ''),
                    (r.prac ? r.prac.sec : ''), (r.prac ? r.prac.reps : ''),
                    (SENS_LBL[r.sens] !== undefined ? SENS_LBL[r.sens] : r.sens),
-                   r.lockSec, (r.complete ? '완주' : '부분')]);
+                   r.lockSec, (r.off || []).join(' '), (r.complete ? '완주' : '부분')]);
     });
     return rows;
 }
@@ -801,7 +901,7 @@ function toothItem(r) {
         rows.push([G.when(r.date), '양치', (r.mode === 'practice' ? '구간연습' : '전체'), si+1, st.text.replace(/!$/, ''),
                    d.sec, d.stall, d.warns, d.sec + d.stall, '', '', (r.stageSec !== undefined ? r.stageSec : ''),
                    '', (r.prac ? r.prac.sec : ''), (r.prac ? r.prac.reps : ''),
-                   (SENS_LBL[r.sens] !== undefined ? SENS_LBL[r.sens] : r.sens), r.lockSec, '', (r.complete ? '완주' : '부분')]);
+                   (SENS_LBL[r.sens] !== undefined ? SENS_LBL[r.sens] : r.sens), r.lockSec, (r.off || []).join(' '), (r.complete ? '완주' : '부분')]);
     });
     return { sheet:G.tab(r.name), rows:rows, id:G.when(r.date) };
 }
@@ -812,7 +912,7 @@ function exportRecords() {
     if (!list.length) { alert('내보낼 수행 기록이 없습니다.'); return; }
     const rows = [TOOTH_HEADER];
     list.forEach(function(r, ri) { toothRows(r, ri).forEach(function(x) { rows.push(x); }); });
-    const blob = XlsxLite.build(rows, '양치 수행기록', [26,10,6,9,9,18,12,12,13,15,15,9,11,12,9]);
+    const blob = XlsxLite.build(rows, '양치 수행기록', [26,10,6,9,9,18,12,12,13,15,15,9,11,12,9,9]);
     XlsxLite.download(blob, '양치_수행기록_' + getTodayKey() + '.xlsx');
 }
 
@@ -1442,8 +1542,9 @@ function runLoop() {
             // 구간 완료
             if (stageElapsed>=stageSec) {
                 if (practice) { practiceRepDone(); return; }   // 구간 연습: 한 회 완료
-                stageIdx++;
-                if (stageIdx>=TOTAL_STAGES) { finish(); return; }
+                stagePos++;                                   // 고른 구간 중 다음 구간으로
+                if (stagePos>=activeStages.length) { finish(); return; }
+                stageIdx = activeStages[stagePos];
                 stageElapsed=0; imageSubIdx=0;
                 document.getElementById('stage-bar').style.width='0%';
                 updateStageLabel();
@@ -1571,7 +1672,8 @@ async function beginCameraSession() {
 
     recSave(false);   // 이전 회차가 저장되지 않았다면 부분 수행으로 보관
     recStart();
-    stageIdx = practice ? practice.stageIdx : 0;
+    stagePos = 0;
+    stageIdx = practice ? practice.stageIdx : activeStages[0];
     totalElapsed=0; stageElapsed=0; imageSubIdx=0;
     lastMoveTime=Date.now(); lastHandPos={x:0,y:0}; firstFrame=true;
     lockAnchor=null; lockMode=false; lockLostAt=0; repBreak=false;
@@ -1983,6 +2085,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (sl !== null) setLockTime(parseInt(sl));
     const sec = parseInt(localStorage.getItem('set_stage_sec'));
     applyStageSec(isNaN(sec) ? STAGE_SEC_DEFAULT : sec);
+    renderStageSel();
     renderVoiceVol();
     // 좋아하는 그림(한곳 응시 자극): 준비 화면에서 넣고, 카메라 화면 위쪽 가운데(세균 게이지 아래)에 표시
     if (window.PrefStim) {

@@ -248,6 +248,7 @@ footer a{color:var(--teal);font-weight:700;}
     <div class="tip"><span class="ic">🖐️</span><div><b>손이 움직일 때만</b> 시간이 가고 세균이 사라져요. 멈추면 "다시 슥삭슥삭" 하고 알려 줘요.</div></div>
     <div class="tip"><span class="ic">⏸️</span><div>오른쪽 아래 <kbd>⏸️</kbd>를 누르면 <b>"컵에 퉤 뱉어요"</b> 화면이 나와요. 다 뱉으면 <kbd>다시 시작!</kbd></div></div>
     <div class="tip"><span class="ic">⏱️</span><div>한 구간 시간은 준비 화면에서 정해요. 기본 <b>15초</b>, 5~60초. 혀는 절반쯤으로 짧아요.</div></div>
+    <div class="tip"><span class="ic">🦷</span><div>준비 화면 <kbd>🦷 닦을 구간 · 고르기</kbd>에서 <b>뺄 구간을 끌 수 있어요</b>(예: 혀를 닦을 때 구역질이 나는 학생은 8 혀를 꺼요). 안 고르면 8구간 전체, 고르면 <b>그 기기에 저장</b>돼요. 뺀 구간은 기록에 남아요.</div></div>
   </div>
 </section>
 
@@ -347,6 +348,7 @@ footer a{color:var(--teal);font-weight:700;}
         <tr><td>멈춘시간(초)</td><td>움직임이 멈춰 진행이 정지된 시간</td></tr>
         <tr><td>멈춤안내횟수</td><td>"다시 움직여요" 안내가 나간 횟수</td></tr>
         <tr><td>설정값</td><td>구간시간 · 연습시간 · 반복횟수 · 민감도 · 시작대기</td></tr>
+        <tr><td>뺀구간</td><td>'닦을 구간 고르기'로 뺀 구간 번호 (비어 있으면 8구간 전체)</td></tr>
         <tr><td>완주여부</td><td>완주 / 부분(중간에 그만둠)</td></tr>
       </table></div>
       <h3>🧴 머리 감기 (머리감기_수행기록_날짜.xlsx)</h3>
@@ -502,7 +504,7 @@ function json_(o) {
         <tr><td>부위·구간시간(초)</td><td>양치 한 구간 시간 설정 · 머리 감기 한 부위 시간</td></tr>
         <tr><td>연습부위 · 연습시간 · 반복횟수</td><td>구간 반복 연습 설정</td></tr>
         <tr><td>민감도 · 시작대기(초)</td><td>손 인식 민감도 · 양치 손 잠금 시간</td></tr>
-        <tr><td>건너뛴단계 · 완주여부</td><td>머리 감기 선생님 메뉴로 건너뛴 단계 · 완주/부분</td></tr>
+        <tr><td>건너뛴단계 · 완주여부</td><td>머리 감기: 선생님 메뉴로 건너뛴 단계 · 양치: '닦을 구간 고르기'로 뺀 구간 · 완주/부분</td></tr>
       </table></div>
     </div>
   </details>
