@@ -91,6 +91,15 @@ h1,h2,h3,.disp{font-family:'Body',sans-serif; font-weight:400; letter-spacing:0.
 .voiceBtn .ic{font-size:1.625rem;}
 .voiceBtn.off{border-color:#B9C6CB;background:#F1F3F4;color:#7A8C93;filter:grayscale(1);}
 .navBtn{min-width:3.625rem;min-height:3.625rem;border-radius:1rem;font-size:0.8125rem;}
+/* 음성 안내 크기 창 (위쪽 🔊 음성 버튼 아래) */
+#voicePop{position:absolute;top:5.25rem;right:0.875rem;z-index:60;width:min(21rem,calc(100% - 1.75rem));background:#fff;
+  border:0.1875rem solid var(--aqua);border-radius:1.125rem;box-shadow:0 0.5rem 1.5rem rgba(11,108,140,.25);padding:0.875rem 1rem;
+  display:flex;flex-direction:column;gap:0.5rem;}
+#voicePop .vpTitle{font-family:'Body';font-size:1.125rem;color:var(--deep);}
+#voicePop .vpRow{display:flex;align-items:center;gap:0.5rem;font-size:1.375rem;}
+#voicePop input[type=range]{flex:1;height:2.5rem;accent-color:var(--aqua);cursor:pointer;}
+#voicePop .vpVal{font-family:'Body';font-size:1.375rem;color:var(--deep);text-align:center;}
+#voicePop .vpHint{font-size:0.875rem;color:var(--sub);text-align:center;word-break:keep-all;}
 .navBtn .ic{font-size:1.375rem;}
 
 /* ── 화면 공통 ───────────────────────── */
@@ -380,9 +389,16 @@ canvas.chart{width:100%;height:10.625rem;}
     <button class="voiceBtn" id="sfxToggle" aria-label="효과음 크기 조절">
       <span class="ic">🔉</span><span>효과음</span>
     </button>
-    <button class="voiceBtn" id="voiceToggle" aria-label="음성 안내 켜고 끄기">
+    <button class="voiceBtn" id="voiceToggle" aria-label="음성 안내 크기 조절" aria-expanded="false">
       <span class="ic">🔊</span><span>음성</span>
     </button>
+  </div>
+  <!-- 음성 안내 크기: 위쪽 🔊 음성 버튼을 누르면 열림 (0이면 꺼짐, 양치와 함께 씀) -->
+  <div id="voicePop" class="hidden" role="dialog" aria-label="음성 안내 크기">
+    <div class="vpTitle">🔊 음성 안내 크기</div>
+    <div class="vpRow"><span>🔈</span><input type="range" id="voiceVol" min="0" max="100" step="10" aria-label="음성 안내 크기"><span>🔊</span></div>
+    <div class="vpVal" id="voiceVolVal">100%</div>
+    <div class="vpHint">0으로 내리면 음성이 꺼져요. 손을 떼면 그 크기로 들려줘요.</div>
   </div>
 
   <!-- 세로로 들었을 때 안내 -->
@@ -841,20 +857,30 @@ const Say=(()=>{
   pickVoice();
   if('speechSynthesis' in window) speechSynthesis.onvoiceschanged=pickVoice;
   function speak(text,{force=false,interrupt=true}={}){
-    if(!S.voice) return;
+    const vol=voiceVol();
+    if(vol<=0) return;                 // 음성 크기 0 = 끔
     if(!('speechSynthesis' in window)) return;
     const t=now();
     if(!force && text===lastText && t-lastAt<4000) return;   // 같은 문구 반복 방지
     lastText=text; lastAt=t;
     if(interrupt) speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
-    u.lang='ko-KR'; u.rate=1.0; u.pitch=1.1;
+    u.lang='ko-KR'; u.rate=1.0; u.pitch=1.1; u.volume=vol/100;
     if(!koVoice) pickVoice();
     if(koVoice) u.voice=koVoice;
     speechSynthesis.speak(u);
   }
   return {speak, stop(){ if('speechSynthesis' in window) speechSynthesis.cancel(); }};
 })();
+/* 음성 안내 크기(0~100, 0 = 끔) — 양치하기와 같은 값을 씀(이 기기에 저장: dw_voice_vol) */
+function voiceVol(){
+  try{ const v=localStorage.getItem('dw_voice_vol');
+    if(v!==null && !isNaN(+v)) return clamp(+v,0,100);
+    const p=JSON.parse(localStorage.getItem('sh_profile')||'{}');   // 예전 '음성 끄기' 설정은 0으로
+    return p.voice===false ? 0 : 100;
+  }catch(e){ return 100; }
+}
+function setVoiceVol(v){ try{ localStorage.setItem('dw_voice_vol',String(clamp(Math.round(v),0,100))); }catch(e){} }
 
 /* ═══════════════════════════ 화면 전환 · 상단 바 ═══════════════════════════ */
 function show(id){
@@ -898,13 +924,31 @@ function goPrevStage(){
 }
 $('#btnNavPrev').addEventListener('click',goPrevStage);
 $('#btnNavHome').addEventListener('click',()=>{ AudioEng.pop(); goHome(); });
+/* 🔊 음성 버튼: 음성 안내 크기 창 열기·닫기 (슬라이더 0이면 꺼짐) */
+function renderVoice(){
+  const v=voiceVol(), b=$('#voiceToggle');
+  S.voice=v>0;
+  b.classList.toggle('off',v<=0);
+  b.querySelector('.ic').textContent= v<=0?'🔇':v<50?'🔉':'🔊';
+  $('#voiceVol').value=v;
+  $('#voiceVolVal').textContent= v<=0?'끔':v+'%';
+}
+function toggleVoicePop(on){
+  const pop=$('#voicePop'), open=(on===undefined)?pop.classList.contains('hidden'):on;
+  pop.classList.toggle('hidden',!open); $('#voiceToggle').setAttribute('aria-expanded',open);
+  if(open) renderVoice();
+}
+$('#voiceVol').addEventListener('input',e=>{ setVoiceVol(+e.target.value); renderVoice(); if(voiceVol()<=0) Say.stop(); });
+$('#voiceVol').addEventListener('change',()=>{   // 손을 떼면 그 크기로 한 번 들려줌
+  const p=DB.profile; p.voice=voiceVol()>0; DB.profile=p;
+  if(voiceVol()>0) Say.speak('이 크기로 안내할게요.',{force:true});
+});
+document.addEventListener('pointerdown',e=>{   // 창 바깥을 누르면 닫힘
+  if(!$('#voicePop').classList.contains('hidden') && !e.target.closest('#voicePop,#voiceToggle')) toggleVoicePop(false);
+});
+renderVoice();
 $('#voiceToggle').addEventListener('click',()=>{
-  S.voice=!S.voice;
-  const b=$('#voiceToggle');
-  b.classList.toggle('off',!S.voice);
-  b.querySelector('.ic').textContent=S.voice?'🔊':'🔇';
-  if(!S.voice) Say.stop(); else Say.speak('음성 안내를 켰어요.',{force:true});
-  const p=DB.profile; p.voice=S.voice; DB.profile=p;
+  AudioEng.pop(); toggleVoicePop();
 });
 
 /* 효과음 크기 3단계: 보통 → 작게 → 끔 */
@@ -981,7 +1025,6 @@ function winThen(msg,emoji,next){
   if(p.sens)S.sens=normSens(p.sens);
   if(p.zoneSec)S.zoneSec=p.zoneSec;
   renderZs();
-  if(p.voice===false){S.voice=false;$('#voiceToggle').classList.add('off');$('#voiceToggle .ic').textContent='🔇';}
   if(typeof p.sfx==='number') applySfx(p.sfx);
 
   $$('.segRow').forEach(row=>row.addEventListener('click',e=>{

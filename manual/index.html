@@ -310,8 +310,8 @@ footer a{color:var(--teal);font-weight:700;}
     </div>
     <div class="tool">
       <div class="hd"><div class="ic">🔉</div><div class="nm">소리 조절</div></div>
-      <p>효과음(보통·작게·끔)과 안내 음성(켜기·끄기). 소리에 예민한 학생은 작게로.</p>
-      <div class="where">📍 머리 감기 화면 오른쪽 위 버튼</div>
+      <p><b>안내 음성 크기</b>를 슬라이더로 0~100% 조절해요(0이면 꺼짐, 손을 떼면 그 크기로 들려줘요). 양치·머리 감기에 함께 적용돼요. 머리 감기는 효과음(보통·작게·끔)도 있어요. 자극에 예민한 학생은 작게로.</p>
+      <div class="where">📍 양치: 왼쪽 아래 ⚙️ · 머리 감기: 오른쪽 위 <kbd>🔊 음성</kbd>·<kbd>🔉 효과음</kbd></div>
     </div>
   </div>
 </section>
@@ -545,7 +545,8 @@ function json_(o) {
   <details>
     <summary>🔇 안내 음성이 안 나와요</summary>
     <div class="body"><ul>
-      <li>기기 소리 크기 · 머리 감기 오른쪽 위 <kbd>🔊 음성</kbd>이 켜져 있는지</li>
+      <li>기기 소리 크기 · <b>음성 안내 크기가 0(끔)이 아닌지</b> (양치 ⚙️ · 머리 감기 오른쪽 위 <kbd>🔊 음성</kbd>)</li>
+      <li>음성 크기를 줄여도 그대로면: 일부 태블릿은 브라우저의 음성 크기 조절을 따르지 않아요 → 기기 소리 크기로 맞춰 주세요</li>
       <li>윈도우: 설정 → 시간 및 언어 → 음성에 <b>한국어 음성</b>이 있는지</li>
     </ul></div>
   </details>

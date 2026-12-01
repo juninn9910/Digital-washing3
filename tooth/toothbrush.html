@@ -253,7 +253,9 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
 
         /* 민감도 설정 */
         #settings-btn { position:fixed; bottom:1.25rem; left:1.25rem; width:3.25rem; height:3.25rem; border-radius:50%; background:rgba(0,0,0,0.5); border:none; font-size:1.6rem; cursor:pointer; z-index:100; display:flex; align-items:center; justify-content:center; }
-        #settings-panel { position:fixed; bottom:5.125rem; left:1.25rem; background:white; border-radius:1rem; padding:1rem 1.25rem; box-shadow:0 0.25rem 1.25rem rgba(0,0,0,0.25); z-index:100; display:none; width:16.25rem; }
+        #settings-panel { position:fixed; bottom:5.125rem; left:1.25rem; background:white; border-radius:1rem; padding:1rem 1.25rem; box-shadow:0 0.25rem 1.25rem rgba(0,0,0,0.25); z-index:100; display:none; width:16.25rem; max-height:calc(100dvh - 6.5rem); overflow-y:auto; }
+        .vol-row { display:flex; align-items:center; gap:0.5rem; font-size:1.2rem; margin-bottom:0.25rem; }
+        .vol-row input[type=range] { flex:1; height:2.25rem; accent-color:#26a69a; cursor:pointer; }
         .settings-title { font-size:1rem; font-weight:bold; color:#333; margin-bottom:0.75rem; text-align:center; }
         .sens-label { font-size:0.85rem; color:#666; margin-bottom:0.5rem; text-align:center; }
         .sens-track { position:relative; display:flex; justify-content:space-between; align-items:center; background:#f0f0f0; border-radius:1.875rem; padding:0.375rem 0.5rem; }
@@ -528,6 +530,10 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
         <div class="sens-option active" onclick="setLockTime(1)">3초</div>
         <div class="sens-option" onclick="setLockTime(2)">5초</div>
     </div>
+    <div class="settings-title" style="margin-top:1rem;">🔊 음성 안내 크기</div>
+    <div class="vol-row"><span>🔈</span><input type="range" id="voice-vol" min="0" max="100" step="10" aria-label="음성 안내 크기"
+        oninput="onVoiceVol(this.value,false)" onchange="onVoiceVol(this.value,true)"><span>🔊</span></div>
+    <div class="sens-label" id="voice-vol-label">100%</div>
     <div class="settings-title" style="margin-top:1rem;">🖼️ 화면 자리 바꾸기</div>
     <div class="sens-label" id="guide-edit-note">따라하기 화면·좋아하는 그림의 자리를 바꿔요</div>
     <button type="button" id="guide-edit-btn" class="guide-edit-btn" onclick="toggleGuideEdit()">✋ 자리·크기 바꾸기</button>
@@ -1037,17 +1043,38 @@ function pickVoice() {
 pickVoice();
 synth.onvoiceschanged = pickVoice;
 
+// 음성 안내 크기(0~100, 0 = 끔) — 머리 감기와 같은 값을 씀(이 기기에 저장: dw_voice_vol). 설정 ⚙️에서 조절
+function voiceVol() {
+    try { const v = localStorage.getItem('dw_voice_vol'); return (v !== null && !isNaN(+v)) ? Math.min(Math.max(+v, 0), 100) : 100; }
+    catch (e) { return 100; }
+}
+function renderVoiceVol() {
+    const v = voiceVol(), el = document.getElementById('voice-vol');
+    if (el) el.value = v;
+    const lb = document.getElementById('voice-vol-label');
+    if (lb) lb.textContent = v <= 0 ? '끔 (0으로 내리면 음성이 꺼져요)' : v + '%';
+}
+function onVoiceVol(v, done) {
+    try { localStorage.setItem('dw_voice_vol', String(Math.round(+v))); } catch (e) {}
+    renderVoiceVol();
+    if (voiceVol() <= 0) synth.cancel();
+    else if (done) speak('이 크기로 안내할게요.');   // 손을 떼면 그 크기로 한 번 들려줌
+}
 function speak(text) {
     synth.cancel();
+    const vol = voiceVol();
+    if (vol <= 0) return;
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ko-KR'; u.rate = 1.0; u.pitch = 1.1;
+    u.lang = 'ko-KR'; u.rate = 1.0; u.pitch = 1.1; u.volume = vol / 100;
     if (koVoice) u.voice = koVoice;
     synth.speak(u);
 }
 function speakWarn() {
     if (synth.speaking) return;
+    const vol = voiceVol();
+    if (vol <= 0) return;
     const u = new SpeechSynthesisUtterance('어, 멈췄다! 다시 슥삭슥삭 움직여 주세요!');
-    u.lang = 'ko-KR'; u.rate = 1.0; u.pitch = 1.1;
+    u.lang = 'ko-KR'; u.rate = 1.0; u.pitch = 1.1; u.volume = vol / 100;
     if (koVoice) u.voice = koVoice;
     synth.speak(u);
 }
@@ -1956,6 +1983,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (sl !== null) setLockTime(parseInt(sl));
     const sec = parseInt(localStorage.getItem('set_stage_sec'));
     applyStageSec(isNaN(sec) ? STAGE_SEC_DEFAULT : sec);
+    renderVoiceVol();
     // 좋아하는 그림(한곳 응시 자극): 준비 화면에서 넣고, 카메라 화면 위쪽 가운데(세균 게이지 아래)에 표시
     if (window.PrefStim) {
         PrefStim.settings(document.getElementById('pref-slot'), { compact: true, soft: 'rgba(255,255,255,0.9)' });
