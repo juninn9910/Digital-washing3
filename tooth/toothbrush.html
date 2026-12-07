@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="font-hanbit">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -453,7 +453,8 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
 <!-- 기록 보기 (달력) -->
 <div id="calendar-screen">
     <div class="bubbles" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-    <div class="cal-title">🦷 나의 양치 기록</div>
+    <div class="cal-title" id="cal-title">🦷 나의 양치 기록</div>
+    <div id="cal-who"></div>
     <div class="cal-head">
         <button class="cal-nav-btn" onclick="calMove(-1)">◀</button>
         <div id="cal-month-title" class="cal-month-title"></div>
@@ -472,6 +473,7 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
 <div id="teacher-screen">
     <div class="bubbles" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <div class="cal-title">📊 교사용 데이터</div>
+    <div id="t-who"></div>
     <div class="t-card">
         <div class="t-card-title">📌 누적 현황</div>
         <div class="stat-row">
@@ -535,6 +537,7 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
 <script src="../common/move-size.js"></script>
 <script src="../common/sound-file.js"></script>
 <script src="../common/gas-sync.js"></script>
+<script src="../common/student-filter.js"></script>
 
 <!-- 닦을 구간 고르기 (준비 화면 '🦷 닦을 구간 · 고르기') -->
 <div id="stage-pick" role="dialog" aria-label="닦을 구간 고르기">
@@ -1885,23 +1888,26 @@ function getTodayKey() {
 }
 
 // 오늘부터 거꾸로 세는 실제 연속 성공 일수
+// 학생마다 따로: 지금 이름으로 완주한 날만 셈
 function calcStreak() {
+    const who = StudentFilter.norm(studentName);
+    const days = new Set(StudentFilter.only(REC.list, who).filter(r => r.mode !== 'practice' && r.complete)
+                         .map(r => dayKeyOf(new Date(r.date))));
     let streak = 0;
     const d = new Date();
-    while (streak < 3660) {
-        const key = 'brush_'+d.getFullYear()+'_'+(d.getMonth()+1)+'_'+d.getDate();
-        if (parseInt(localStorage.getItem(key)||'0') > 0) { streak++; d.setDate(d.getDate()-1); }
-        else break;
-    }
+    while (streak < 3660 && days.has(dayKeyOf(d))) { streak++; d.setDate(d.getDate()-1); }
     return streak;
 }
 
 // 기록 보기 — 한 달씩 넘기는 달력 (구간 연습 회차는 도장 제외)
 let calY = 0, calM = 0;
+let calWho = '';   // 달력에서 보고 있는 학생 ('' = 이 기기 모두)
 function dayKeyOf(d) { return d.getFullYear()+'_'+(d.getMonth()+1)+'_'+d.getDate(); }
+// 예전(이름 없이 저장되던 때) 완주 도장 수 — '모두'로 볼 때만 셈
+function legacyStamp(key) { return calWho ? 0 : parseInt(localStorage.getItem('brush_' + key) || '0'); }
 function fullRecordsByDay() {
     const map = {};
-    REC.list.filter(r => r.mode !== 'practice').forEach(r => {
+    StudentFilter.only(REC.list, calWho).filter(r => r.mode !== 'practice').forEach(r => {
         const k = dayKeyOf(new Date(r.date));
         (map[k] = map[k] || []).push(r);
     });
@@ -1909,14 +1915,17 @@ function fullRecordsByDay() {
 }
 function openCalendar() {
     const d = new Date(); calY = d.getFullYear(); calM = d.getMonth();
+    calWho = StudentFilter.pick(REC.list, studentName);
     document.getElementById('prep-screen').style.display = 'none';
     document.getElementById('calendar-screen').style.display = 'flex';
+    gearShow(false);
     renderCal();
 }
 function closeCalendar() {
     document.getElementById('cal-pop').classList.remove('on');
     document.getElementById('calendar-screen').style.display = 'none';
     document.getElementById('prep-screen').style.display = 'flex';
+    gearShow(true);
 }
 function calMove(d) {
     calM += d;
@@ -1927,6 +1936,10 @@ function calMove(d) {
     renderCal();
 }
 function renderCal() {
+    const ns = StudentFilter.names(REC.list);
+    StudentFilter.bar(document.getElementById('cal-who'), { names: ns, value: calWho,
+        onPick: n => { calWho = n; playPop(); document.getElementById('cal-pop').classList.remove('on'); renderCal(); } });
+    document.getElementById('cal-title').textContent = '🦷 ' + (calWho ? calWho + '의' : (ns.length > 1 ? '모두의' : '나의')) + ' 양치 기록';
     document.getElementById('cal-month-title').textContent = calY + '년 ' + (calM+1) + '월';
     const grid = document.getElementById('cal-grid');
     grid.innerHTML = '';
@@ -1950,8 +1963,7 @@ function renderCal() {
         const num = document.createElement('div'); num.textContent = d; cell.appendChild(num);
 
         const recs = map[key];
-        const doneCnt = Math.max(recs ? recs.filter(r => r.complete).length : 0,
-                                 parseInt(localStorage.getItem('brush_' + key) || '0'));   // 예전 완주 도장도 유지
+        const doneCnt = Math.max(recs ? recs.filter(r => r.complete).length : 0, legacyStamp(key));   // 예전 완주 도장도 유지('모두'일 때)
         if (recs || doneCnt > 0) {
             const stamp = document.createElement('div');
             stamp.className = 'cal-stamp';
@@ -1969,7 +1981,7 @@ function renderCal() {
     for (let i = 0; i < 400; i++) {
         const dd = new Date(today); dd.setDate(today.getDate() - i);
         const k = dayKeyOf(dd);
-        const ok = (map[k] && map[k].some(r => r.complete)) || parseInt(localStorage.getItem('brush_' + k) || '0') > 0;
+        const ok = (map[k] && map[k].some(r => r.complete)) || legacyStamp(k) > 0;
         if (ok) streak++;
         else { if (i === 0) continue; break; }
     }
@@ -1996,18 +2008,30 @@ function showCalPop(key, recs) {
 // ════════════════════════════════════════
 //  교사용 데이터 — 누적 현황·구간별 평균·집중 지도 지점·멈춤 안내 추이
 // ════════════════════════════════════════
+let tWho = '';   // 교사용 데이터에서 보고 있는 학생 ('' = 모두)
+// 왼쪽 아래 ⚙️ 설정 단추: 기록·교사용 화면에서는 숨김
+function gearShow(on) {
+    const b = document.getElementById('settings-btn'), p = document.getElementById('settings-panel');
+    if (b) b.style.display = on ? '' : 'none';
+    if (p && !on) p.style.display = 'none';
+}
 function openTeacher() {
+    tWho = StudentFilter.pick(REC.list, studentName);
     document.getElementById('prep-screen').style.display = 'none';
     document.getElementById('teacher-screen').style.display = 'flex';
+    gearShow(false);
     renderTeacher();
 }
 function closeTeacher() {
     document.getElementById('teacher-screen').style.display = 'none';
     document.getElementById('prep-screen').style.display = 'flex';
+    gearShow(true);
 }
 function stageTotal(r) { return Object.values(r.stages).reduce((a, x) => a + x.sec + x.stall, 0); }
 function renderTeacher() {
-    const all = REC.list, recs = all.filter(r => r.mode !== 'practice'), pracN = all.length - recs.length;
+    StudentFilter.bar(document.getElementById('t-who'), { names: StudentFilter.names(REC.list), value: tWho,
+        onPick: n => { tWho = n; playPop(); renderTeacher(); } });
+    const all = StudentFilter.only(REC.list, tWho), recs = all.filter(r => r.mode !== 'practice'), pracN = all.length - recs.length;
     const done = recs.filter(r => r.complete);
     document.getElementById('t-sessions').textContent = recs.length;
     document.getElementById('t-sessions-l').textContent = pracN ? '총 수행 회차 (구간 연습 ' + pracN + '회 별도)' : '총 수행 회차';
@@ -2039,7 +2063,7 @@ function drawBarChart(cv, data, unit) {
     const { c, W, H } = prepChart(cv);
     const max = Math.max(...data.map(d => d.v), 1);
     const bw = (W - 40) / data.length;
-    c.font = 'bold 12px Body, sans-serif'; c.textAlign = 'center';
+    c.font = '12px Title, sans-serif'; c.textAlign = 'center';
     data.forEach((d, i) => {
         const h = (d.v / max) * (H - 52), x = 25 + i*bw + bw*0.15, y = H - 30 - h;
         c.fillStyle = '#26a69a'; c.beginPath(); c.roundRect(x, y, bw*0.7, h, 6); c.fill();
@@ -2049,12 +2073,12 @@ function drawBarChart(cv, data, unit) {
 }
 function drawLineChart(cv, data) {
     const { c, W, H } = prepChart(cv);
-    if (!data.length) { c.fillStyle = '#3d6b62'; c.font = '15px Body, sans-serif'; c.fillText('아직 기록이 없습니다.', 16, H/2); return; }
+    if (!data.length) { c.fillStyle = '#3d6b62'; c.font = '15px Title, sans-serif'; c.fillText('아직 기록이 없습니다.', 16, H/2); return; }
     const max = Math.max(...data.map(d => d.v), 1), n = data.length;
     const px = i => 30 + (W - 56) * (n === 1 ? 0.5 : i / (n-1)), py = v => H - 30 - (v / max) * (H - 56);
     c.strokeStyle = '#26a69a'; c.lineWidth = 3; c.beginPath();
     data.forEach((d, i) => { i ? c.lineTo(px(i), py(d.v)) : c.moveTo(px(i), py(d.v)); }); c.stroke();
-    c.font = 'bold 12px Body, sans-serif'; c.textAlign = 'center';
+    c.font = '12px Title, sans-serif'; c.textAlign = 'center';
     data.forEach((d, i) => {
         c.fillStyle = '#f4511e'; c.beginPath(); c.arc(px(i), py(d.v), 5, 0, 7); c.fill();
         c.fillStyle = '#0f3d3e'; c.fillText(d.v, px(i), py(d.v) - 9);

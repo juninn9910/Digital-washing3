@@ -27,5 +27,10 @@ h1, h2, h3, .disp,
     .big-step .t, .s7 .nm, .tool .nm, .act-hd .nm, .qrbox .t) *
 { font-family:inherit !important; font-weight:inherit !important; }
 
+/* 웹앱 화면(첫 화면·양치·머리 감기: <html class="font-hanbit">)은 모든 글자를 KCC한빛체로 — 사용 설명서는 제외.
+   한빛체는 이미 굵은 글꼴이라, 굵게(bold) 표시를 브라우저가 억지로 더 두껍게 만들지 않도록 함 */
+html.font-hanbit { font-synthesis:none; }
+html.font-hanbit body, html.font-hanbit body * { font-family:'Title', "Malgun Gothic", sans-serif !important; }
+
 /* 문단 끝에 한 글자만 외롭게 남지 않도록 (크롬·엣지 117+) */
 body { text-wrap: pretty; }
