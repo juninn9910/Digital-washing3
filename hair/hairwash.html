@@ -58,6 +58,8 @@ body{
 }
 h1,h2,h3,.disp{font-family:'Body',sans-serif; font-weight:400; letter-spacing:0.0312rem;}
 #app{width:100%; max-width:80rem; margin:0 auto; height:100dvh; display:flex; flex-direction:column; position:relative;}
+/* 휴대폰 가로: 카메라 화면이 작아질 때도 화면 너비를 다 씀(양옆 빈 띠 없이) */
+@media (max-height:500px){ html.cam-on #app{max-width:none;} }
 
 /* ── 세로 방향 안내(가로형 전용 앱) ── */
 #rotateHint{
@@ -171,6 +173,9 @@ h1,h2,h3,.disp{font-family:'Body',sans-serif; font-weight:400; letter-spacing:0.
 /* 시작 화면: 위쪽 막대는 소리 버튼만 오른쪽 위에 (양치 준비 화면처럼 제목 막대 없이) */
 #topbar.bare{position:absolute;top:0;right:0;background:transparent;border:none;backdrop-filter:none;padding:0.625rem 0.875rem;}
 #topbar.bare #stepIcon,#topbar.bare #stepName,#topbar.bare #dots{display:none;}
+#topbar.bare #sfxToggle{margin-left:auto;}
+/* 휴대폰 가로처럼 세로가 낮으면 시작 화면을 아래로 내리게 되므로, 소리 버튼은 화면 위에 띄우지 않고 맨 위 한 줄에 둠(내용을 가리지 않게) */
+@media (max-height:500px){ #topbar.bare{position:static;} }
 #credits{flex:1 1 100%;text-align:center;font-size:0.8125rem;color:var(--sub);line-height:1.7;
   padding:0.5rem 0.625rem 0.25rem;opacity:.85;}
 #credits b{font-weight:700;color:var(--deep);}

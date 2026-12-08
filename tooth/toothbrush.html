@@ -301,6 +301,8 @@ html.cam-on { font-size:clamp(8px, min(1.55vw, 2vh), 40px); }
         #prep-screen > .prep-title { margin-top:auto; }
         #prep-screen > .prep-layout { margin-bottom:auto; }
         #prep-screen { padding-bottom:4.75rem; }   /* 왼쪽 아래 ⚙️ 자리 */
+        /* 휴대폰 가로: 준비 화면을 아래로 내릴 때도 왼쪽 아래 ⚙️ 가 카드를 가리지 않게 왼쪽을 비움 */
+        @media (max-height:500px) { #prep-screen { padding-left:4.75rem; padding-right:0.75rem; } }
         #prep-screen > .prep-layout { flex-shrink:0; }
 
         /* 좁은 화면(휴대폰 세로 등): 위쪽 상자들을 겹치지 않게 다시 배치 */
