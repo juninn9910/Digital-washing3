@@ -25,6 +25,8 @@
 /* 화면 배율: 1280×800 화면에서 16px 기준. 작은 노트북·태블릿은 줄이고, 큰 모니터·전자칠판은 비율대로 키움
    (따라하기 화면·좋아하는 그림 크기는 이 배율을 따른 뒤, 선생님이 ⚙️ 에서 따로 조절) */
 html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
+/* 카메라 활동 화면(휴대폰 등 작은 화면): 노트북처럼 화면 비율대로 줄여 얼굴이 가려지지 않게 */
+html.cam-on { font-size:clamp(8px, min(1.55vw, 2vh), 40px); }
 
         * { box-sizing:border-box; user-select:none; -webkit-user-select:none; font-family:'Body',"Malgun Gothic",sans-serif; margin:0; padding:0; }
         body,html { width:100%; height:100%; background:#f4f6f8; overflow:hidden; }
@@ -107,6 +109,15 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
         .prep-side .start-btn { margin-top:0; width:100%; padding:1rem 1.25rem; font-size:1.4rem; }
         .side-btn { width:100%; padding:0.875rem 1.25rem; font-size:1.15rem; font-weight:bold; color:#00897b; background:rgba(255,255,255,0.9); border:0.1875rem solid #26a69a; border-radius:1.875rem; cursor:pointer; box-shadow:0 0.25rem 0.75rem rgba(15,61,62,0.1); transition:0.15s; }
         .side-btn:hover { background:#e6faf5; }
+        .layout-btn { font-size:1rem; padding:0.6875rem 1.25rem; color:#8d6e00; border-color:#ffb300; background:#fff8e1; }
+        #layout-bar { position:absolute; left:50%; bottom:2.25rem; transform:translateX(-50%); z-index:95; display:none; align-items:center; gap:0.875rem;
+                      max-width:calc(100% - 2rem); padding:0.625rem 0.75rem 0.625rem 1.25rem; background:rgba(255,255,255,0.96); border:0.1875rem solid #ffb300;
+                      border-radius:1.875rem; box-shadow:0 0.5rem 1.5rem rgba(0,0,0,0.3); font-size:1.05rem; color:#5d4300; word-break:keep-all; }
+        #layout-bar button { flex:0 0 auto; padding:0.625rem 1.25rem; border:none; border-radius:1.5rem; background:linear-gradient(135deg,#26a69a,#00bfa5); color:#fff; font-size:1.1rem; font-family:inherit; cursor:pointer; }
+        #main-screen.layout-preview #layout-bar { display:flex; }
+        #main-screen.layout-preview #pause-btn, #main-screen.layout-preview #stop-btn { display:none !important; }
+        /* 빨간 '멈췄다' 화면은 누르는 곳이 아님 → 그 아래 상자도 끌 수 있게 */
+        #warning-overlay { pointer-events:none; }
         .home-btn { display:block; text-align:center; text-decoration:none; font-size:1rem; padding:0.6875rem 1.25rem; color:#3d6b62; border-color:#b8d8d3; }
 
         /* ── 메인화면 ── */
@@ -126,8 +137,8 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
         .germ-title { font-size:1rem; font-weight:bold; color:#555; text-align:center; margin-bottom:0.5rem; }
         .germ-bar-wrap { position:relative; width:100%; height:3.25rem; background:#ffe9e3; border-radius:1.625rem; overflow:hidden; border:0.1875rem solid #ffc7b3; }
         .germ-bar-fill { position:absolute; top:0; left:0; height:100%; width:0%; background:linear-gradient(90deg,#29b6f6,#4fc3f7,#81d4fa); border-radius:1.625rem; transition:width 0.8s ease; z-index:1; }
-        .germ-row { position:absolute; top:0; left:0; width:100%; height:100%; z-index:2; pointer-events:none; }
-        .germ { position:absolute; top:50%; transform:translate(-50%,-50%); font-size:1.15rem; transition:opacity 0.5s ease, transform 0.5s ease; }
+        .germ-row { position:absolute; top:0; left:0; right:2.5rem; height:100%; z-index:2; pointer-events:none; }   /* 오른쪽 % 글자 자리는 비움 */
+        .germ { position:absolute; top:50%; transform:translate(-50%,-50%); font-size:0.9rem; transition:opacity 0.5s ease, transform 0.5s ease; }
         .germ.dead { opacity:0; transform:translate(-50%,-50%) scale(0) rotate(180deg); }
         .germ-bar-label { position:absolute; right:0.75rem; top:50%; transform:translateY(-50%); font-size:0.9rem; font-weight:bold; color:#0277bd; z-index:3; white-space:nowrap; }
 
@@ -348,6 +359,7 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
         <button class="side-btn" onclick="openCalendar()">📅 나의 기록 보기</button>
         <button class="side-btn" onclick="openTeacher()">📊 교사용 데이터</button>
         <button class="side-btn" onclick="openPractice()">🔁 구간 반복 연습</button>
+        <button class="side-btn layout-btn" onclick="startLayoutPreview()">🖼️ 화면 자리 맞추기</button>
         <a class="side-btn home-btn" href="../index.html">🏠 처음 화면으로</a>
         <div id="pref-slot"></div>
     </div>
@@ -436,6 +448,8 @@ html { font-size:clamp(12px, min(1.55vw, 2vh), 40px); }
     </div>
     <!-- 구간 연습: 그만하기 (손 잠금·일시정지·진행 중 언제든) -->
     <button id="stop-btn" onclick="stopPractice()">⏹ 연습 그만하기</button>
+    <!-- 시작 전 화면 자리 맞추기: 카메라 영상만 켜고(손 인식 없이) 상자를 끌어 옮긴 뒤 ✅ -->
+    <div id="layout-bar"><span>🖼️ <b>화면 자리 맞추기</b> · 상자를 끌어 옮기고 ⤡ 로 크기를 바꿔요</span><button type="button" onclick="endLayoutPreview()">✅ 다 했어요</button></div>
 </div>
 
 <!-- 보상 화면 -->
@@ -1323,7 +1337,7 @@ let lockLostAt = 0;        // 잠금 중 손이 잠깐 사라진 시각 (짧은 
 function onHandResults(results) {
     if (!firstResultAt) firstResultAt = Date.now();
     if (!isRunning && !lockMode) return;
-    if (isPaused || repBreak) return;
+    if (isPaused || repBreak || layoutHold) return;
 
     const hasHand = results.multiHandLandmarks && results.multiHandLandmarks.length > 0;
 
@@ -1421,13 +1435,14 @@ function onHandResults(results) {
 let guideCtl = null, prefCtl = null;
 const editCtls = () => [guideCtl, prefCtl].filter(Boolean);
 const anyEditing = () => editCtls().some(c => c.editing);
+let layoutPreview = false;   // 시작 전 '화면 자리 맞추기' 중
+let layoutHold = false;      // 활동 중에 자리를 바꾸는 동안: 시간·멈춤 안내를 잠시 멈춤
 function toggleGuideEdit() {
     if (!guideCtl) return;
     const onCam = document.getElementById('main-screen').style.display === 'block';
-    if (!anyEditing() && !onCam) {
-        const n = document.getElementById('guide-edit-note');
-        n.textContent = '⚠️ 카메라 화면에서 눌러 주세요';
-        n.style.color = '#e65100';
+    if (!anyEditing() && !onCam) {           // 준비 화면에서 누르면 → 시작 전 자리 맞추기
+        document.getElementById('settings-panel').style.display = 'none';
+        startLayoutPreview();
         return;
     }
     if (anyEditing()) { editCtls().forEach(c => c.done()); return; }
@@ -1438,11 +1453,51 @@ function toggleGuideEdit() {
 function syncGuideEditBtn(on) {
     if (!on) editCtls().forEach(c => c.done());   // 한 상자에서 ✅ 확정 → 모두 확정
     const any = anyEditing();
+    if (!any && layoutPreview) { endLayoutPreview(); return; }   // 자리 맞추기에서 ✅ 확정 → 준비 화면으로
+    // 활동 중 편집: 그동안 시간·멈춤 안내를 멈추고, 끝나면 이어서
+    const hold = any && isRunning && !layoutPreview;
+    if (hold && !layoutHold) { stopBrush(); document.getElementById('warning-overlay').style.display = 'none'; }
+    if (!hold && layoutHold) { lastMoveTime = Date.now(); firstFrame = true; }
+    layoutHold = hold;
     const b = document.getElementById('guide-edit-btn'), n = document.getElementById('guide-edit-note');
     b.classList.toggle('on', any);
     b.textContent = any ? '✅ 확정하기' : '✋ 자리·크기 바꾸기';
     n.textContent = any ? '상자를 끌어 옮기고 ⤡ 로 크기를 바꿔요' : '따라하기 화면·좋아하는 그림의 자리를 바꿔요';
     n.style.color = '';
+}
+// 시작 전 화면 자리 맞추기: 카메라 화면을 미리 띄워(영상만, 손 인식 없음) 따라하기 화면·좋아하는 그림을 옮겨 둠
+async function startLayoutPreview() {
+    if (!guideCtl || layoutPreview) return;
+    layoutPreview = true;
+    const M = document.getElementById('main-screen');
+    document.getElementById('prep-screen').style.display = 'none';
+    M.classList.add('layout-preview'); M.style.display = 'block';
+    gearShow(false);
+    // 예시: 첫 구간 그림·글자 (소리 없이)
+    stagePos = 0; stageIdx = activeStages[0];
+    const st = STAGES[stageIdx], first = st.halves ? st.halves[0] : st;
+    document.getElementById('task-text').textContent = first.text;
+    setTaskImage(st.images[0]); setTaskFlip(false);
+    document.getElementById('timer-num').textContent = fmtSec(curStageSec());
+    initGerms(); updateStageLabel();
+    guideCtl.edit();
+    if (prefCtl && window.PrefStim && PrefStim.hasImage()) prefCtl.edit();
+    try {   // 얼굴 위치를 보면서 맞추도록 카메라 영상만 켬 (없거나 막혀도 자리 맞추기는 됨)
+        const stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user',
+            width:{ideal: IS_MOBILE ? 640 : 1280}, height:{ideal: IS_MOBILE ? 480 : 720} }, audio:false });
+        if (!layoutPreview) { stream.getTracks().forEach(t => t.stop()); return; }
+        const v = document.getElementById('webcam'); v.srcObject = stream; v.play().catch(() => {});
+    } catch (e) {}
+}
+function endLayoutPreview() {
+    if (!layoutPreview) return;
+    layoutPreview = false;
+    editCtls().forEach(c => c.done());       // 이 기기에 저장
+    stopCamera();
+    const M = document.getElementById('main-screen');
+    M.classList.remove('layout-preview'); M.style.display = 'none';
+    document.getElementById('prep-screen').style.display = 'flex';
+    gearShow(true);
 }
 function toggleSettings() {
     const p = document.getElementById('settings-panel');
@@ -1506,7 +1561,7 @@ function togglePause() {
 // ════════════════════════════════════════
 function runLoop() {
     mainTimer = setInterval(()=>{
-        if (!isRunning || isPaused || repBreak) return;
+        if (!isRunning || isPaused || repBreak || layoutHold) return;
         const moving = (Date.now()-lastMoveTime) < MOVE_TIMEOUT;
 
         if (moving) {
@@ -2119,6 +2174,10 @@ window.addEventListener('DOMContentLoaded', () => {
     }
     if (window.MoveSize) {
         guideCtl = MoveSize.attach(document.querySelector('.guide-container'), 'msz_tooth_guide', { onChange: syncGuideEditBtn });
+        // 카메라 화면이 보이는 동안만 화면 비율대로 더 작게(휴대폰). 준비 화면은 읽기 좋은 크기 유지
+        const camEl = document.getElementById('main-screen');
+        const camSync = () => document.documentElement.classList.toggle('cam-on', camEl.style.display === 'block');
+        new MutationObserver(camSync).observe(camEl, { attributes:true, attributeFilter:['style'] }); camSync();
         if (prefBox) prefCtl = MoveSize.attach(prefBox, 'msz_tooth_pref', { resize: false, onChange: syncGuideEditBtn });
     }
     // 구글 시트 자동 저장 (교사용 데이터 화면) — 주소는 머리 감기와 함께 씀

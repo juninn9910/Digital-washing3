@@ -34,6 +34,8 @@ document.write(window.__mpLocal ? '<script src="mediapipe/hands/hands.js"><\/scr
 /* 화면 배율: 1280×800 화면에서 16px 기준. 작은 노트북·태블릿은 줄이고, 큰 모니터·전자칠판은 비율대로 키움
    (따라하기 화면·좋아하는 그림 크기는 이 배율을 따른 뒤, 선생님이 ⚙️ 에서 따로 조절) */
 html { font-size:clamp(12px, min(1.25vw, 2vh), 40px); }
+/* 카메라 활동 화면(휴대폰 등 작은 화면): 노트북처럼 화면 비율대로 줄여 얼굴이 가려지지 않게 */
+html.cam-on { font-size:clamp(8px, min(1.25vw, 2vh), 40px); }
 
 :root{
   --bg:#E7F5F9; --tile:#D8EEF4; --ink:#123F4E; --sub:#4C7484;
@@ -159,6 +161,13 @@ h1,h2,h3,.disp{font-family:'Body',sans-serif; font-weight:400; letter-spacing:0.
   border:0.1875rem solid var(--aqua);border-radius:1.875rem;cursor:pointer;box-shadow:0 0.25rem 0.75rem rgba(11,108,140,0.1);font-family:inherit;transition:0.15s;}
 .hs-btn:hover{background:#E4F6FB;}
 .hs-home{font-size:1rem;padding:0.6875rem 1.25rem;color:#4C7484;border-color:#BFDEE7;}
+.hs-layout{font-size:1rem;padding:0.6875rem 1.25rem;color:#8d6e00;border-color:#ffb300;background:#fff8e1;}
+#layoutBar{position:absolute;left:50%;bottom:0.75rem;transform:translateX(-50%);z-index:95;display:none;align-items:center;gap:0.875rem;
+  max-width:calc(100% - 1.5rem);padding:0.625rem 0.75rem 0.625rem 1.25rem;background:rgba(255,255,255,0.96);border:0.1875rem solid #ffb300;
+  border-radius:1.875rem;box-shadow:0 0.5rem 1.5rem rgba(0,0,0,0.3);font-size:1.05rem;color:#5d4300;word-break:keep-all;}
+#layoutBar button{flex:0 0 auto;padding:0.625rem 1.25rem;border:none;border-radius:1.5rem;background:linear-gradient(135deg,#2aa7c9,#0b8cb0);color:#fff;font-size:1.1rem;font-family:inherit;cursor:pointer;}
+#camStage.layout-preview #layoutBar{display:flex;}
+#stallWarn,#lockOverlay{pointer-events:none;}   /* 빨간 '멈췄다'·손 잠금 화면 아래 상자도 끌 수 있게 */
 /* 시작 화면: 위쪽 막대는 소리 버튼만 오른쪽 위에 (양치 준비 화면처럼 제목 막대 없이) */
 #topbar.bare{position:absolute;top:0;right:0;background:transparent;border:none;backdrop-filter:none;padding:0.625rem 0.875rem;}
 #topbar.bare #stepIcon,#topbar.bare #stepName,#topbar.bare #dots{display:none;}
@@ -467,6 +476,7 @@ canvas.chart{width:100%;height:10.625rem;}
         <button class="hs-btn" id="btnCal">📅 나의 기록 보기</button>
         <button class="hs-btn" id="btnTeacher">📊 교사용 데이터</button>
         <button class="hs-btn" id="btnPrac">🔁 구간 반복 연습</button>
+        <button class="hs-btn hs-layout" id="btnLayout">🖼️ 화면 자리 맞추기</button>
         <a class="hs-btn hs-home" id="btnLauncher" href="../index.html">🏠 처음 화면으로</a>
         <div id="prefSlot"></div>
       </div>
@@ -527,6 +537,8 @@ canvas.chart{width:100%;height:10.625rem;}
         </div>
         <div id="camMsg"></div>
         <!-- 멈춤 안내: 손이 멈추거나 안 보이면 -->
+        <!-- 시작 전 화면 자리 맞추기: 카메라 영상만 켜고 상자를 끌어 옮긴 뒤 ✅ -->
+        <div id="layoutBar"><span>🖼️ <b>화면 자리 맞추기</b> · 상자를 끌어 옮기고 ⤡ 로 크기를 바꿔요</span><button type="button" id="btnLayoutDone">✅ 다 했어요</button></div>
         <div id="stallWarn"><div id="stallTx">어, 멈췄다!<br>다시 움직여 주세요!</div></div>
         <!-- 손 잠금: 손이 3초 보이면 시작 -->
         <div id="lockOverlay">
@@ -917,6 +929,7 @@ function show(id){
   $$('.screen').forEach(s=>s.classList.remove('on'));
   $(id).classList.add('on');
   $('#topbar').classList.toggle('bare',id==='#scr-start');
+  document.documentElement.classList.toggle('cam-on',id==='#scr-cam');
   clearIdle();
 }
 function topbar(stepN){
@@ -1158,6 +1171,8 @@ if(window.MoveSize){
     if(!on){ ctls().forEach(c=>c.done()); placePrefAuto(); }   // 한 상자에서 ✅ 확정 → 모두 확정
     const any=ctls().some(c=>c.editing), g=$('#btnModelEdit');
     g.classList.toggle('on',any); g.textContent=any?'✅ 확정':'⚙️';
+    if(!any && S.layoutPreview){ endLayoutPreview(); return; }   // 자리 맞추기에서 ✅ 확정 → 시작 화면으로
+    Cam.hold(any && !S.layoutPreview);                          // 활동 중 편집: 그동안 진행·멈춤 안내 멈춤
   };
   const modelCtl=MoveSize.attach($('#modelBox'),'msz_hair_model',{max:3.5,onChange:sync});
   const prefCtl=prefBox?MoveSize.attach(prefBox,'msz_hair_pref',{resize:false,onChange:sync}):null;
@@ -1173,6 +1188,32 @@ if(window.MoveSize){
     if(modelOn) modelCtl.edit();
     if(prefOn) prefCtl.edit();
   });
+
+  /* 시작 전 화면 자리 맞추기: 카메라 화면을 미리 띄워(영상만, 손 인식 없음) 시범 영상·좋아하는 그림을 옮겨 둠 */
+  window.startLayoutPreview=async function(){
+    if(S.layoutPreview) return;
+    S.layoutPreview=true; AudioEng.unlock();
+    show('#scr-cam'); topbar(0);
+    $('#camStage').classList.add('layout-preview');
+    $('#camInstr').innerHTML='<span class="em">🖼️</span><span><b>화면 자리 맞추기</b> — 얼굴이 가려지지 않게 옮겨요</span>';
+    $('#prepBox').classList.add('hidden');
+    showModelGif(4);
+    modelCtl.edit();
+    if(prefCtl && window.PrefStim && PrefStim.hasImage()) prefCtl.edit();
+    await Cam.start();                     // 카메라가 없거나 막혀도 자리 맞추기는 됨
+    if(!S.layoutPreview) Cam.release();
+  };
+  window.endLayoutPreview=function(){
+    if(!S.layoutPreview) return;
+    S.layoutPreview=false;
+    ctls().forEach(c=>c.done());           // 이 기기에 저장
+    placePrefAuto();
+    $('#camStage').classList.remove('layout-preview');
+    hideModelGif(); Cam.release();
+    show('#scr-start'); topbar(0);
+  };
+  $('#btnLayout').addEventListener('click',()=>startLayoutPreview());
+  $('#btnLayoutDone').addEventListener('click',()=>endLayoutPreview());
 }
 
 /* ── 좋아하는 그림 자동 배치: 얼굴 가이드 동그라미를 가리지 않는 쪽, 그 빈 폭에 맞는 크기 ── */
@@ -1620,6 +1661,7 @@ const START_GRACE=3500;    // 단계·부위가 바뀐 직후에는 멈춤 안�
 const Cam=(()=>{
   const video=$('#camVideo'), canvas=$('#camCanvas'), ctx=canvas.getContext('2d');
   let hands=null, ready=false, running=false, firstResultAt=0;
+  let held=false, loopOn=false;   // held: 선생님이 화면 자리를 바꾸는 동안 진행·멈춤 안내를 멈춤
   let cfg=null;              // 현재 단계 구성
   let handsInFrame=[];       // [{palm(그림용으로 부드럽게), tips, angle, isRightHand}]
   let prevPts=[];            // 바로 앞 프레임의 손 위치(움직임 비교용)
@@ -1650,13 +1692,15 @@ const Cam=(()=>{
       if(typeof placePrefAuto==='function') placePrefAuto();   // 영상 비율이 정해진 뒤 좋아하는 그림 자리 다시 맞춤
       ready=true;
       let busy=false;
-      (function frameLoop(){
-        requestAnimationFrame(frameLoop);
-        if(running&&!busy&&video.readyState>=2){
-          busy=true;
-          hands.send({image:video}).catch(()=>{}).finally(()=>busy=false);
-        }
-      })();
+      if(!loopOn){ loopOn=true;       // 카메라를 껐다 다시 켜도 프레임 루프는 하나만
+        (function frameLoop(){
+          requestAnimationFrame(frameLoop);
+          if(running&&!busy&&video.readyState>=2){
+            busy=true;
+            hands.send({image:video}).catch(()=>{}).finally(()=>busy=false);
+          }
+        })();
+      }
       return true;
     }catch(e){ return false; }
   }
@@ -1741,6 +1785,7 @@ const Cam=(()=>{
     const t=now(), dt=Math.min((t-lastFrameT)/1000,.25); lastFrameT=t;   // 느린 기기(초당 4장 이상)도 시간이 제대로 가도록
     readHands(res,t);
     if(lock){ lockFrame(t); return; }
+    if(held){ setStall(false); AudioEng.stopAllLoops(); return; }   // 화면 자리 바꾸는 중: 시간·멈춤 안내 멈춤
     if(!cfg||finished) return;
 
     const i=order[zi], z=ZONES[i], zs=zonesState[i];
@@ -1965,7 +2010,19 @@ const Cam=(()=>{
     }
   }
 
-  return {start, configure, stop, camMsg, lockStart};
+  /* 선생님이 활동 중에 화면 자리를 바꾸는 동안 잠시 멈춤 → 끝나면 안내 유예 시간을 주고 이어서 */
+  function hold(on){
+    if(on===held) return;
+    held=on;
+    if(!on){ zoneT0=now(); lastMoveT=0; lastFrameT=now(); }
+  }
+  /* 카메라 끄기(시작 전 자리 맞추기를 마칠 때) */
+  function release(){
+    if(running) return;
+    if(video.srcObject){ video.srcObject.getTracks().forEach(t=>t.stop()); video.srcObject=null; }
+    ready=false;
+  }
+  return {start, configure, stop, camMsg, lockStart, hold, release};
 })();
 
 /* ═══ 4~7 단계 구성 ═══ */

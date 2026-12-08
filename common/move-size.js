@@ -30,7 +30,7 @@
         st.id = 'msz-css';
         st.textContent = `
 .msz-h{display:none;}
-.msz-edit{touch-action:none;cursor:grab;outline:0.25rem dashed #ffb300;outline-offset:0.25rem;}
+.msz-edit{touch-action:none;cursor:grab;outline:0.25rem dashed #ffb300;outline-offset:0.25rem;z-index:90!important;}   /* 바꾸는 동안은 빨간 멈춤 화면 등 다른 것보다 위 */
 .msz-edit.msz-drag{cursor:grabbing;box-shadow:0 0.625rem 1.875rem rgba(0,0,0,.45)!important;}
 .msz-edit .msz-h{position:absolute;display:flex;align-items:center;justify-content:center;z-index:5;
   background:#ffd54f;border:0.1875rem solid #fff;box-shadow:0 0.125rem 0.5rem rgba(0,0,0,.35);color:#5d4300;
