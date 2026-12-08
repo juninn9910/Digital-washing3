@@ -140,6 +140,7 @@ h1,h2,h3,.disp{font-family:'Body',sans-serif; font-weight:400; letter-spacing:0.
 .hs-items .seg{position:relative;flex:0 1 9.375rem;min-height:7.5rem;background:rgba(255,255,255,0.92);border:0.25rem solid transparent;
   border-radius:1.625rem;box-shadow:0 0.5rem 1.25rem rgba(11,108,140,0.14);font-size:1.2rem;color:#37474f;transition:0.2s;}
 .hs-items .seg .em{font-size:2.6rem;}
+.hs-items .seg .hairPic{width:3.75rem;height:3.75rem;object-fit:contain;display:block;margin-bottom:0.125rem;pointer-events:none;}   /* 단발·장발 그림 */
 .hs-items .seg.sel{border-color:var(--aqua);background:#E4F6FB;color:var(--deep);transform:scale(1.05);box-shadow:0 0.625rem 1.625rem rgba(42,167,201,0.3);}
 .hs-items .seg.sel::after{content:'✓';position:absolute;top:-0.625rem;right:-0.625rem;width:2.125rem;height:2.125rem;border-radius:50%;
   background:var(--aqua);color:#fff;font-size:1.3rem;display:flex;align-items:center;justify-content:center;box-shadow:0 0.1875rem 0.5rem rgba(0,0,0,0.2);}
@@ -448,8 +449,8 @@ canvas.chart{width:100%;height:10.625rem;}
         <input type="text" id="inName" class="hs-name" maxlength="10" placeholder="이름을 써 주세요">
         <div class="hs-label">💇 머리 길이</div>
         <div class="segRow hs-items" id="segHair">
-          <button class="seg sel" data-v="short"><span class="em">💇‍♂️</span>단발<small>샴푸 1번</small></button>
-          <button class="seg" data-v="long"><span class="em">👩‍🦱</span>장발<small>샴푸 2번</small></button>
+          <button class="seg sel" data-v="short"><img class="hairPic" src="img/hair-short.webp" alt="">단발<small>샴푸 1번</small></button>
+          <button class="seg" data-v="long"><img class="hairPic" src="img/hair-long.webp" alt="">장발<small>샴푸 2번</small></button>
         </div>
         <div class="hs-sec">
           <span class="hs-sec-label">⏱ 부위별 시간</span>
