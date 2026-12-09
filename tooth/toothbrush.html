@@ -554,6 +554,7 @@ html.cam-on { font-size:clamp(8px, min(1.55vw, 2vh), 40px); }
 <script src="../common/sound-file.js"></script>
 <script src="../common/gas-sync.js"></script>
 <script src="../common/student-filter.js"></script>
+<script src="../common/voice-ko.js"></script>
 
 <!-- 닦을 구간 고르기 (준비 화면 '🦷 닦을 구간 · 고르기') -->
 <div id="stage-pick" role="dialog" aria-label="닦을 구간 고르기">
@@ -1147,20 +1148,7 @@ function stopBrush() {
 // ════════════════════════════════════════
 const synth = window.speechSynthesis;
 
-// 기기에 설치된 한국어 음성 중 품질 좋은 것을 자동 선택
-// (Google/프리미엄 음성 우선 — 기기마다 설치된 음성이 다르기 때문)
-let koVoice = null;
-function pickVoice() {
-    const vs = synth.getVoices();
-    if (!vs || !vs.length) return;
-    const ko = vs.filter(v => (v.lang || '').toLowerCase().startsWith('ko'));
-    if (!ko.length) return;
-    koVoice = ko.find(v => /google/i.test(v.name))
-           || ko.find(v => /premium|enhanced|natural|neural/i.test(v.name))
-           || ko[0];
-}
-pickVoice();
-synth.onvoiceschanged = pickVoice;
+// 한국어 음성 고르기·읽기는 common/voice-ko.js(KoVoice)가 맡음 — 태블릿에서도 한국어 음성으로
 
 // 음성 안내 크기(0~100, 0 = 끔) — 머리 감기와 같은 값을 씀(이 기기에 저장: dw_voice_vol). 설정 ⚙️에서 조절
 function voiceVol() {
@@ -1180,22 +1168,15 @@ function onVoiceVol(v, done) {
     else if (done) speak('이 크기로 안내할게요.');   // 손을 떼면 그 크기로 한 번 들려줌
 }
 function speak(text) {
-    synth.cancel();
     const vol = voiceVol();
-    if (vol <= 0) return;
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ko-KR'; u.rate = 1.0; u.pitch = 1.1; u.volume = vol / 100;
-    if (koVoice) u.voice = koVoice;
-    synth.speak(u);
+    if (vol <= 0) { synth.cancel(); return; }
+    KoVoice.speak(text, { volume: vol / 100, rate: 1.0, pitch: 1.1 });
 }
 function speakWarn() {
     if (synth.speaking) return;
     const vol = voiceVol();
     if (vol <= 0) return;
-    const u = new SpeechSynthesisUtterance('어, 멈췄다! 다시 슥삭슥삭 움직여 주세요!');
-    u.lang = 'ko-KR'; u.rate = 1.0; u.pitch = 1.1; u.volume = vol / 100;
-    if (koVoice) u.voice = koVoice;
-    synth.speak(u);
+    KoVoice.speak('어, 멈췄다! 다시 슥삭슥삭 움직여 주세요!', { volume: vol / 100, rate: 1.0, pitch: 1.1, interrupt: false });
 }
 
 // ════════════════════════════════════════
@@ -1727,7 +1708,7 @@ async function startBrushing() {
 async function beginCameraSession() {
     ensureAudio();
     playStart();
-    synth.speak(new SpeechSynthesisUtterance(''));
+    { const u0 = new SpeechSynthesisUtterance(''); u0.lang = 'ko-KR'; synth.speak(u0); }   // 아이패드: 첫 터치 때 음성 깨우기(한국어로)
     initGerms();
 
     recSave(false);   // 이전 회차가 저장되지 않았다면 부분 수행으로 보관
