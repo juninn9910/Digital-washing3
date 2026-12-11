@@ -1,0 +1,36 @@
+/* ════════════════════════════════════════════════════════════
+ *  글꼴
+ *   · 본문 'Body'  : 북엔드 바탕 (© (주)북엔드, 제작 Design210) — 보통(Regular), 굵게(600 이상)는 SemiBold
+ *   · 제목 'Title' : KCC한빛체 (© 한국저작권위원회, 제작 YoonDesign)
+ *   · 두 글꼴 모두 SIL Open Font License 1.1 — 허락서 fonts/OFL.txt
+ *  제목에 해당하는 곳은 아래 목록에서 한 번에 지정합니다(페이지마다 없는 이름은 그냥 지나감).
+ *  파일 경로(file://, USB)로 열면 크롬이 글꼴 파일을 막으므로 font-data.js(내장본)가 대신합니다.
+ * ════════════════════════════════════════════════════════════ */
+@font-face { font-family:'Body';  src:url('fonts/BookendBatang-Regular.otf')  format('opentype'); font-weight:100 550; font-display:swap; }
+@font-face { font-family:'Body';  src:url('fonts/BookendBatang-SemiBold.otf') format('opentype'); font-weight:551 900; font-display:swap; }
+@font-face { font-family:'Title'; src:url('fonts/KCC-Hanbit.otf')             format('opentype'); font-weight:100 900; font-display:swap; }
+
+/* ── 제목 = KCC한빛체 ── */
+h1, h2, h3, .disp,
+.app-title, .act-name,                                                   /* 첫 화면 */
+.prep-title, .intro-title, .cal-title, .cal-month-title, .prac-title,    /* 양치 */
+.spit-title, .pause-msg, .current-task, .stamp, .t-card-title, .settings-title,
+#logo .big, #stepName, #finalTitle, #calTitle, #winOverlay .tx,         /* 머리 감기 */
+#rotateHint .tx, .zsTitle,
+.big-step .t, .s7 .nm, .tool .nm, .act-hd .nm, .qrbox .t                 /* 사용 설명서 */
+{ font-family:'Title', 'Body', "Malgun Gothic", sans-serif !important; font-weight:400 !important; }
+
+/* 제목 안의 글자 조각(예: 색이 다른 '디지털')도 제목 글꼴로 — 페이지의 '* { 본문 글꼴 }' 규칙보다 우선 */
+:is(h1, h2, h3, .disp, .app-title, .act-name, .prep-title, .intro-title, .cal-title, .cal-month-title, .prac-title,
+    .spit-title, .pause-msg, .current-task, .stamp, .t-card-title, .settings-title,
+    #logo .big, #stepName, #finalTitle, #calTitle, #winOverlay .tx, #rotateHint .tx, .zsTitle,
+    .big-step .t, .s7 .nm, .tool .nm, .act-hd .nm, .qrbox .t) *
+{ font-family:inherit !important; font-weight:inherit !important; }
+
+/* 웹앱 화면(첫 화면·양치·머리 감기: <html class="font-hanbit">)은 모든 글자를 KCC한빛체로 — 사용 설명서는 제외.
+   한빛체는 이미 굵은 글꼴이라, 굵게(bold) 표시를 브라우저가 억지로 더 두껍게 만들지 않도록 함 */
+html.font-hanbit { font-synthesis:none; }
+html.font-hanbit body, html.font-hanbit body * { font-family:'Title', "Malgun Gothic", sans-serif !important; }
+
+/* 문단 끝에 한 글자만 외롭게 남지 않도록 (크롬·엣지 117+) */
+body { text-wrap: pretty; }

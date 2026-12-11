@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko" class="font-hanbit">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>디지털 위생교육</title>
+    <link rel="icon" type="image/png" href="common/favicon.png">
+    <link rel="apple-touch-icon" href="common/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <!-- 글꼴: 본문 북엔드 바탕 · 제목 KCC한빛체 (파일 경로로 열면 내장본 사용) -->
+    <link rel="stylesheet" href="common/font.css">
+    <script src="common/fit-line.js" defer></script>   <!-- 한두 글자 줄바꿈 → 자간 좁혀 한 줄로 -->
+    <script>if(location.protocol==='file:')document.write('<script src="common/font-data.js"><\/script>');</script>
+    <link rel="icon" type="image/png" sizes="192x192" href="common/icon-192.png">
+    <meta name="theme-color" content="#26a69a">
+    <meta name="description" content="카메라가 손 움직임을 보면서 양치·머리 감기를 혼자서 연습하도록 도와주는 특수교육 웹앱">
+    <!-- 카톡·메신저 등에 주소를 붙였을 때 보이는 미리보기 -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="디지털 위생교육">
+    <meta property="og:description" content="카메라가 손 움직임을 보면서 양치·머리 감기를 혼자서 연습하도록 도와주는 특수교육 웹앱">
+    <meta property="og:image" content="https://daily-living-two.vercel.app/common/og-image.png">
+    <meta property="og:url" content="https://daily-living-two.vercel.app/">
+    <meta name="twitter:card" content="summary_large_image">
+    <style>
+        * { box-sizing:border-box; margin:0; padding:0; font-family:'Body',"Malgun Gothic",sans-serif; user-select:none; -webkit-user-select:none; }
+        html, body { width:100%; min-height:100%; }
+        body { background:linear-gradient(160deg,#e8fbf9 0%,#d4f4f0 55%,#c5edf5 100%); color:#0f3d3e; }
+
+        #launcher { position:relative; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2rem 1rem 1.5rem; overflow:hidden; }
+        #launcher > *:not(.bubbles) { position:relative; z-index:1; }
+
+        .bubbles { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+        .bubbles span { position:absolute; bottom:-4.375rem; border-radius:50%; background:rgba(255,255,255,0.45); border:0.125rem solid rgba(255,255,255,0.85); animation:bubble-rise linear infinite; }
+        .bubbles span:nth-child(1){ left:8%;  width:1.625rem; height:1.625rem; animation-duration:11s; }
+        .bubbles span:nth-child(2){ left:22%; width:0.875rem; height:0.875rem; animation-duration:9s;  animation-delay:2s; }
+        .bubbles span:nth-child(3){ left:38%; width:2.125rem; height:2.125rem; animation-duration:13s; animation-delay:1s; }
+        .bubbles span:nth-child(4){ left:58%; width:1.125rem; height:1.125rem; animation-duration:8s;  animation-delay:3s; }
+        .bubbles span:nth-child(5){ left:74%; width:1.75rem; height:1.75rem; animation-duration:12s; animation-delay:0.5s; }
+        .bubbles span:nth-child(6){ left:88%; width:1rem; height:1rem; animation-duration:10s; animation-delay:2.5s; }
+        @keyframes bubble-rise { to { transform:translateY(-110vh); } }
+        @media (prefers-reduced-motion:reduce) { .bubbles { display:none; } }
+
+        /* 니니져니 인사 */
+        .hero { display:flex; align-items:flex-end; justify-content:center; gap:0.875rem; margin-bottom:0.625rem; }   /* 왼쪽 나 · 가운데 말풍선 · 오른쪽 동료 */
+        .hero > img { height:7.375rem; width:auto; display:block; filter:drop-shadow(0 0.375rem 0.5rem rgba(15,61,62,0.18)); }
+        .hero-bubble { position:relative; margin-bottom:3.875rem; padding:0.5625rem 1.125rem; background:#fff; border:0.1875rem solid #26a69a; border-radius:1.25rem; font-size:1.05rem; font-weight:800; color:#00695f; white-space:nowrap; box-shadow:0 0.25rem 0.75rem rgba(15,61,62,0.12); }
+        /* 양쪽 캐릭터를 향한 꼬리 (좌우 대칭) */
+        /* 말풍선 글씨: KCC도담도담체(OFL)로 그린 그림 — 글꼴 파일 대신 가벼운 그림(16KB)으로.
+           문구를 바꾸면 common/bubble-text.png 를 다시 만들어야 해요 */
+        .hero-bubble { display:flex; align-items:center; gap:0.4em; }
+        .hero-bubble .hand { height:1.6em; width:auto; display:block; }
+        .hero-bubble::before, .hero-bubble::after { content:""; position:absolute; bottom:0.375rem; border:0.5rem solid transparent; }
+        /* 꼬리 끝을 말풍선 아래로 살짝 겹쳐(테두리보다 깊게) 틈이 보이지 않게 */
+        .hero-bubble::before { left:-0.55rem; border-right:0.8rem solid #26a69a; border-left:0; }
+        .hero-bubble::after  { right:-0.55rem; border-left:0.8rem solid #26a69a; border-right:0; }
+        /* 꼬리는 말풍선 뒤로 — 둥근 테두리가 꼬리 위에 오도록 (말풍선에는 z-index를 주지 않아야 함) */
+        .hero-bubble::before, .hero-bubble::after { z-index:-1; }
+
+        /* 머리글 */
+        .app-title { margin-top:0.875rem; font-size:clamp(2.2rem, 5.5vw, 3.3rem); font-weight:800; letter-spacing:-0.0625rem; text-align:center; line-height:1.15; }
+        .app-title .accent { background:linear-gradient(135deg,#26a69a 0%,#2aa7c9 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+        .app-title .em { display:block; font-size:clamp(2.4rem, 6vw, 3.4rem); margin-bottom:0.375rem; }
+        .app-sub { margin-top:0.625rem; font-size:clamp(1rem, 2.2vw, 1.2rem); font-weight:bold; color:#26a69a; text-align:center; word-break:keep-all; }
+
+        /* 활동 버튼 */
+        .act-row { display:flex; gap:1.5rem; margin-top:2.125rem; flex-wrap:wrap; justify-content:center; width:min(47.5rem,100%); }
+        .act-card { flex:1 1 18.75rem; max-width:22.5rem; display:flex; flex-direction:column; align-items:center; text-decoration:none; color:inherit;
+                    padding:1.875rem 1.375rem 1.625rem; background:rgba(255,255,255,0.95); border:0.25rem solid transparent; border-radius:1.875rem;
+                    box-shadow:0 0.625rem 1.625rem rgba(15,61,62,0.14); transition:transform .2s, border-color .2s, box-shadow .2s; }
+        .act-card:hover, .act-card:focus-visible { transform:translateY(-0.375rem); outline:none; }
+        .act-card.tooth:hover, .act-card.tooth:focus-visible { border-color:#26a69a; box-shadow:0 0.875rem 2rem rgba(38,166,154,0.3); }
+        .act-card.hair:hover,  .act-card.hair:focus-visible  { border-color:#2aa7c9; box-shadow:0 0.875rem 2rem rgba(42,167,201,0.3); }
+        .act-icon { width:6.875rem; height:6.875rem; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:4rem; margin-bottom:0.875rem; }
+        .act-icon img { width:82%; height:82%; object-fit:contain; display:block; filter:drop-shadow(0 0.25rem 0.375rem rgba(15,61,62,0.15)); }
+        .tooth .act-icon { background:#e0f5f1; }
+        .hair  .act-icon { background:#e1f3f9; }
+        .act-name { font-size:2.375rem; font-weight:800; line-height:1.2; white-space:nowrap; }   /* 부제 없이 제목만 크게 */
+        .act-go { margin-top:1.125rem; padding:0.75rem 2.5rem; border-radius:62.4375rem; color:#fff; font-size:1.2rem; font-weight:bold; }
+        .tooth .act-go { background:linear-gradient(135deg,#26a69a,#00bfa5); box-shadow:0 0.375rem 1rem rgba(0,191,165,0.35); }
+        .hair  .act-go { background:linear-gradient(135deg,#2aa7c9,#0b8cb0); box-shadow:0 0.375rem 1rem rgba(42,167,201,0.35); }
+
+        /* 바닥글 */
+        .footer { margin-top:1.875rem; width:min(56.25rem,100%); text-align:center; color:#3d6b62; }
+        .manual-btn { display:inline-flex; align-items:center; gap:0.5rem; padding:0.6875rem 1.625rem; border-radius:1.875rem; background:rgba(255,255,255,0.9); border:0.1875rem solid #26a69a; color:#00897b; font-size:1.05rem; font-weight:bold; text-decoration:none; box-shadow:0 0.25rem 0.75rem rgba(15,61,62,0.1); transition:.2s; }
+        .manual-btn:hover { background:#e6faf5; transform:translateY(-0.125rem); }
+        .f-env  { margin-top:0.875rem; font-size:0.92rem; font-weight:bold; color:#00695f; word-break:keep-all; }
+        .f-cam  { margin-top:0.375rem; font-size:0.8rem; line-height:1.55; word-break:keep-all; }
+
+        /* 만든 사람 · 저작권 */
+        .maker { margin-top:0.875rem; display:inline-flex; align-items:center; gap:0.75rem; padding:0.5rem 1.125rem 0.5rem 0.625rem; background:rgba(255,255,255,0.85); border-radius:1.375rem; box-shadow:0 0.1875rem 0.625rem rgba(15,61,62,0.08); text-align:left; }
+        .maker img { height:4rem; width:auto; display:block; border-radius:0.75rem; }
+        .maker-copy { font-size:0.78rem; font-weight:bold; color:#5b8079; }
+
+        /* 한 화면에 들어오는 기본 배치 */
+        #launcher { padding-top:1.125rem; padding-bottom:0.875rem; }
+        .app-title { margin-top:0.25rem; }
+        .app-title .em { display:none; }
+        .act-row { margin-top:1.375rem; }
+        .act-card { padding:1.25rem 1.25rem 1.125rem; }
+        .act-icon { width:5rem; height:5rem; font-size:3rem; margin-bottom:0.625rem; }
+        .act-go { margin-top:0.75rem; padding:0.625rem 2.25rem; }
+        .footer { margin-top:1.125rem; }
+        .f-env { margin-top:0.625rem; }
+        .maker { margin-top:0.625rem; padding:0.3125rem 0.875rem 0.3125rem 0.5rem; }
+        .maker img { display:none; }
+        .maker { padding:0.375rem 1rem; }
+        .hero { margin-bottom:0.375rem; }
+        .hero > img { height:5.125rem; }
+        .hero-bubble { margin-bottom:2.625rem; font-size:0.95rem; padding:0.4375rem 0.8125rem; }
+
+        /* 화면 배율: 1280×800 화면에서 16px 기준. 작은 노트북은 줄이고, 큰 모니터·전자칠판은 비율대로 키움 */
+        html { font-size:clamp(12px, min(1.95vw, 2vh), 40px); }
+        /* 휴대폰 세로: 글자를 읽기 좋은 크기로 두고 아래로 스크롤 */
+        @media (max-width:600px) and (orientation:portrait) { html { font-size:15px; } }
+    </style>
+</head>
+<body>
+<div id="launcher">
+    <div class="bubbles" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+    <div class="hero">
+        <img src="common/ninijeoni-left.png" alt="휠체어에 앉아 손을 흔드는 선생님">
+        <div class="hero-bubble"><img class="hand" src="common/bubble-text.png" alt="안녕! 같이 연습해요"><span aria-hidden="true">👋</span></div>
+        <img src="common/ninijeoni-right.png" alt="손을 흔드는 동료 선생님">
+    </div>
+    <h1 class="app-title"><span class="accent">디지털</span> 위생교육</h1>
+    <div class="app-sub">카메라가 손 움직임을 보면서, 혼자서 하는 연습을 도와줘요.</div>
+
+    <div class="act-row">
+        <a class="act-card tooth" href="tooth/toothbrush.html">
+            <div class="act-icon" aria-hidden="true"><img src="common/act-tooth.png" alt=""></div>
+            <div class="act-name">양치하기</div>
+            <div class="act-go">시작 ▶</div>
+        </a>
+        <a class="act-card hair" href="hair/hairwash.html">
+            <div class="act-icon" aria-hidden="true"><img src="common/act-shampoo.png" alt=""></div>
+            <div class="act-name">머리 감기</div>
+            <div class="act-go">시작 ▶</div>
+        </a>
+    </div>
+
+    <div class="footer">
+        <a class="manual-btn" href="manual/index.html">📖 사용 설명서</a>
+        <div class="f-env">웹캠이 있는 PC·노트북·태블릿에서 Chrome 또는 Edge로 실행해 주세요.</div>
+        <div class="f-cam">📷 손동작 인식을 위해 카메라를 사용합니다. 영상은 기기 안에서만 처리되며 저장·전송되지 않습니다. 기록과 넣은 그림은 이 기기에 저장되고, 선생님이 구글 시트를 연결한 경우에만 기록을 그 시트로 보냅니다.</div>
+        <div class="maker">
+            <img src="common/ninijeoni.png" alt="니니져니 캐릭터">
+            <div>
+                <div class="maker-copy">© 2026 니니져니. All rights reserved.</div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
