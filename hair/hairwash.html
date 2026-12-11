@@ -165,6 +165,7 @@ h1,h2,h3,.disp{font-family:'Body',sans-serif; font-weight:400; letter-spacing:0.
 .hs-home{font-size:1rem;padding:0.6875rem 1.25rem;color:#4C7484;border-color:#BFDEE7;}
 /* '화면 자리 맞추기' 버튼만 노란색 (전에는 이름이 .hs-layout 이라 카드·버튼을 감싼 상자까지 노랗게 칠해졌음) */
 .hs-placebtn{font-size:1rem;padding:0.6875rem 1.25rem;color:#8d6e00;border-color:#ffb300;background:#fff8e1;}
+.hs-guidebtn{font-size:1rem;padding:0.6875rem 1.25rem;}
 #layoutBar{position:absolute;left:50%;bottom:0.75rem;transform:translateX(-50%);z-index:95;display:none;align-items:center;gap:0.875rem;
   max-width:calc(100% - 1.5rem);padding:0.625rem 0.75rem 0.625rem 1.25rem;background:rgba(255,255,255,0.96);border:0.1875rem solid #ffb300;
   border-radius:1.875rem;box-shadow:0 0.5rem 1.5rem rgba(0,0,0,0.3);font-size:1.05rem;color:#5d4300;word-break:keep-all;}
@@ -327,9 +328,17 @@ input[type=text]:focus{outline:none;border-color:var(--aqua);}
 #stallTx{font-family:'Body';font-size:2.75rem;color:#fff;text-align:center;line-height:1.4;word-break:keep-all;text-shadow:0 0.125rem 0.375rem rgba(0,0,0,.35);}
 @keyframes stallFlash{from{opacity:.6;}to{opacity:.9;}}
 #camSub{margin-top:0.625rem;}
-/* ── 준비(손 잠금)·민감도 ── */
-#prepBox{display:flex;flex-direction:column;gap:0.625rem;}
-#prepMsg{font-family:'Body';font-size:1.375rem;background:#fff;border:0.1875rem solid var(--sun);border-radius:1rem;padding:0.75rem 0.875rem;text-align:center;word-break:keep-all;}
+/* ── 준비(얼굴 동그라미 → 손 잠금)·얼굴 가이드 설정·민감도 ── */
+#prepBox,#guideCtl{display:flex;flex-direction:column;gap:0.625rem;}
+#prepMsg,#prepMsg2{font-family:'Body';font-size:1.375rem;background:#fff;border:0.1875rem solid var(--sun);border-radius:1rem;padding:0.75rem 0.875rem;text-align:center;word-break:keep-all;}
+#prepCall{font-family:'Body';font-size:1.1875rem;color:#B45309;background:#FFF3D6;border:0.1875rem solid #F5C445;border-radius:1rem;padding:0.625rem 0.75rem;text-align:center;word-break:keep-all;}
+.guideRow{display:flex;gap:0.625rem;align-items:center;}
+.guideRow .btn{flex:1;min-height:4rem;}
+#btnRecal{min-height:3.5rem;font-size:1.1875rem;}
+/* 선생님 버튼: 2초 길게 눌러야 동작 — 누르는 동안 노란 게이지가 차오름 */
+.hold-btn{position:relative;touch-action:none;}
+.hold-btn.holding{background-image:linear-gradient(rgba(255,197,61,.85),rgba(255,197,61,.85));background-repeat:no-repeat;background-size:0% 100%;animation:holdFill 2s linear forwards;}
+@keyframes holdFill{to{background-size:100% 100%;}}
 .zoneHud.now{border-color:var(--sun);box-shadow:0 0 0 0.1875rem rgba(255,197,61,.35);}
 .fHint{font-family:'Body';font-size:0.875rem;color:var(--sub);}
 #camSensRow{display:flex;align-items:center;gap:0.5rem;background:#fff;border:0.1562rem solid var(--line);border-radius:1rem;padding:0.375rem 0.625rem;}
@@ -483,6 +492,7 @@ canvas.chart{width:100%;height:10.625rem;}
         <button class="hs-btn" id="btnTeacher">📊 교사용 데이터</button>
         <button class="hs-btn" id="btnPrac">🔁 구간 반복 연습</button>
         <button class="hs-btn hs-placebtn" id="btnLayout">🖼️ 화면 자리 맞추기</button>
+        <button class="hs-btn hs-guidebtn" id="btnGuideSet">⚙️ 얼굴 가이드 설정 (교사)</button>
         <a class="hs-btn hs-home" id="btnLauncher" href="../index.html">🏠 처음 화면으로</a>
         <div id="prefSlot"></div>
       </div>
@@ -556,9 +566,22 @@ canvas.chart{width:100%;height:10.625rem;}
       </div>
       <div id="camSide">
         <div class="instr" id="camInstr"><span class="em">🫧</span><span>손으로 머리 곳곳을 문질러 거품을 내요!</span></div>
-        <!-- 준비(손 잠금) 때만 보이는 안내 -->
+        <!-- 준비 때만 보이는 안내: ① 얼굴 동그라미 → 두 손 머리 위 ② 손 잠금(손이 3초 보이면 시작) -->
         <div id="prepBox" class="hidden">
-          <div id="prepMsg">🙌 손이 3초 동안 보이면 시작해요</div>
+          <div id="prepMsg">🙂 얼굴을 동그라미 안에 넣어 주세요</div>
+          <div id="prepCall" class="hidden">🙋 잘 안 보여요. 선생님을 불러 주세요</div>
+          <button class="btn sun big hold-btn hidden" id="btnPrepPass">👩‍🏫 선생님이 통과시키기</button>
+          <button class="btn ghost big hold-btn hidden" id="btnPrepSkip">건너뛰기</button>
+        </div>
+        <!-- 얼굴 가이드 설정(교사) 때만 보이는 패널 -->
+        <div id="guideCtl" class="hidden">
+          <div id="prepMsg2">🟡 동그라미를 끌어 얼굴 위치에 맞추세요</div>
+          <div class="guideRow">
+            <button class="btn ghost" id="gBigger">＋ 크게</button>
+            <button class="btn ghost" id="gSmaller">－ 작게</button>
+          </div>
+          <button class="btn sun big" id="gSave">💾 저장하기</button>
+          <button class="btn ghost big" id="gCancel">🏠 취소</button>
         </div>
         <!-- 민감도 즉시 조절 -->
         <div id="camSensRow">
@@ -581,6 +604,7 @@ canvas.chart{width:100%;height:10.625rem;}
             <div class="zlbl">🙆 뒷통수 <span class="ck"></span></div><div class="zGauge"><div class="zGerms"><span>🦠</span><span>🦠</span><span>🦠</span><span>🦠</span></div><div class="zFill"></div></div>
           </div>
         </div>
+        <button class="btn ghost" id="btnRecal">🎯 다시 맞추기</button>
         <div id="camSub"></div>
       </div>
     </div>
@@ -946,8 +970,8 @@ topbar(0);
 /* ── 이전 단계 / 처음으로 ── */
 function goPrevStage(){
   if(S.prac){ endPracticeEarly(); return; }   // 구간 연습 중이면 연습 설정 화면으로
-  const n=S._inLock||S.step;                  // 손 잠금 중이면 그 카메라 단계 기준으로 이전
-  S._inLock=0; S.gen++; $('#winOverlay').classList.remove('on');
+  const n=S._inPrep||S._inLock||S.step;       // 준비·손 잠금 중이면 그 카메라 단계 기준으로 이전
+  S._inPrep=0; S._inLock=0; S.gen++; $('#winOverlay').classList.remove('on');
   Say.stop(); clearIdle(); Cam.stop();
   if(faucetInst){ try{faucetInst.destroy();}catch(e){} faucetInst=null; }
   if(n<=1){ goHome(); return; }
@@ -1083,7 +1107,8 @@ function startSession(greet){
   S.hair=$('#segHair .sel').dataset.v;
   DB.profile={...DB.profile,name:S.name,hair:S.hair,sens:S.sens,voice:S.voice,sfx:S.sfx};
   S.session={date:new Date().toISOString(), name:S.name, sens:S.sens, steps:{}, sensLog:[], complete:false, saved:false};
-  S._s5water=false; S._lockDone=false; S._inLock=0; S.step=0; S.stepOpen=false;
+  S._s5water=false; S._prepDone=false; S._inPrep=0; S._lockDone=false; S._inLock=0; S.step=0; S.stepOpen=false;
+  Cam.setCal(null);
   if(greet) Say.speak(`${S.name}, 안녕하세요! 오늘은 혼자서 머리 감기에 도전해 볼 거예요.`,{force:true});
 }
 
@@ -1116,7 +1141,7 @@ function skipAllowed(){
 }
 function openSkipMenu(){
   if(!skipAllowed()) return;
-  const cur=S.session ? (S._inLock||S.step||0) : 0;
+  const cur=S.session ? (S._inPrep||S._inLock||S.step||0) : 0;
   const g=$('#skipGrid'); g.innerHTML='';
   STEP_META.forEach(m=>{
     const b=document.createElement('button'); b.type='button';
@@ -1138,12 +1163,12 @@ function skipTo(n){
   Say.stop(); clearIdle(); Cam.stop(); hideModelGif(); AudioEng.stopAllLoops();
   $('#winOverlay').classList.remove('on'); $('#speechPop').classList.remove('on');
   if(faucetInst){ try{faucetInst.destroy();}catch(e){} faucetInst=null; }
-  const from = S._inLock || (S.stepOpen ? S.step : S.step+1);   // 아직 다 못 한 첫 단계
+  const from = S._inPrep || S._inLock || (S.stepOpen ? S.step : S.step+1);   // 아직 다 못 한 첫 단계
   endStep(S.step);
   const sk=new Set((S.session.skip||[]).filter(m=>m<n));          // 뒤로 돌아가면 다시 할 단계는 지움
   for(let m=Math.max(1,from); m<n; m++) sk.add(m);
   S.session.skip=[...sk].sort((a,b)=>a-b);
-  S._inLock=0; S._s5water=false; setLockUI(false);
+  S._inPrep=0; S._inLock=0; S._s5water=false; setLockUI(false);
   if(n===1) startStage1(); else if(n===2) startStage2(); else if(n===3) startStage3(); else startCamStage(n);
 }
 
@@ -1188,7 +1213,7 @@ if(window.MoveSize){
     show('#scr-cam'); topbar(0);
     $('#camStage').classList.add('layout-preview');
     $('#camInstr').innerHTML='<span class="em">🖼️</span><span><b>화면 자리 맞추기</b> — 얼굴이 가려지지 않게 옮겨요</span>';
-    $('#prepBox').classList.add('hidden');
+    $('#prepBox').classList.add('hidden'); $('#btnRecal').classList.add('hidden');
     showModelGif(4);
     modelCtl.edit();
     if(prefCtl && window.PrefStim && PrefStim.hasImage()) prefCtl.edit();
@@ -1630,10 +1655,11 @@ const ZONES=[
   {id:'right', hud:'#hud-right', lbl:'오른쪽 귀'},
   {id:'back',  hud:'#hud-back',  lbl:'뒷통수'},
 ];
-/* 좋아하는 그림 자리를 정할 때 피하는 얼굴 자리(화면 가운데 위쪽).
-   예전 '얼굴 가이드 설정'으로 저장해 둔 값이 있으면 그 자리를 씀 */
+/* 얼굴 동그라미 자리(화면 가운데 위쪽). '얼굴 가이드 설정(교사)'으로 저장한 값이 있으면 그 자리.
+   좋아하는 그림도 이 자리를 피해서 놓음 */
 function getGuide(){ const p=DB.profile;
   return p.guide||{cx:.5, cy:.36, rx:.17, ry:.24}; }
+function saveGuide(g){ const p=DB.profile; p.guide=g; DB.profile=p; }
 /* 부위당 시간(초): 거품 내기·헹구기 = 부위별 시간, 물기 닦기·말리기 = 그 절반 */
 function zoneSecFor(mode){ const s=S.zoneSec||20;
   return (mode==='towel'||mode==='dry') ? Math.max(5,Math.round(s/2)) : s; }
@@ -1663,6 +1689,9 @@ const Cam=(()=>{
   let stall={on:false, kind:'', lastVoice:0};
   let dryHold={x:0,y:0,t0:0,warned:false};
   let lock=null, lockWatch=null;   // 손 잠금 {start, lostAt, t0, onDone}
+  let CAL=null;              // 준비 단계에서 잰 머리 자리 {x,y,w,h} — 활동 중 점선 테두리로 보여 줌
+  let prep=null, prepWatch=null, lastResT=0;   // 준비 단계(얼굴 동그라미 → 두 손 머리 위) {phase, hold, samples[], guide, onDone}
+  let gedit=null;            // 얼굴 가이드 설정(교사) {g, drag}
   /* 손 위 도구 그림(수건·드라이기) — 사용자 제공 이미지 프리로드 */
   const towelImg=new Image(); towelImg.src=IMGS['수건활동'];   // 타올 단계용(새 그림)
   const dryerImg=new Image(); dryerImg.src=IMGS['드라이기'];
@@ -1740,6 +1769,7 @@ const Cam=(()=>{
   }
   function stop(){
     running=false; lock=null; clearInterval(lockWatch); lockWatch=null;
+    prep=null; clearInterval(prepWatch); prepWatch=null; if(gedit) guideEditEnd();
     setStall(false); $('#lockOverlay').classList.remove('on');
     AudioEng.stopAllLoops(); ctx.clearRect(0,0,canvas.width,canvas.height);
   }
@@ -1775,7 +1805,9 @@ const Cam=(()=>{
     if(!firstResultAt) firstResultAt=now();
     if(!running) return;
     const t=now(), dt=Math.min((t-lastFrameT)/1000,.25); lastFrameT=t;   // 느린 기기(초당 4장 이상)도 시간이 제대로 가도록
-    readHands(res,t);
+    readHands(res,t); lastResT=t;
+    if(prep){ prepFrame(t,dt); return; }       // 준비: 얼굴 동그라미 → 두 손 머리 위
+    if(gedit){ drawGuideEdit(); return; }       // 얼굴 가이드 설정(교사)
     if(lock){ lockFrame(t); return; }
     if(held){ setStall(false); AudioEng.stopAllLoops(); return; }   // 화면 자리 바꾸는 중: 시간·멈춤 안내 멈춤
     if(!cfg||finished) return;
@@ -1895,6 +1927,13 @@ const Cam=(()=>{
   function draw(dt,moving,t){
     const W=canvas.width,H=canvas.height;
     ctx.clearRect(0,0,W,H);
+    /* 머리 자리(준비 단계에서 잰 곳) 점선 테두리 — 활동 중에도 계속 보여 줌 */
+    if(CAL){
+      ctx.save();
+      ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.setLineDash([12,10]); ctx.lineWidth=3;
+      ctx.beginPath(); ctx.roundRect(CAL.x*W,CAL.y*H,CAL.w*W,CAL.h*H,22); ctx.stroke();
+      ctx.restore();
+    }
     /* 거품 내기: 손끝이 문지른 자리에 거품이 쌓임 */
     if(cfg.mode==='foam'){
       if(moving && handsInFrame.length && t-foamT>140){ foamT=t;
@@ -2002,6 +2041,148 @@ const Cam=(()=>{
     }
   }
 
+  /* ══ 준비 단계: 얼굴 동그라미 → 두 손 머리 위 2초 → 머리 자리·크기 잼 (그다음 손 잠금) ══ */
+  function textUnmirrored(tx,x,y,size=26){   // 캔버스가 거울 반전이라 글자만 다시 뒤집어 씀
+    ctx.save(); ctx.translate(x,y); ctx.scale(-1,1);
+    ctx.font=size+'px Title, sans-serif'; ctx.textAlign='center'; ctx.fillText(tx,0,0); ctx.restore();
+  }
+  function drawGuideOval(g,ok,hold){
+    const W=canvas.width,H=canvas.height;
+    ctx.save();
+    ctx.strokeStyle= ok?'rgba(39,174,122,1)':'rgba(255,255,255,.92)';
+    ctx.setLineDash(ok?[]:[14,10]); ctx.lineWidth=ok?7:4.5;
+    ctx.beginPath(); ctx.ellipse(g.cx*W,g.cy*H,g.rx*W,g.ry*H,0,0,7); ctx.stroke();
+    if(hold>0&&!ok){ // 두 손 유지 진행 링
+      ctx.setLineDash([]); ctx.strokeStyle='rgba(255,197,61,.95)'; ctx.lineWidth=7;
+      ctx.beginPath(); ctx.ellipse(g.cx*W,g.cy*H,g.rx*W+12,g.ry*H+12,0,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(hold/2,0,1)); ctx.stroke();
+    }
+    if(ok){ ctx.fillStyle='#fff'; textUnmirrored('✓',g.cx*W,g.cy*H+14,60); }
+    ctx.restore();
+  }
+  function prepFrame(t,dt){
+    const W=canvas.width,H=canvas.height;
+    ctx.clearRect(0,0,W,H);
+    const g=prep.guide;
+    if(prep.phase==='done'){ drawGuideOval(g,true,0); return; }
+    /* 10초 넘게 준비가 안 되면 선생님을 부르는 안내를 띄우고, 그때부터 선생님 통과·건너뛰기 버튼을 보여 줌 */
+    if(!prep.called && t-prep.t0>10000){ prep.called=true;
+      $('#prepCall').classList.remove('hidden');
+      $('#btnPrepPass').classList.remove('hidden'); $('#btnPrepSkip').classList.remove('hidden');
+      Say.speak('잘 안 보여요. 선생님을 불러 주세요.',{force:true}); }
+    if(prep.phase==='face'){
+      drawGuideOval(g,false,0);
+      if(t-prep.t0>3800){ prep.phase='hands';
+        $('#prepMsg').textContent='🙌 두 손을 머리 꼭대기에 올려 주세요';
+        Say.speak('이제 두 손을 머리 꼭대기에 올려 주세요.',{force:true}); }
+      return;
+    }
+    // phase 'hands': 동그라미 위쪽 띠에서 손이 2초 동안 보이면 통과
+    const yTop=g.cy-g.ry;
+    const ok=handsInFrame.filter(h=>
+      h.palm.y>yTop-.16 && h.palm.y<yTop+.13 && Math.abs(h.palm.x-g.cx)<g.rx+.22);
+    if(ok.length>=1){
+      prep.hold+=dt;
+      prep.samples.push({x:ok.reduce((a,h)=>a+h.palm.x,0)/ok.length,
+                         y:ok.reduce((a,h)=>a+h.palm.y,0)/ok.length,
+                         sep: ok.length>=2? Math.abs(ok[0].palm.x-ok[1].palm.x): null});
+      if(prep.samples.length>60) prep.samples.shift();
+    } else prep.hold=Math.max(0,prep.hold-dt*.8);
+    drawGuideOval(g,false,prep.hold);
+    handsInFrame.forEach(h=>{ ctx.fillStyle='rgba(255,255,255,.55)';
+      ctx.beginPath(); ctx.arc(h.palm.x*W,h.palm.y*H,22,0,7); ctx.fill(); });
+    if(prep.hold>=2){ prepSuccess(); }
+  }
+  function calFromSamples(g,samples){
+    let cx=g.cx, crownY=g.cy-g.ry, sep=null;
+    if(samples&&samples.length){
+      cx=samples.reduce((a,s)=>a+s.x,0)/samples.length;
+      crownY=samples.reduce((a,s)=>a+s.y,0)/samples.length;
+      const seps=samples.filter(s=>s.sep!==null).map(s=>s.sep);
+      if(seps.length) sep=seps.reduce((a,b)=>a+b,0)/seps.length;
+    }
+    const headW=clamp(sep? sep*1.5 : g.rx*2*1.4, .30, .62);
+    const cal={};
+    cal.w=headW;
+    cal.x=clamp(cx-headW/2, .01, 1-headW-.01);
+    cal.y=clamp(crownY-.04, 0, .5);
+    cal.h=clamp(headW*1.7, .42, 1-cal.y-.02);
+    return cal;
+  }
+  function prepEnd(){ clearInterval(prepWatch); prepWatch=null;
+    zoneT0=now(); lastMoveT=0; lastFrameT=now(); }   // 활동 중 '다시 맞추기'였으면 멈춤 안내는 잠깐 기다렸다가
+  function prepSuccess(fromButton){
+    if(!prep||prep.phase==='done') return;
+    prep.phase='done';
+    const cal=calFromSamples(prep.guide, fromButton?null:prep.samples);
+    $('#prepMsg').textContent='✅ 준비 완료! 참 잘했어요!';
+    ['#prepCall','#btnPrepPass','#btnPrepSkip'].forEach(s=>$(s).classList.add('hidden'));
+    AudioEng.ok();
+    Say.speak('참 잘했어요! 준비 완료!',{force:true});
+    const p=prep, done=prep.onDone;
+    setTimeout(()=>{ if(prep!==p) return;        // 그사이 '이전'·'처음으로'를 눌렀으면 그대로 끝
+      prep=null; prepEnd(); done&&done(cal); },1300);
+  }
+  function prepStart(opts){
+    prep={phase:'face', t0:now(), hold:0, samples:[], guide:opts.guide, onDone:opts.onDone, called:false};
+    running=true; lastFrameT=now(); setStall(false);
+    AudioEng.stopAllLoops();
+    $('#prepCall').classList.add('hidden');
+    $('#btnPrepPass').classList.add('hidden'); $('#btnPrepSkip').classList.add('hidden');
+    $('#prepMsg').textContent='🙂 얼굴을 동그라미 안에 넣어 주세요';
+    Say.speak('얼굴을 동그라미 안에 넣어 주세요.',{force:true});
+    // 손 인식 엔진이 늦거나 못 불러와도 동그라미는 보이고, 10초 뒤 선생님 버튼이 나오게
+    clearInterval(prepWatch);
+    prepWatch=setInterval(()=>{
+      if(!prep){ clearInterval(prepWatch); prepWatch=null; return; }
+      const t=now(); if(t-lastResT>600){ handsInFrame=[]; prepFrame(t,0); }
+    },300);
+  }
+  function prepSkip(){ if(!prep) return; const done=prep.onDone; prep=null;
+    prepEnd(); done&&done(undefined); }
+
+  /* ══ 얼굴 가이드 설정(교사): 끌어서 옮기기 + 크게·작게, 이 기기에 저장 ══ */
+  function ptToLm(e){
+    // 화면 좌표 → 캔버스(object-fit:cover) → 거울 반전된 손 인식 좌표
+    const r=$('#camStage').getBoundingClientRect();
+    const Cw=canvas.width,Ch=canvas.height;
+    const scale=Math.max(r.width/Cw, r.height/Ch);
+    const ox=(Cw-r.width/scale)/2, oy=(Ch-r.height/scale)/2;
+    const cx=ox+(e.clientX-r.left)/scale, cy=oy+(e.clientY-r.top)/scale;
+    return {x:1-cx/Cw, y:cy/Ch};   // 거울 반전 보정
+  }
+  function drawGuideEdit(){
+    if(!gedit) return;
+    const W=canvas.width,H=canvas.height;
+    ctx.clearRect(0,0,W,H);
+    drawGuideOval(gedit.g,false,0);
+    ctx.fillStyle='rgba(255,255,255,.9)';
+    textUnmirrored('여기에 얼굴',gedit.g.cx*W,gedit.g.cy*H+8,26);
+  }
+  function guideEditStart(opts){
+    gedit={g:{...opts.guide}};
+    running=true; lastFrameT=now();
+    const stage=$('#camStage');
+    gedit._down=e=>{ gedit.drag=true; gedit._move(e); };
+    gedit._move=e=>{ if(!gedit||!gedit.drag)return;
+      const p=ptToLm(e); gedit.g.cx=clamp(p.x,.15,.85); gedit.g.cy=clamp(p.y,.15,.8); drawGuideEdit(); };
+    gedit._up=()=>{ if(gedit)gedit.drag=false; };
+    stage.addEventListener('pointerdown',gedit._down);
+    stage.addEventListener('pointermove',gedit._move);
+    stage.addEventListener('pointerup',gedit._up);
+    stage.addEventListener('pointercancel',gedit._up);
+    drawGuideEdit();
+  }
+  function guideEditEnd(){
+    if(!gedit)return null;
+    const stage=$('#camStage');
+    stage.removeEventListener('pointerdown',gedit._down);
+    stage.removeEventListener('pointermove',gedit._move);
+    stage.removeEventListener('pointerup',gedit._up);
+    stage.removeEventListener('pointercancel',gedit._up);
+    const g=gedit.g; gedit=null; return g;
+  }
+  function guideResize(f){ if(gedit){ gedit.g.rx=clamp(gedit.g.rx*f,.08,.32); gedit.g.ry=clamp(gedit.g.ry*f,.1,.4); drawGuideEdit(); } }
+
   /* 선생님이 활동 중에 화면 자리를 바꾸는 동안 잠시 멈춤 → 끝나면 안내 유예 시간을 주고 이어서 */
   function hold(on){
     if(on===held) return;
@@ -2014,7 +2195,10 @@ const Cam=(()=>{
     if(video.srcObject){ video.srcObject.getTracks().forEach(t=>t.stop()); video.srcObject=null; }
     ready=false;
   }
-  return {start, configure, stop, camMsg, lockStart, hold, release};
+  return {start, configure, stop, camMsg, lockStart, hold, release,
+          prepStart, prepSuccess, prepSkip,
+          guideEditStart, guideEditEnd, guideResize,
+          setCal(c){CAL=c||null;}, getCal(){return CAL;}};
 })();
 
 /* ═══ 4~7 단계 구성 ═══ */
@@ -2091,13 +2275,93 @@ $('#camSensRow').addEventListener('click',e=>{
   const lbl={high:'민감',low:'둔감'}[S.sens];
   Cam.camMsg('📷 민감도를 "'+lbl+'"으로 바꿨어요');
 });
-function setLockUI(on){
+/* 준비 안내 칸을 보이면 부위 목록·민감도·다시 맞추기는 숨김 */
+function setPrepUI(on){
   $('#prepBox').classList.toggle('hidden',!on);
   $('#zoneList').classList.toggle('hidden',on);
   $('#camSensRow').classList.toggle('hidden',on);
+  $('#btnRecal').classList.toggle('hidden',on);
 }
+function setLockUI(on){
+  setPrepUI(on);
+  if(on){ $('#prepMsg').textContent='🙌 손이 3초 동안 보이면 시작해요';
+    ['#prepCall','#btnPrepPass','#btnPrepSkip'].forEach(s=>$(s).classList.add('hidden')); }
+}
+/* 선생님 버튼: 2초 길게 눌러야 동작 (학생이 지나가며 누르는 것을 막음) */
+function longPress(el, fn, ms=2000){
+  let timer=null;
+  const start=e=>{ if(timer) return; e.preventDefault(); el.classList.add('holding');
+    timer=setTimeout(()=>{ timer=null; el.classList.remove('holding'); AudioEng.ok(); fn(); }, ms); };
+  const cancel=()=>{ if(timer){ clearTimeout(timer); timer=null; } el.classList.remove('holding'); };
+  el.addEventListener('pointerdown', start);
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev, cancel));
+  el.addEventListener('click', e=>e.preventDefault());
+  el.addEventListener('contextmenu', e=>e.preventDefault());
+}
+longPress($('#btnPrepPass'), ()=>Cam.prepSuccess(true));
+longPress($('#btnPrepSkip'), ()=>Cam.prepSkip());
 
-/* ── 손 잠금(첫 카메라 단계 들어가기 전 1회) — 양치의 '칫솔 든 손 보여 주기'와 같음 ── */
+/* ── 준비 단계(첫 카메라 단계 들어가기 전 1회): 얼굴 동그라미 → 두 손 머리 위 → 그다음 손 잠금 ── */
+async function startPrepStage(n, after){
+  show('#scr-cam'); topbar(n);
+  $('#camInstr').innerHTML='<span class="em">📷</span><span><b>준비 운동!</b> 카메라와 인사해요</span>';
+  $('#camSub').innerHTML='';
+  const ok=await Cam.start();
+  if(!ok){ show('#scr-perm'); topbar(0);
+    $('#btnRetryCam').onclick=()=>startPrepStage(n, after);
+    return; }
+  hideModelGif();
+  S._inPrep=n; setPrepUI(true);
+  Cam.prepStart({guide:getGuide(), onDone(cal){
+    if(cal!==undefined) Cam.setCal(cal);   // 건너뛰기면 점선 테두리 없이
+    S._inPrep=0; S._prepDone=true; setPrepUI(false);
+    if(after) after(); else startCamStage(n);
+  }});
+}
+/* 🎯 다시 맞추기: 하던 부위 진행은 그대로 두고 얼굴 동그라미·두 손 머리 위만 다시 */
+$('#btnRecal').addEventListener('click',()=>{
+  if(S._inPrep||S._inLock||S.layoutPreview||!S.stepOpen) return;
+  AudioEng.pop();
+  S._inPrep=S.step; setPrepUI(true);
+  Cam.prepStart({guide:getGuide(), onDone(cal){
+    if(cal!==undefined) Cam.setCal(cal);
+    S._inPrep=0; setPrepUI(false);
+  }});
+});
+
+/* ═══ 얼굴 가이드 설정(교사): 시작 화면 버튼 → 카메라 화면에서 동그라미를 얼굴 자리에 맞추고 저장 ═══ */
+async function openGuideEditor(){
+  AudioEng.unlock();
+  show('#scr-cam'); topbar(0);
+  $('#camInstr').innerHTML='<span class="em">⚙️</span><span><b>얼굴 가이드 설정</b> — 선생님용</span>';
+  $('#camSub').innerHTML='';
+  setPrepUI(false);
+  ['#prepBox','#zoneList','#camSensRow','#btnRecal'].forEach(s=>$(s).classList.add('hidden'));
+  $('#guideCtl').classList.remove('hidden');
+  hideModelGif();
+  const ok=await Cam.start();
+  if(!ok){ $('#guideCtl').classList.add('hidden'); show('#scr-perm'); topbar(0);
+    $('#btnRetryCam').onclick=openGuideEditor; return; }
+  Cam.guideEditStart({guide:getGuide()});
+  Say.speak('학생을 자리에 앉히고, 동그라미를 끌어 얼굴 위치에 맞춘 뒤 저장해 주세요.',{force:true});
+}
+function closeGuideEditor(){
+  $('#guideCtl').classList.add('hidden');
+  setPrepUI(false);
+  goHome(); Cam.release();   // 시작 화면으로, 카메라 끔
+}
+$('#btnGuideSet').addEventListener('click',openGuideEditor);
+$('#gBigger').addEventListener('click',()=>{Cam.guideResize(1.09);AudioEng.pop();});
+$('#gSmaller').addEventListener('click',()=>{Cam.guideResize(.92);AudioEng.pop();});
+$('#gSave').addEventListener('click',()=>{
+  const g=Cam.guideEditEnd();
+  closeGuideEditor();
+  if(g){ saveGuide(g); placePrefAuto(); AudioEng.ok();
+    Say.speak('얼굴 가이드를 저장했어요. 다음 회차부터 이 자리에 동그라미가 나와요.',{force:true}); }
+});
+$('#gCancel').addEventListener('click',()=>{ AudioEng.pop(); Cam.guideEditEnd(); closeGuideEditor(); });
+
+/* ── 손 잠금(첫 카메라 단계 들어가기 전 1회, 얼굴 동그라미 다음) — 양치의 '칫솔 든 손 보여 주기'와 같음 ── */
 async function startLockStage(n, after){
   show('#scr-cam'); topbar(n);
   $('#camInstr').innerHTML='<span class="em">📷</span><span><b>준비!</b> 카메라에 손을 보여 줘요</span>';
@@ -2118,7 +2382,8 @@ async function startLockStage(n, after){
 async function startCamStage(n){
   // 5단계는 온도 재조절 → 샤워기 당기기 → 헹구기 순서
   if(n===5 && !S._s5water){ startStage5Water(); return; }
-  // 첫 카메라 단계 들어가기 전 손 잠금
+  // 첫 카메라 단계 들어가기 전: 얼굴 동그라미 준비 → 손 잠금
+  if(!S._prepDone){ startPrepStage(n); return; }
   if(!S._lockDone){ startLockStage(n); return; }
   show('#scr-cam'); beginStep(n);
   const c=CAM_STAGES[n], st=S.session.steps[n];
@@ -2216,14 +2481,16 @@ $('#btnPracStart').addEventListener('click',()=>{
              prac:{step:pracSel.step, zone:pracSel.zone, sec:pracSel.sec, reps:pracSel.reps}};
   S.step=0; S.stepOpen=false;
   S.prac={...pracSel, rep:1};
-  S._lockDone=false; S._inLock=0;   // 연습을 새로 시작할 때마다 손 잠금부터
+  S._prepDone=false; S._inPrep=0; Cam.setCal(null);   // 연습을 새로 시작할 때마다 얼굴 동그라미부터
+  S._lockDone=false; S._inLock=0;   // 그다음 손 잠금
   Say.speak(`${S.name}, ${STEP_META[pracSel.step-1].name} 연습을 시작해요!`,{force:true});
   startPracStage();
 });
 async function startPracStage(){
   const pr=S.prac; if(!pr) return;
   const n=pr.step;
-  if(!S._lockDone){ startLockStage(n, startPracStage); return; }   // 첫 카메라 진입 시 손 잠금
+  if(!S._prepDone){ startPrepStage(n, startPracStage); return; }   // 첫 카메라 진입 시 얼굴 동그라미 준비
+  if(!S._lockDone){ startLockStage(n, startPracStage); return; }   // 그다음 손 잠금
   show('#scr-cam'); beginStep(n);
   const st=S.session.steps[n]; st.sens=st.sens||S.sens; st.zsec=pr.sec;
   setLockUI(false); renderCamSens();
@@ -2256,7 +2523,7 @@ function endPracticeEarly(){
     if(S.step && S.session.steps[S.step]) endStep(S.step);
     S.session.saved=true; DB.addRecord(S.session);
   }
-  S.session=null; S.step=0; S.prac=null; S._inLock=0;
+  S.session=null; S.step=0; S.prac=null; S._inPrep=0; S._inLock=0;
   Cam.stop(); AudioEng.stopAllLoops(); Say.stop(); clearIdle(); hideModelGif();
   setLockUI(false); openPractice();
 }
@@ -2595,9 +2862,10 @@ function goHome(){
     if(S.step && S.session.steps[S.step]) endStep(S.step);
     S.session.saved=true; DB.addRecord(S.session);
   }
-  S.session=null; S.step=0; S.stepOpen=false; S.prac=null; S._inLock=0; S.gen++;
+  S.session=null; S.step=0; S.stepOpen=false; S.prac=null; S._inPrep=0; S._inLock=0; S.gen++;
   Cam.stop(); AudioEng.stopAllLoops(); Say.stop(); clearIdle(); hideModelGif();
   $('#winOverlay').classList.remove('on'); closeSkipMenu();
+  $('#guideCtl').classList.add('hidden'); setLockUI(false);   // 얼굴 가이드 설정 칸 닫고 카메라 옆 칸 원래대로
   if(faucetInst){faucetInst.destroy();faucetInst=null;}
   S._s5water=false; topbar(0); show('#scr-start');
 }
