@@ -331,6 +331,8 @@ input[type=text]:focus{outline:none;border-color:var(--aqua);}
 /* ── 준비(얼굴 동그라미 → 손 잠금)·얼굴 가이드 설정·민감도 ── */
 #prepBox,#guideCtl{display:flex;flex-direction:column;gap:0.625rem;}
 #prepMsg,#prepMsg2{font-family:'Body';font-size:1.375rem;background:#fff;border:0.1875rem solid var(--sun);border-radius:1rem;padding:0.75rem 0.875rem;text-align:center;word-break:keep-all;}
+#prepStatus{font-family:'Body';font-size:1rem;color:var(--sub);text-align:center;word-break:keep-all;line-height:1.5;}
+#prepStatus:empty{display:none;}
 #prepCall{font-family:'Body';font-size:1.1875rem;color:#B45309;background:#FFF3D6;border:0.1875rem solid #F5C445;border-radius:1rem;padding:0.625rem 0.75rem;text-align:center;word-break:keep-all;}
 .guideRow{display:flex;gap:0.625rem;align-items:center;}
 .guideRow .btn{flex:1;min-height:4rem;}
@@ -351,6 +353,10 @@ input[type=text]:focus{outline:none;border-color:var(--aqua);}
 
 /* ── 선생님 메뉴(단계 건너뛰기): 위쪽 단계 이름을 톡·톡·꾹 ── */
 #stepIcon,#stepName{-webkit-touch-callout:none;}
+/* 톡·톡·꾹이 휴대폰에서 잘 되게: 위쪽 막대에서는 두 번 톡 = 화면 확대, 길게 누름 = 글자 선택이 되지 않게 */
+#topbar{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+#stepIcon,#stepName,#dots{touch-action:none;}
+#topbar.sg-hold #stepName{opacity:.6;}
 #skipMenu{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(18,63,78,.5);}
 .skipCard{width:100%;max-width:42rem;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:0.75rem;}
 .skipCard h3{margin:0;font-size:1.5rem;color:var(--deep);word-break:keep-all;}
@@ -569,6 +575,7 @@ canvas.chart{width:100%;height:10.625rem;}
         <!-- 준비 때만 보이는 안내: ① 얼굴 동그라미 → 두 손 머리 위 ② 손 잠금(손이 3초 보이면 시작) -->
         <div id="prepBox" class="hidden">
           <div id="prepMsg">🙂 얼굴을 동그라미 안에 넣어 주세요</div>
+          <div id="prepStatus"></div>
           <div id="prepCall" class="hidden">🙋 잘 안 보여요. 선생님을 불러 주세요</div>
           <button class="btn sun big hold-btn hidden" id="btnPrepPass">👩‍🏫 선생님이 통과시키기</button>
           <button class="btn ghost big hold-btn hidden" id="btnPrepSkip">건너뛰기</button>
@@ -1112,28 +1119,32 @@ function startSession(greet){
   if(greet) Say.speak(`${S.name}, 안녕하세요! 오늘은 혼자서 머리 감기에 도전해 볼 거예요.`,{force:true});
 }
 
-/* ═══ 선생님 메뉴: 위쪽 단계 이름을 톡·톡·꾹(1초) → 단계 건너뛰기 ═══
-   학생이 우연히 열지 않도록 '짧게 두 번 + 길게 한 번'을 이어서 해야 열림 (시작 화면에서도 됨) */
+/* ═══ 선생님 메뉴: 위쪽 막대를 톡·톡·꾹 → 단계 건너뛰기 ═══
+   학생이 우연히 열지 않도록 '짧게 두 번 + 길게 한 번'을 이어서 해야 열림 (시작 화면에서도 됨)
+   휴대폰에서도 잘 되게: 단계 이름뿐 아니라 위쪽 막대의 빈 곳(단계 점 포함) 어디든 됨 — 버튼(처음·이전·효과음·음성)만 빼고
+   느슨하게: 톡 = 0.5초 안에 뗌, 톡과 톡 사이 1초까지, 마지막 꾹 = 0.8초 */
+const SG_TAP=500, SG_GAP=1000, SG_HOLD=800;
 (function secretGesture(){
   const tb=$('#topbar'); let taps=0, lastUp=0, downAt=0, holdT=null;
-  const onTitle=e=>!!(e.target.closest&&e.target.closest('#stepIcon,#stepName'));
-  const reset=()=>{ clearTimeout(holdT); holdT=null; taps=0; downAt=0; };
+  const onTitle=e=>!(e.target.closest&&e.target.closest('button,a,input,#voicePop'));
+  const reset=()=>{ clearTimeout(holdT); holdT=null; taps=0; downAt=0; tb.classList.remove('sg-hold'); };
   tb.addEventListener('pointerdown',e=>{
     if(!onTitle(e)){ reset(); return; }
-    const t=now(); if(t-lastUp>700) taps=0;          // 톡과 톡 사이가 0.7초 넘으면 처음부터
+    const t=now(); if(t-lastUp>SG_GAP) taps=0;        // 톡과 톡 사이가 너무 길면 처음부터
     downAt=t;
-    if(taps>=2){ clearTimeout(holdT);
-      holdT=setTimeout(()=>{ holdT=null; taps=0; downAt=0; openSkipMenu(); },1000); }
+    if(taps>=2){ clearTimeout(holdT); tb.classList.add('sg-hold');
+      holdT=setTimeout(()=>{ holdT=null; taps=0; downAt=0; tb.classList.remove('sg-hold'); openSkipMenu(); },SG_HOLD); }
   });
   tb.addEventListener('pointerup',()=>{
-    if(holdT){ reset(); return; }                     // 세 번째를 1초 채우기 전에 뗌 → 처음부터
+    if(holdT){ reset(); return; }                     // 세 번째를 다 채우기 전에 뗌 → 처음부터
     if(!downAt) return;
     const t=now();
-    if(t-downAt<350){ taps++; lastUp=t; } else taps=0;   // 짧게 누른 것만 '톡'
+    if(t-downAt<SG_TAP){ taps++; lastUp=t; } else taps=0;   // 짧게 누른 것만 '톡'
     downAt=0;
   });
-  tb.addEventListener('pointercancel',reset);
-  ['#stepIcon','#stepName'].forEach(s=>$(s).addEventListener('contextmenu',e=>e.preventDefault()));
+  // 아이폰 등이 길게 누르는 중에 손가락 동작을 가로채도(pointercancel) 꾹은 그대로 셈
+  tb.addEventListener('pointercancel',()=>{ if(!holdT) reset(); });
+  tb.addEventListener('contextmenu',e=>{ if(onTitle(e)) e.preventDefault(); });
 })();
 function skipAllowed(){
   if($('#scr-start').classList.contains('on')) return true;
@@ -1696,34 +1707,116 @@ const Cam=(()=>{
   const towelImg=new Image(); towelImg.src=IMGS['수건활동'];   // 타올 단계용(새 그림)
   const dryerImg=new Image(); dryerImg.src=IMGS['드라이기'];
 
-  async function start(){
-    if(ready) return true;
-    if(!hands){
-      hands=new Hands({locateFile:f=>{
-        if (location.protocol === 'file:' && window.__MP_ASSETS && window.__MP_ASSETS[f]) return window.__MP_ASSETS[f];
-        return (window.__mpLocal ? 'mediapipe/hands/' : window.__MP_CDN) + f;
-      }});
-      hands.setOptions({maxNumHands:2,modelComplexity:0,minDetectionConfidence:.45,minTrackingConfidence:.4});
-      hands.onResults(onResults);
+  /* ── 아이폰·아이패드 대비 ──
+     · 손 인식 엔진에 영상(video)을 바로 넘기면 아이폰에서 멈춘 화면·빈 화면이 들어가는 일이 있어
+       아이폰에서는 한 장씩 그림(canvas)으로 옮겨서 넘김
+     · 음성이 나오거나 잠깐 다른 일이 생기면 아이폰이 카메라 영상을 멈춰 버림 → 다시 재생, 그래도 멈춰 있으면 카메라를 다시 켬
+     · 엔진이 대답 없이 멈추면 다시 보내고, 계속 멈추면 엔진을 새로 만듦 */
+  const IS_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints>1 && /Macintosh/.test(navigator.userAgent));
+  const CAM_OPT={video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false};
+  const frameCv=document.createElement('canvas'), fctx=frameCv.getContext('2d');
+  let busy=false, sendSeq=0, sendT=0, stuckN=0;
+  let kaT=0, lastVidT=-1, vidStillT=0, vidMoved=false, pausedN=0, restarting=false, restarts=[];
+  let camState='';           // '' 정상 · 'frozen' 화면 멈춤 · 'restart' 다시 켜는 중 · 'fail' 못 켬
+  function makeHands(){
+    const h=new Hands({locateFile:f=>{
+      if (location.protocol === 'file:' && window.__MP_ASSETS && window.__MP_ASSETS[f]) return window.__MP_ASSETS[f];
+      return (window.__mpLocal ? 'mediapipe/hands/' : window.__MP_CDN) + f;
+    }});
+    h.setOptions({maxNumHands:2,modelComplexity:0,minDetectionConfidence:.45,minTrackingConfidence:.4});
+    h.onResults(onResults);
+    return h;
+  }
+  function trackLive(){
+    const s=video.srcObject, tr=s&&s.getVideoTracks?s.getVideoTracks()[0]:null;
+    return !!tr && tr.readyState!=='ended';
+  }
+  async function openStream(){
+    const stream=await navigator.mediaDevices.getUserMedia(CAM_OPT);
+    video.srcObject=stream; await video.play();
+    lastVidT=-1; vidStillT=now(); vidMoved=false;
+  }
+  function fitCanvas(){   // 영상 크기가 바뀌면(아이폰 회전 등) 그리는 판도 같이
+    const w=video.videoWidth, h=video.videoHeight;
+    if(w&&h&&(canvas.width!==w||canvas.height!==h)){ canvas.width=w; canvas.height=h;
+      if(typeof placePrefAuto==='function') placePrefAuto(); }
+  }
+  async function restartStream(){
+    const t=now(); restarts=restarts.filter(x=>t-x<60000);
+    if(restarting||restarts.length>=3){ if(restarts.length>=3) camState='fail'; return; }   // 1분에 3번까지만
+    restarting=true; restarts.push(t); camState='restart';
+    try{ if(video.srcObject) video.srcObject.getTracks().forEach(tr=>tr.stop()); }catch(e){}
+    try{ await openStream(); camState=''; }catch(e){ camState='fail'; }
+    restarting=false;
+  }
+  function keepAlive(t){
+    if(t-kaT<500||restarting||!video.srcObject) return;
+    const gap=t-kaT; kaT=t;
+    if(gap>2000){ vidStillT=t; lastVidT=video.currentTime; }   // 화면이 잠깐 숨었다 돌아옴 → 처음부터 다시 지켜봄
+    if(!trackLive()){ restartStream(); return; }
+    if(video.paused){                            // 멈춘 영상은 다시 재생, 3초 넘게 안 되면 카메라 다시 켜기
+      video.play().catch(()=>{}); vidStillT=t;
+      if(++pausedN>6){ pausedN=0; restartStream(); }
+      return;
     }
+    pausedN=0;
+    // 새 장면이 들어오는지: 되는 기기는 '새 장면 알림'(requestVideoFrameCallback), 안 되면 영상 시간으로
+    if(HAS_RVFC){ if(lastFrameSeenT>vidStillT){ vidStillT=lastFrameSeenT; vidMoved=true; } }
+    else{ const ct=video.currentTime; if(ct!==lastVidT){ if(lastVidT>=0) vidMoved=true; lastVidT=ct; vidStillT=t; } }
+    if(t-vidStillT<1000){ if(camState&&camState!=='restart') camState=''; return; }   // 장면이 잘 들어오면 안내 지움
+    if(!vidMoved) return;                       // 새 장면을 한 번도 못 알아본 기기는 멈춤 판정을 하지 않음
+    if(t-vidStillT>5000) restartStream();        // 5초 넘게 멈춤 → 카메라 다시 켜기
+    else if(t-vidStillT>2000){ camState='frozen'; video.play().catch(()=>{}); }
+  }
+  video.addEventListener('pause',()=>{ if(ready&&video.srcObject&&!restarting) video.play().catch(()=>{}); });
+  const HAS_RVFC='requestVideoFrameCallback' in HTMLVideoElement.prototype;
+  let lastFrameSeenT=0;
+  if(HAS_RVFC){ const onFrame=()=>{ lastFrameSeenT=now(); video.requestVideoFrameCallback(onFrame); };
+    video.requestVideoFrameCallback(onFrame); }
+  function frameLoop(){
+    requestAnimationFrame(frameLoop);
+    if(!running||!ready) return;
+    const t=now();
+    keepAlive(t); fitCanvas();
+    if(busy && firstResultAt && t-sendT>3000){   // 엔진이 대답 없이 멈춤 → 다시 보냄, 세 번째면 엔진 새로
+      busy=false; sendSeq++;
+      if(++stuckN>=3){ stuckN=0; try{ hands.close(); }catch(e){} hands=makeHands(); firstResultAt=0; }
+    }
+    if(busy||video.readyState<2) return;
+    let img=video;
+    if(IS_IOS){
+      const w=video.videoWidth||640, h=video.videoHeight||480;
+      if(frameCv.width!==w||frameCv.height!==h){ frameCv.width=w; frameCv.height=h; }
+      try{ fctx.drawImage(video,0,0,w,h); img=frameCv; }catch(e){ img=video; }
+    }
+    busy=true; sendT=t; const my=++sendSeq;
+    hands.send({image:img}).catch(()=>{}).finally(()=>{ if(my===sendSeq) busy=false; });
+  }
+
+  async function start(){
+    if(ready && trackLive()){ if(video.paused) video.play().catch(()=>{}); return true; }
+    if(!hands) hands=makeHands();
     try{
-      const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
-      video.srcObject=stream; await video.play();
+      if(ready && video.srcObject){ try{ video.srcObject.getTracks().forEach(tr=>tr.stop()); }catch(e){} }   // 꺼진 카메라(아이폰에서 앱을 잠깐 나갔다 옴 등)는 다시 켬
+      await openStream();
       canvas.width=video.videoWidth||640; canvas.height=video.videoHeight||480;
       if(typeof placePrefAuto==='function') placePrefAuto();   // 영상 비율이 정해진 뒤 좋아하는 그림 자리 다시 맞춤
-      ready=true;
-      let busy=false;
-      if(!loopOn){ loopOn=true;       // 카메라를 껐다 다시 켜도 프레임 루프는 하나만
-        (function frameLoop(){
-          requestAnimationFrame(frameLoop);
-          if(running&&!busy&&video.readyState>=2){
-            busy=true;
-            hands.send({image:video}).catch(()=>{}).finally(()=>busy=false);
-          }
-        })();
-      }
+      ready=true; camState='';
+      if(!loopOn){ loopOn=true; frameLoop(); }   // 카메라를 껐다 다시 켜도 프레임 루프는 하나만
       return true;
-    }catch(e){ return false; }
+    }catch(e){ ready=false; return false; }
+  }
+  /* 지금 카메라·손 인식 상태 안내(준비·손 잠금 화면 아래 작은 글씨) — 아무 문제 없으면 '' */
+  function status(t0){
+    const s=Math.round((now()-t0)/1000);
+    if(camState==='fail') return '카메라를 다시 켜지 못했어요. 새로고침해 주세요.';
+    if(camState==='restart'||camState==='frozen') return '카메라 화면이 멈춰서 다시 켜는 중이에요...';
+    if(!firstResultAt){
+      if(s>=20) return '손 인식 엔진을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.';
+      if(s>=3) return '손 인식 엔진을 불러오는 중이에요... ('+s+'초)';
+      return '손 인식 준비 중이에요...';
+    }
+    return '';
   }
 
   function configure(stageCfg){
@@ -1769,7 +1862,7 @@ const Cam=(()=>{
   }
   function stop(){
     running=false; lock=null; clearInterval(lockWatch); lockWatch=null;
-    prep=null; clearInterval(prepWatch); prepWatch=null; if(gedit) guideEditEnd();
+    prep=null; clearInterval(prepWatch); prepWatch=null; if(gedit) guideEditEnd(); $('#prepStatus').textContent='';
     setStall(false); $('#lockOverlay').classList.remove('on');
     AudioEng.stopAllLoops(); ctx.clearRect(0,0,canvas.width,canvas.height);
   }
@@ -1792,7 +1885,7 @@ const Cam=(()=>{
       p.sm = prev ? {x:prev.sm.x*.5+px*.5, y:prev.sm.y*.5+py*.5} : {x:px,y:py};
       pts.push(p);
       const mh=res.multiHandedness&&res.multiHandedness[hi];
-      handsInFrame.push({palm:p.sm, tips:[4,8,12,16,20].map(i=>({x:lm[i].x,y:lm[i].y})),
+      handsInFrame.push({palm:p.sm, tips:[4,8,12,16,20].map(i=>({x:lm[i].x,y:lm[i].y})), lm,   // lm: 손가락 마디까지 21점
         angle:Math.atan2(lm[9].y-lm[0].y, lm[9].x-lm[0].x),
         isRightHand: mh ? mh.label==='Left' : (px<.5)});   // MediaPipe: 원본(비반전) 영상의 'Left' = 실제 오른손
     });
@@ -1803,6 +1896,7 @@ const Cam=(()=>{
   /* ── 결과 처리 ── */
   function onResults(res){
     if(!firstResultAt) firstResultAt=now();
+    stuckN=0;
     if(!running) return;
     const t=now(), dt=Math.min((t-lastFrameT)/1000,.25); lastFrameT=t;   // 느린 기기(초당 4장 이상)도 시간이 제대로 가도록
     readHands(res,t); lastResT=t;
@@ -2008,10 +2102,8 @@ const Cam=(()=>{
     clearInterval(lockWatch);
     lockWatch=setInterval(()=>{   // 휴대폰 등에서 손 인식 엔진을 불러오는 데 오래 걸릴 때 안내
       if(!lock){ clearInterval(lockWatch); lockWatch=null; return; }
-      if(firstResultAt) return;
-      const s=Math.round((now()-lock.t0)/1000);
-      if(s>=20) setLockStatus('손 인식 엔진을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.');
-      else if(s>=3) setLockStatus('손 인식 엔진을 불러오는 중이에요... ('+s+'초)');
+      const st=status(lock.t0);   // 엔진을 불러오는 중·카메라 화면 멈춤 등
+      if(st && (!firstResultAt || camState)) setLockStatus(st);
     },500);
   }
   function lockFrame(t){
@@ -2021,14 +2113,15 @@ const Cam=(()=>{
     handsInFrame.forEach(h=>{
       ctx.beginPath(); ctx.arc(h.palm.x*W,h.palm.y*H,22,0,7); ctx.fill();
       h.tips.forEach(p=>{ ctx.beginPath(); ctx.arc(p.x*W,p.y*H,8,0,7); ctx.fill(); }); });
+    if(camState){ setLockStatus(status(lock.t0)); }   // 카메라 화면이 멈춘 동안은 그 안내를 먼저
+    else if(!handsInFrame.length) setLockStatus('손을 화면 안에 보여 주세요');
     if(!handsInFrame.length){
-      setLockStatus('손을 화면 안에 보여 주세요');
       if(!lock.lostAt) lock.lostAt=t;
       if(t-lock.lostAt>700){ lock.start=0; $('#lockFill').style.width='0%'; }
       return;
     }
     lock.lostAt=0;
-    setLockStatus('손이 보여요! 그대로 잠깐만요');
+    if(!camState) setLockStatus('손이 보여요! 그대로 잠깐만요');
     if(!lock.start) lock.start=t;
     const p=clamp((t-lock.start)/LOCK_MS,0,1);
     $('#lockFill').style.width=(p*100)+'%';
@@ -2071,15 +2164,17 @@ const Cam=(()=>{
       Say.speak('잘 안 보여요. 선생님을 불러 주세요.',{force:true}); }
     if(prep.phase==='face'){
       drawGuideOval(g,false,0);
+      handsInFrame.forEach(h=>drawHandSkel(h,false));
       if(t-prep.t0>3800){ prep.phase='hands';
         $('#prepMsg').textContent='🙌 두 손을 머리 꼭대기에 올려 주세요';
         Say.speak('이제 두 손을 머리 꼭대기에 올려 주세요.',{force:true}); }
       return;
     }
-    // phase 'hands': 동그라미 위쪽 띠에서 손이 2초 동안 보이면 통과
+    // phase 'hands': 동그라미 위쪽 띠에 손(손바닥 또는 손가락 끝)이 2초 동안 보이면 통과
+    //  머리 위에 손을 얹으면 손바닥은 머리에 가려도 손가락은 보이므로 손가락 끝도 셈
     const yTop=g.cy-g.ry;
-    const ok=handsInFrame.filter(h=>
-      h.palm.y>yTop-.16 && h.palm.y<yTop+.13 && Math.abs(h.palm.x-g.cx)<g.rx+.22);
+    const onTop=p=>p.y>yTop-.16 && p.y<yTop+.13 && Math.abs(p.x-g.cx)<g.rx+.22;
+    const ok=handsInFrame.filter(h=>onTop(h.palm) || h.tips.some(onTop));
     if(ok.length>=1){
       prep.hold+=dt;
       prep.samples.push({x:ok.reduce((a,h)=>a+h.palm.x,0)/ok.length,
@@ -2088,9 +2183,25 @@ const Cam=(()=>{
       if(prep.samples.length>60) prep.samples.shift();
     } else prep.hold=Math.max(0,prep.hold-dt*.8);
     drawGuideOval(g,false,prep.hold);
-    handsInFrame.forEach(h=>{ ctx.fillStyle='rgba(255,255,255,.55)';
-      ctx.beginPath(); ctx.arc(h.palm.x*W,h.palm.y*H,22,0,7); ctx.fill(); });
+    handsInFrame.forEach(h=>drawHandSkel(h, ok.includes(h)));   // 머리 위에 올라간 손은 초록
     if(prep.hold>=2){ prepSuccess(); }
+  }
+  /* 손 모양 그리기: 손목·손가락 마디를 잇는 선 + 마디 점 + 손가락 끝은 큰 점 (머리 위에 올라간 손은 초록) */
+  const HAND_LINKS=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],
+                    [9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+  function drawHandSkel(h,ok){
+    const W=canvas.width,H=canvas.height, lm=h.lm;
+    if(!lm) return;
+    const col= ok?'rgba(67,198,138,.95)':'rgba(255,255,255,.9)';
+    ctx.save();
+    ctx.strokeStyle=col; ctx.lineWidth=5; ctx.lineCap='round'; ctx.setLineDash([]);
+    ctx.beginPath();
+    HAND_LINKS.forEach(([a,b])=>{ ctx.moveTo(lm[a].x*W,lm[a].y*H); ctx.lineTo(lm[b].x*W,lm[b].y*H); });
+    ctx.stroke();
+    ctx.fillStyle=col;
+    lm.forEach((p,i)=>{ const tip=(i===4||i===8||i===12||i===16||i===20);
+      ctx.beginPath(); ctx.arc(p.x*W,p.y*H,tip?9:5,0,7); ctx.fill(); });
+    ctx.restore();
   }
   function calFromSamples(g,samples){
     let cx=g.cx, crownY=g.cy-g.ry, sep=null;
@@ -2108,7 +2219,7 @@ const Cam=(()=>{
     cal.h=clamp(headW*1.7, .42, 1-cal.y-.02);
     return cal;
   }
-  function prepEnd(){ clearInterval(prepWatch); prepWatch=null;
+  function prepEnd(){ clearInterval(prepWatch); prepWatch=null; $('#prepStatus').textContent='';
     zoneT0=now(); lastMoveT=0; lastFrameT=now(); }   // 활동 중 '다시 맞추기'였으면 멈춤 안내는 잠깐 기다렸다가
   function prepSuccess(fromButton){
     if(!prep||prep.phase==='done') return;
@@ -2131,9 +2242,11 @@ const Cam=(()=>{
     $('#prepMsg').textContent='🙂 얼굴을 동그라미 안에 넣어 주세요';
     Say.speak('얼굴을 동그라미 안에 넣어 주세요.',{force:true});
     // 손 인식 엔진이 늦거나 못 불러와도 동그라미는 보이고, 10초 뒤 선생님 버튼이 나오게
-    clearInterval(prepWatch);
+    clearInterval(prepWatch); $('#prepStatus').textContent=status(prep.t0);
     prepWatch=setInterval(()=>{
       if(!prep){ clearInterval(prepWatch); prepWatch=null; return; }
+      const st=prep.phase==='done'?'':status(prep.t0), el=$('#prepStatus');
+      if(el.textContent!==st) el.textContent=st;
       const t=now(); if(t-lastResT>600){ handsInFrame=[]; prepFrame(t,0); }
     },300);
   }
