@@ -61,17 +61,12 @@ h1,h2,h3,.disp{font-family:'Body',sans-serif; font-weight:400; letter-spacing:0.
 /* 휴대폰 가로: 카메라 화면이 작아질 때도 화면 너비를 다 씀(양옆 빈 띠 없이) */
 @media (max-height:500px){ html.cam-on #app{max-width:none;} }
 
-/* ── 세로 방향 안내(가로형 전용 앱) ── */
-#rotateHint{
-  position:fixed; inset:0; z-index:999; display:none;
-  flex-direction:column; align-items:center; justify-content:center; gap:0.875rem;
-  background:linear-gradient(180deg,#F2FAFC,#D9EEF5); text-align:center; padding:1.875rem;
+/* ── 세로 화면(태블릿·휴대폰을 세로로 들 때)도 됨 ──
+   세로일 때는 화면 너비가 좁은 쪽이라 글자 크기를 너비 기준으로 (820×1180 태블릿 세로 ≈ 16px, 휴대폰 세로 = 12px) */
+@media (orientation:portrait){
+  /* 카메라 화면도 같은 크기: 세로는 영상 아래에 자리가 넉넉해서 휴대폰 가로처럼 작게 줄일 필요 없음 */
+  html, html.cam-on { font-size:clamp(12px, min(2vw, 1.5vh), 40px); }
 }
-#rotateHint .em{font-size:5.25rem; animation:rotHint 1.6s ease-in-out infinite;}
-@keyframes rotHint{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
-#rotateHint .tx{font-family:'Body'; font-size:1.875rem; color:var(--deep);}
-#rotateHint .sub{font-size:1.1875rem; color:var(--sub);}
-@media (orientation:portrait){ #rotateHint{display:flex;} }
 
 /* ── 상단 고정 바 ───────────────────────── */
 #topbar{
@@ -124,7 +119,7 @@ h1,h2,h3,.disp{font-family:'Body',sans-serif; font-weight:400; letter-spacing:0.
 .instr{
   font-family:'Body';font-size:1.5rem;text-align:center;color:var(--ink);
   background:#fff;border:0.1875rem solid var(--line);border-radius:1.125rem;padding:0.75rem 1rem;margin:0 0 0.875rem;
-  display:flex;align-items:center;justify-content:center;gap:0.625rem;box-shadow:var(--shadow);
+  display:flex;align-items:center;justify-content:center;gap:0.625rem;box-shadow:var(--shadow);word-break:keep-all;
 }
 .instr .em{font-size:2rem;}
 .hintRow{font-size:1.0625rem;color:var(--sub);text-align:center;margin-top:0.5rem;}
@@ -435,6 +430,54 @@ canvas.chart{width:100%;height:10.625rem;}
 #scr-prac .backRow{width:100%;max-width:47.5rem;margin-top:0;padding-top:0.25rem;}
 @media (max-width:700px){.pracGrid,.pracGrid.z5{grid-template-columns:repeat(2,1fr);}}
 .hidden{display:none!important;}
+
+/* ── 세로 화면 배치: 옆으로 나란히 있던 것을 위아래로 ── */
+@media (orientation:portrait){
+  /* 1단계: 물건 8개를 두 칸씩 크게 */
+  #s1grid{grid-template-columns:repeat(2,1fr);}
+  .item{min-height:8.5rem;font-size:1.25rem;}
+  .item .itImg{height:6.5rem;}
+  /* 2·5단계: 수전 그림 위, 온도 막대·버튼 아래 */
+  .faucetWrap{flex-direction:column;flex-wrap:nowrap;}
+  .faucetSvg{flex:0 1 auto;max-width:34rem;}
+  .fCtrls{flex:0 0 auto;width:100%;}
+  /* 3단계: 샴푸 그림 위, 횟수·다음 버튼 아래 */
+  #s3wrap{flex-direction:column;gap:1.25rem;}
+  #pumpSvg{width:min(62%,22rem);max-height:50dvh;}
+  #s3side{flex:0 0 auto;width:100%;}
+  /* 4~7단계 카메라: 영상 위 · 안내와 부위 목록 아래.
+     영상은 잘리지 않게 다 보여 줌(세로 영상을 가로로 넓은 칸에 채우면 얼굴 동그라미 위쪽이 잘림) */
+  #camRow{flex-direction:column;}
+  #camStage{flex:1 1 0;min-height:14rem;}
+  #camVideo,#camCanvas{object-fit:contain;}
+  #camMsg{word-break:keep-all;}   /* 칭찬 말풍선: '있어/요'처럼 낱말 가운데서 안 끊기게 */
+  #camSide{flex:0 0 auto;max-width:none;min-width:0;max-height:46%;}
+  #zoneList{display:grid;grid-template-columns:1fr 1fr;}
+  /* 준비 안내: 글은 한 줄씩, 선생님 버튼 두 개는 나란히 */
+  #prepBox{flex-direction:row;flex-wrap:wrap;}
+  #prepBox > div{flex:1 1 100%;}
+  #prepBox > .btn{flex:1 1 40%;width:auto;min-height:3.75rem;font-size:1.375rem;}
+}
+/* 휴대폰 세로(좁음): 위쪽 막대가 화면 밖으로 넘치지 않게 단계 점은 둘째 줄로, 버튼은 조금 작게 */
+@media (orientation:portrait) and (max-width:600px){
+  #topbar{flex-wrap:wrap;gap:0.375rem 0.5rem;padding:0.5rem 0.625rem;}
+  #dots{order:10;flex:1 1 100%;}
+  .voiceBtn{min-width:3.25rem;min-height:3.25rem;font-size:0.8125rem;}
+  .voiceBtn .ic{font-size:1.375rem;}
+  .navBtn{min-width:3rem;min-height:3rem;}
+  #stepIcon{font-size:1.5rem;}
+  #stepName{font-size:1.1875rem;flex:1 1 auto;min-width:0;word-break:keep-all;}
+  /* 시작 화면: 소리 버튼을 띄우지 않고 맨 위 한 줄로 (제목과 안 겹치게, 휴대폰 가로와 같은 방식) */
+  #topbar.bare{position:static;}
+  /* 부위 칸(두 칸씩): 이름 한 줄 위 · 게이지 아래 꽉 차게 (이름이 '정/수리'처럼 갈라지지 않게) */
+  .zoneHud{flex-direction:column;align-items:stretch;gap:0.3125rem;padding:0.4375rem 0.625rem;}
+  .zoneHud .zlbl{white-space:nowrap;}
+  .zGauge{width:auto;}
+  /* 선생님 통과·건너뛰기: 글이 긴 통과 버튼을 더 넓게 ('통과시/키기'로 안 갈라지게) */
+  #prepBox > .btn{padding:0.5rem 0.75rem;font-size:1.25rem;word-break:keep-all;}
+  #prepBox > #btnPrepPass{flex:1.7 1 0;}
+  #prepBox > #btnPrepSkip{flex:1 1 0;}
+}
 </style>
 </head>
 <body>
@@ -460,13 +503,6 @@ canvas.chart{width:100%;height:10.625rem;}
     <div class="vpRow"><span>🔈</span><input type="range" id="voiceVol" min="0" max="100" step="10" aria-label="음성 안내 크기"><span>🔊</span></div>
     <div class="vpVal" id="voiceVolVal">100%</div>
     <div class="vpHint">0으로 내리면 음성이 꺼져요. 손을 떼면 그 크기로 들려줘요.</div>
-  </div>
-
-  <!-- 세로로 들었을 때 안내 -->
-  <div id="rotateHint">
-    <span class="em">📱</span>
-    <div class="tx">태블릿을 가로로 돌려 주세요</div>
-    <div class="sub">이 프로그램은 가로 화면에서 사용해요 ↔️</div>
   </div>
 
   <!-- 시작 화면 -->
@@ -1248,9 +1284,11 @@ if(window.MoveSize){
 function faceRectOnStage(){
   const st=$('#camStage'), W=st.clientWidth, H=st.clientHeight, v=$('#camVideo'), g=getGuide();
   // 카메라를 켜기 전엔 요청 해상도(640×480) 기준
-  const Cw=v.videoWidth||640, Ch=v.videoHeight||480, s=Math.max(W/Cw,H/Ch), ox=(W-Cw*s)/2, oy=(H-Ch*s)/2;
-  // 화면은 거울 반전(scaleX(-1)) + object-fit:cover
-  return {W,H, L:W-(ox+(g.cx+g.rx)*Cw*s), R:W-(ox+(g.cx-g.rx)*Cw*s), T:oy+(g.cy-g.ry)*Ch*s, B:oy+(g.cy+g.ry)*Ch*s};
+  const Cw=v.videoWidth||640, Ch=v.videoHeight||480;
+  const s=(getComputedStyle(v).objectFit==='contain'?Math.min:Math.max)(W/Cw,H/Ch), ox=(W-Cw*s)/2, oy=(H-Ch*s)/2;
+  const rx=g.rx*(4/3)/(Cw/Ch);   // 동그라미 가로 반지름(영상 비율에 맞춤, 그리는 쪽과 같게)
+  // 화면은 거울 반전(scaleX(-1)) + 가로 화면 object-fit:cover · 세로 화면 contain
+  return {W,H, L:W-(ox+(g.cx+rx)*Cw*s), R:W-(ox+(g.cx-rx)*Cw*s), T:oy+(g.cy-g.ry)*Ch*s, B:oy+(g.cy+g.ry)*Ch*s};
 }
 function placePrefAuto(){
   if(!prefBox) return;
@@ -1844,7 +1882,7 @@ const Cam=(()=>{
     foam.forEach(f=>{ f.k=1; });
     if(foam.length<15) for(let i=foam.length;i<NEED;i++){
       const a=Math.random()*Math.PI, rr=Math.sqrt(Math.random());          // 머리 윗부분(반원) 안에 고르게
-      foam.push({x:W*(.5+Math.cos(a)*.2*rr), y:H*(.36-Math.sin(a)*.3*rr), r:7+Math.random()*11, ph:Math.random()*6, k:1});
+      foam.push({x:W*(.5+Math.cos(a)*.2*arK()*rr), y:H*(.36-Math.sin(a)*.3*rr), r:7+Math.random()*11, ph:Math.random()*6, k:1});   // 세로 영상이면 머리 폭에 맞게 넓힘
     }
   }
   /* 헹굴 때 거품 줄이기: 헹군 만큼(전체 진행) 모든 거품이 같이 줄어 끝나면 다 사라짐.
@@ -2139,15 +2177,18 @@ const Cam=(()=>{
     ctx.save(); ctx.translate(x,y); ctx.scale(-1,1);
     ctx.font=size+'px Title, sans-serif'; ctx.textAlign='center'; ctx.fillText(tx,0,0); ctx.restore();
   }
+  /* 얼굴 동그라미 가로 반지름: 가로 4:3 영상 기준 값을 지금 영상 비율에 맞춤
+     (세로로 든 휴대폰·태블릿의 세로 영상에서도 동그라미 모양이 홀쭉해지지 않게) */
+  function arK(){ const W=canvas.width||640, H=canvas.height||480; return (4/3)/(W/H); }
   function drawGuideOval(g,ok,hold){
-    const W=canvas.width,H=canvas.height;
+    const W=canvas.width,H=canvas.height, rx=g.rx*arK();
     ctx.save();
     ctx.strokeStyle= ok?'rgba(39,174,122,1)':'rgba(255,255,255,.92)';
     ctx.setLineDash(ok?[]:[14,10]); ctx.lineWidth=ok?7:4.5;
-    ctx.beginPath(); ctx.ellipse(g.cx*W,g.cy*H,g.rx*W,g.ry*H,0,0,7); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(g.cx*W,g.cy*H,rx*W,g.ry*H,0,0,7); ctx.stroke();
     if(hold>0&&!ok){ // 두 손 유지 진행 링
       ctx.setLineDash([]); ctx.strokeStyle='rgba(255,197,61,.95)'; ctx.lineWidth=7;
-      ctx.beginPath(); ctx.ellipse(g.cx*W,g.cy*H,g.rx*W+12,g.ry*H+12,0,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(hold/2,0,1)); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(g.cx*W,g.cy*H,rx*W+12,g.ry*H+12,0,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(hold/2,0,1)); ctx.stroke();
     }
     if(ok){ ctx.fillStyle='#fff'; textUnmirrored('✓',g.cx*W,g.cy*H+14,60); }
     ctx.restore();
@@ -2173,7 +2214,7 @@ const Cam=(()=>{
     // phase 'hands': 동그라미 위쪽 띠에 손(손바닥 또는 손가락 끝)이 2초 동안 보이면 통과
     //  머리 위에 손을 얹으면 손바닥은 머리에 가려도 손가락은 보이므로 손가락 끝도 셈
     const yTop=g.cy-g.ry;
-    const onTop=p=>p.y>yTop-.16 && p.y<yTop+.13 && Math.abs(p.x-g.cx)<g.rx+.22;
+    const onTop=p=>p.y>yTop-.16 && p.y<yTop+.13 && Math.abs(p.x-g.cx)<g.rx*arK()+.22;
     const ok=handsInFrame.filter(h=>onTop(h.palm) || h.tips.some(onTop));
     if(ok.length>=1){
       prep.hold+=dt;
@@ -2211,12 +2252,13 @@ const Cam=(()=>{
       const seps=samples.filter(s=>s.sep!==null).map(s=>s.sep);
       if(seps.length) sep=seps.reduce((a,b)=>a+b,0)/seps.length;
     }
-    const headW=clamp(sep? sep*1.5 : g.rx*2*1.4, .30, .62);
+    const k=arK();                              // 가로 4:3이면 1, 세로 영상이면 더 큼(머리가 화면 너비에서 차지하는 몫이 큼)
+    const headW=clamp(sep? sep*1.5 : g.rx*k*2*1.4, .30*k, Math.min(.62*k,.95));
     const cal={};
     cal.w=headW;
     cal.x=clamp(cx-headW/2, .01, 1-headW-.01);
     cal.y=clamp(crownY-.04, 0, .5);
-    cal.h=clamp(headW*1.7, .42, 1-cal.y-.02);
+    cal.h=clamp(headW*1.7/k, .42, 1-cal.y-.02);
     return cal;
   }
   function prepEnd(){ clearInterval(prepWatch); prepWatch=null; $('#prepStatus').textContent='';
@@ -2258,7 +2300,8 @@ const Cam=(()=>{
     // 화면 좌표 → 캔버스(object-fit:cover) → 거울 반전된 손 인식 좌표
     const r=$('#camStage').getBoundingClientRect();
     const Cw=canvas.width,Ch=canvas.height;
-    const scale=Math.max(r.width/Cw, r.height/Ch);
+    const fit=getComputedStyle(canvas).objectFit==='contain'?Math.min:Math.max;   // 세로 화면은 영상을 다 보여 줌(contain)
+    const scale=fit(r.width/Cw, r.height/Ch);
     const ox=(Cw-r.width/scale)/2, oy=(Ch-r.height/scale)/2;
     const cx=ox+(e.clientX-r.left)/scale, cy=oy+(e.clientY-r.top)/scale;
     return {x:1-cx/Cw, y:cy/Ch};   // 거울 반전 보정
